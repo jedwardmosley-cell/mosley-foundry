@@ -8,12 +8,12 @@ import type { PillarKey } from "./types";
  * FORGE describes who is behind the wheel. Habits, tasks and techniques belong downstream,
  * in Discipline by Design (see PRACTICE_STARTERS below).
  *
- * The hints were written by the build team: DRAFT FOR AUTHOR REVIEW. The examples are the author's,
- * in identityExamples.ts. To approve the hints, change FORGE_LINES_STATUS to "approved".
+ * The hints were written by the build team and approved by the author. The examples are the author's,
+ * in identityExamples.ts.
  *
  * F and R are stored in the old Destination and Why fields, so earlier answers carry over.
  */
-export const FORGE_LINES_STATUS: "draft" | "approved" = "draft";
+export const FORGE_LINES_STATUS: "draft" | "approved" = "approved";
 
 export type LineField = "destination" | "lineO" | "why" | "lineG" | "lineE";
 
