@@ -11,7 +11,8 @@ const KIND: Record<string, string> = { CORE: "core alignment: same role, becomin
 export function normSeat(role: string) {
   return role.toLowerCase().replace(/\s+/g, " ").trim().replace(/^(a|an|the|my)\s+/, "").slice(0, 60);
 }
-const keyFor = (seat: string, level: string, edition: string) => `${edition || "BOTH_HANDS"}|${level || "CORE"}|${seat}`;
+// "v2": examples written as affirmations. Earlier ones (with wishes in them) are left unused and written again.
+const keyFor = (seat: string, level: string, edition: string) => `v2|${edition || "BOTH_HANDS"}|${level || "CORE"}|${seat}`;
 
 /** Only seats the written examples don't cover get their own: "barista", "head chef", "youth director". */
 export const needsOwnExamples = (role: string) => !!normSeat(role) && !seatKey(role);

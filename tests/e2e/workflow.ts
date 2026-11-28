@@ -733,15 +733,15 @@ const submitAndWait = async (page: Page, selector: string) => {
     await g.waitForSelector("text=Newly promoted manager, role transition");
     await g.locator('button:has-text("a manager measured by what my team can do.")').first().click();
     // the examples are two or three sentences, so a line is more than a slogan
-    assert.ok((await g.inputValue('textarea[name="destination"]')).startsWith("a manager measured by what my team can do. A year from now"));
+    assert.ok((await g.inputValue('textarea[name="destination"]')).startsWith("a manager measured by what my team can do. My team handles the hard calls"));
     await g.locator("text=That's a line with something in it.").first().waitFor();
     await Promise.all([g.waitForURL("**/start?step=1&part=3"), g.click('button:has-text("Save and continue")')]);
     // part 3: one crafted statement, with the five lines to look back at and crafted examples to borrow from
     assert.equal(await g.inputValue('textarea[name="statement"]'), "", "never the five glued together");
     await g.locator("summary", { hasText: "Your five lines" }).waitFor();
     await g.locator('summary:has-text("Examples")').first().click();
-    await g.locator('button:has-text("I am a manager whose team can win without me.")').first().click();
-    assert.ok((await g.inputValue('textarea[name="statement"]')).startsWith("I am a manager whose team can win without me."));
+    await g.locator('button:has-text("I am a manager whose team wins without me.")').first().click();
+    assert.ok((await g.inputValue('textarea[name="statement"]')).startsWith("I am a manager whose team wins without me."));
     await saveThroughReveal(g, "**/start?step=2", "Save and continue");
     // 2. where I am: the self-assessment is inside the kickoff; the client never leaves it
     // only F was written, so the check sends them back to the five lines, inside the kickoff

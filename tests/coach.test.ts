@@ -48,10 +48,21 @@ test("examples follow the seat: matching words find the written person, anything
 test("examples the AI writes for a seat are checked before anyone sees them", async () => {
   const { parseSeatExamples } = await import("../src/lib/ai");
   const line = (s: string) => `I am a barista who ${s}. When the line is out the door, I still look each customer in the eye. People leave a little better than they came in.`;
-  const good = { claim: "I am a barista, and I lead from behind the counter.", statement: "I am a barista who makes every customer feel seen, even on the busiest morning.", lines: { destination: line("is becoming the one the new hires learn from"), lineO: line("notices who is having a rough day"), why: line("works for the regulars who start their day with us"), lineG: line("asks for feedback and uses it"), lineE: line("keeps a clear head when the rush hits") } };
+  const good = { claim: "I am a barista, and I lead from behind the counter.", statement: "I am a barista who makes every customer feel seen, even on the busiest morning.", lines: { destination: line("is the one the new hires learn from"), lineO: line("notices who is having a rough day"), why: line("works for the regulars who start their day with us"), lineG: line("asks for feedback and uses it"), lineE: line("keeps a clear head when the rush hits") } };
   assert.ok(parseSeatExamples(JSON.stringify(good), "barista"));
   assert.equal(parseSeatExamples(JSON.stringify({ ...good, statement: "A barista who cares." }), "barista"), null, "starts with I am");
   assert.equal(parseSeatExamples(JSON.stringify({ ...good, lines: { ...good.lines, lineO: "I am a barista who notices." } }), "barista"), null, "two or three sentences");
   assert.equal(parseSeatExamples(JSON.stringify({ ...good, lines: { ...good.lines, lineE: line("stays steady") } }), "barista"), null, "no banned words");
   assert.equal(parseSeatExamples(JSON.stringify({ ...good, lines: { ...good.lines, why: line("works for my kids") } }), "barista"), null, "no invented family");
+  assert.equal(parseSeatExamples(JSON.stringify({ ...good, lines: { ...good.lines, destination: line("wants to run the shop someday") } }), "barista"), null, "an affirmation, never a wish");
+});
+
+test("every example is an affirmation, said as true today: no wishes", async () => {
+  const { ASPIRATION } = await import("../src/content/identityExamples");
+  for (const p of EXAMPLE_PEOPLE) {
+    for (const s of [p.claim, p.statement, ...Object.values(p.lines)]) assert.ok(!ASPIRATION.test(s), `${p.who}: a wish, not an affirmation: ${s}`);
+  }
+  assert.ok(ASPIRATION.test("I am a nurse growing into someone other nurses come to."));
+  assert.ok(ASPIRATION.test("In a few years I want to be the one who trains new grads."));
+  assert.ok(!ASPIRATION.test("I am a man who does what he says. I build. I finish what I start."));
 });
