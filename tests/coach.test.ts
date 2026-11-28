@@ -16,6 +16,8 @@ test("the identity coach's answer is read safely", () => {
 test("identity examples read as identities: I am, no schedules, no tasks, all five letters", () => {
   for (const l of FORGE_LINES) assert.equal(l.prefix, "I am", `${l.pillar} starts with I am`);
   for (const p of EXAMPLE_PEOPLE) {
+    assert.ok(p.statement.startsWith("I am ") && p.statement.split(/\s+/).length <= 45, `${p.who}: a crafted statement, one or two sentences`);
+    for (const v of Object.values(p.lines)) assert.ok(v.split(/\s+/).length >= 20, `${p.who}: each line is two or three sentences: ${v}`);
     for (const s of [p.claim, ...Object.values(p.lines)]) {
       assert.ok(s.startsWith("I am "), `${p.who}: starts with I am: ${s}`);
       // test 1, could it go on a to-do list: no schedules and no task verbs
@@ -25,4 +27,31 @@ test("identity examples read as identities: I am, no schedules, no tasks, all fi
     assert.equal(Object.keys(p.lines).length, 5, `${p.who} has all five letters`);
   }
   for (const l of FORGE_LINES) assert.ok(Object.values(PRACTICE_STARTERS[l.pillar]).every((x) => x.length > 0), `${l.pillar} has practices for the blueprint`);
+});
+
+test("examples follow the seat: matching words find the written person, anything else gets its own", async () => {
+  const { seatKey, peopleFor } = await import("../src/content/identityExamples");
+  assert.equal(seatKey("Store owner"), "owner");
+  assert.equal(seatKey("RN on a cardiac floor"), "nurse");
+  assert.equal(seatKey("middle school teacher"), "teacher");
+  assert.equal(seatKey("account rep"), "sales");
+  assert.equal(seatKey("youth pastor"), "pastor");
+  assert.equal(seatKey("employee"), "employee");
+  assert.equal(seatKey("barista"), null);
+  assert.equal(peopleFor("LEADING_OTHERS", "nurse", "CORE")[0].key, "nurse", "their own seat first");
+  assert.equal(peopleFor("LEADING_OTHERS", "employee", "")[0].key, "employee");
+  assert.equal(peopleFor("PERSONAL", "barista", "").length, 4, "a few people, not all ten");
+  const own = { ...EXAMPLE_PEOPLE[0], key: "own", who: "Barista (written for your seat)" };
+  assert.equal(peopleFor("PERSONAL", "barista", "", own)[0].who, "Barista (written for your seat)", "written for them comes first");
+});
+
+test("examples the AI writes for a seat are checked before anyone sees them", async () => {
+  const { parseSeatExamples } = await import("../src/lib/ai");
+  const line = (s: string) => `I am a barista who ${s}. When the line is out the door, I still look each customer in the eye. People leave a little better than they came in.`;
+  const good = { claim: "I am a barista, and I lead from behind the counter.", statement: "I am a barista who makes every customer feel seen, even on the busiest morning.", lines: { destination: line("is becoming the one the new hires learn from"), lineO: line("notices who is having a rough day"), why: line("works for the regulars who start their day with us"), lineG: line("asks for feedback and uses it"), lineE: line("keeps a clear head when the rush hits") } };
+  assert.ok(parseSeatExamples(JSON.stringify(good), "barista"));
+  assert.equal(parseSeatExamples(JSON.stringify({ ...good, statement: "A barista who cares." }), "barista"), null, "starts with I am");
+  assert.equal(parseSeatExamples(JSON.stringify({ ...good, lines: { ...good.lines, lineO: "I am a barista who notices." } }), "barista"), null, "two or three sentences");
+  assert.equal(parseSeatExamples(JSON.stringify({ ...good, lines: { ...good.lines, lineE: line("stays steady") } }), "barista"), null, "no banned words");
+  assert.equal(parseSeatExamples(JSON.stringify({ ...good, lines: { ...good.lines, why: line("works for my kids") } }), "barista"), null, "no invented family");
 });

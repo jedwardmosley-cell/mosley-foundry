@@ -1,4 +1,5 @@
 "use server";
+import { ensureOwnExamples } from "@/lib/seatExamples";
 import { toClaim } from "@/lib/claim";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
@@ -163,6 +164,10 @@ export async function saveWhoIAm(fd: FormData) {
     }
     await db.identityProfile.update({ where: { userId: u.id }, data: { ...idData, ...(changed ? { versionStartedAt: now } : {}) } });
   }
+  // A seat the written examples don't cover gets examples written for it, so the next screen's examples fit.
+  const seatNow = idData.role ?? prior?.role ?? "";
+  const levelNow = idData.level ?? prior?.level ?? "";
+  if (seatNow && (has("role") || level)) await ensureOwnExamples(u.id, seatNow, levelNow, u.edition);
   revalidatePath("/", "layout");
   const nxt = String(fd.get("next") ?? "");
   redirect(NEXT_OK.includes(nxt) ? nxt : "/identity?saved=1");

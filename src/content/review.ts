@@ -60,7 +60,7 @@ export function reviewSets(): ReviewSet[] {
       key: "examples", title: "Identity examples", where: "The Driver's Seat, under each question", file: "src/content/identityExamples.ts", draft: IDENTITY_EXAMPLES_STATUS === "draft",
       groups: [
         { label: "The four tests", items: IDENTITY_TESTS },
-        ...EXAMPLE_PEOPLE.map((p) => ({ label: `${p.who}, ${LEVELS[p.level].name.toLowerCase()}`, items: [p.claim, ...FORGE_LINES.map((l) => `${l.pillar}: ${p.lines[l.field]}`)] })),
+        ...EXAMPLE_PEOPLE.map((p) => ({ label: `${p.who}, ${LEVELS[p.level].name.toLowerCase()}`, items: [p.claim, ...FORGE_LINES.map((l) => `${l.pillar}: ${p.lines[l.field]}`), `My statement: ${p.statement}`] })),
       ],
     },
     {
