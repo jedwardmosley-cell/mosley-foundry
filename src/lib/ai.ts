@@ -252,14 +252,14 @@ function draftAsk(kind: DraftKind): { query: string; ask: string } {
   if (kind === "forgeStatement") {
     return {
       query: "My statement one paragraph leader destination discipline committing",
-      ask: "Draft the participant's statement (My statement): one short paragraph that pulls their five FORGE identity statements together into one description of who they are, in the role their records name. It starts with \"I am\", stays in the present tense, and keeps their own words where it can. It describes the person. It does not list habits, schedules or tasks. If they wrote \"I am becoming\" somewhere, keep that honesty. If some statements are missing, use their identity statement and what else they have recorded.",
+      ask: "Draft the participant's statement (My statement): their five FORGE identity lines said as one, in the role their records name. One or two sentences, under 45 words, starting with \"I am\", present tense. Find the thread that runs through the five and say it with care, the way someone would say it out loud. Never list the five lines or glue them together. Keep their own strongest words where you can. It describes the person. It does not list habits, schedules or tasks. If they wrote \"I am becoming\" somewhere, keep that honesty. If some lines are missing, use their identity statement and what else they have recorded.",
     };
   }
   const l = LINE_BY_FIELD[kind];
   const start = l.prefix ? `It must start with the words "${l.prefix}".` : "It is one sentence in the first person.";
   return {
     query: LINE_QUERY[kind],
-    ask: `Draft the participant's FORGE identity statement for ${l.pillar}, ${l.label}. The question is: ${l.question} Write one sentence, present tense, first person. ${start} It describes who they are and how they understand themselves. It is never a habit, schedule or task. Fit it to their identity statement if they have one.`,
+    ask: `Draft the participant's FORGE identity statement for ${l.pillar}, ${l.label}. The question is: ${l.question} Write two or three sentences, present tense, first person. ${start} The first sentence says who they are. The next one or two show it on a real day in their seat: a moment, a person, what they notice or do. It describes who they are and how they understand themselves. It is never a habit, schedule or task. Fit it to their identity statement if they have one.`,
   };
 }
 
@@ -1032,6 +1032,67 @@ export function parsePartnerMessage(raw: string, lines: string[], link: string):
     if (!t.endsWith("{link}") || t.split(/\s+/).length > 60 || /\brhythm/i.test(t)) return null;
     if (lines.some((l) => l.trim().length > 20 && t.toLowerCase().includes(l.trim().toLowerCase()))) return null;
     return t.replace("{link}", link);
+  } catch {
+    return null;
+  }
+}
+
+/** Example FORGE lines for a seat the written examples don't cover, in the same shape and voice as the written ones. */
+export type SeatExampleText = { claim: string; statement: string; lines: Record<"destination" | "lineO" | "why" | "lineG" | "lineE", string> };
+
+export async function seatExamplesAI(i: { seat: string; kind: string; faith: boolean }): Promise<SeatExampleText | null> {
+  const system = `You write example identity lines for a leadership coaching app built on the book Both Hands on the Wheel. People read these examples to see what a strong, specific line looks like before they write their own.
+
+The person's seat: ${i.seat}
+The kind of change they're making: ${i.kind}
+${i.faith ? "The reader is working from the faith edition of the book. A line may mention faith or God where it fits the seat, without preaching." : ""}
+
+Write one example person in this seat. Five lines, one for each letter of FORGE, as the book defines them:
+- destination (F, Future Focused): where this person is going. Who they are becoming, and where that person is headed.
+- lineO (O, Outcome Aware): what it looks like as they get closer. What this person pays attention to, the early signs they notice.
+- why (R, Reason Rooted): why they're going. The values underneath, and a reason with somebody else's name on it.
+- lineG (G, Growth Oriented): the gap between where they are and where they'll be. Who they are when they reach a limit, and how they learn without ego.
+- lineE (E, Emotionally Anchored): the emotional state it takes. Who they are when the day gets ugly.
+
+Each line:
+- Starts with "I am a ${i.seat}" or "I am the ${i.seat}" (or "an" where it reads right), then says who this person is.
+- Is two or three sentences, 30 to 55 words. The first sentence is the identity. The next one or two show it on a real day in this seat: a moment, a person, a habit of attention.
+- Is about identity and character. Plans, tasks and techniques belong elsewhere.
+
+Also write:
+- claim: one sentence that starts with "I am", the person claiming the seat.
+- statement: the five lines said as one. One or two sentences, under 45 words, starting with "I am". Crafted, the kind of line someone would say out loud. Never a list of the five lines glued together.
+
+Rules:
+- Plain, direct words. Short sentences. No em dashes. No semicolons in the lines.
+- Never use these words: steady, drift, rhythm, navigate, resonate, lean into, under pressure, accumulate, compound, holds, held, actually, honestly, genuinely, nobody, everybody.
+- Don't write ", not" to contrast two things.
+- Don't invent a family, children, a spouse, ages, sports or hobbies unless the seat itself is about them.
+
+Return JSON only:
+{"claim": "...", "statement": "...", "lines": {"destination": "...", "lineO": "...", "why": "...", "lineG": "...", "lineE": "..."}}`;
+  const raw = await askTone([system], "Write the example person now.");
+  return raw ? parseSeatExamples(raw, i.seat) : null;
+}
+
+const SEAT_BANNED = /\b(steady|steadi\w*|drift\w*|rhythm\w*|navigat\w*|resonat\w*|lean into|under pressure|accumulat\w*|compound\w*|holds?|held|actually|honestly|genuinely|nobody|everybody)\b|, not\b/i;
+
+/** Reads and checks the seat examples: every line starts with I am and has real length, nothing banned, nothing invented. */
+export function parseSeatExamples(raw: string, seat: string): SeatExampleText | null {
+  const m = raw.match(/\{[\s\S]*\}/);
+  if (!m) return null;
+  try {
+    const j = JSON.parse(m[0]);
+    const clean = (v: unknown) => plainPunctuation(String(v ?? "")).replace(/\s+/g, " ").trim();
+    const lines = Object.fromEntries((["destination", "lineO", "why", "lineG", "lineE"] as const).map((k) => [k, clean(j.lines?.[k]).slice(0, 600)])) as SeatExampleText["lines"];
+    const out = { claim: clean(j.claim).slice(0, 300), statement: clean(j.statement).slice(0, 400), lines };
+    const all = [out.claim, out.statement, ...Object.values(lines)];
+    if (all.some((t) => !/^I am\b/.test(t))) return null;
+    if (Object.values(lines).some((t) => { const n = t.split(/\s+/).length; return n < 18 || n > 80; })) return null;
+    if (all.some((t) => SEAT_BANNED.test(t))) return null;
+    const asText = { scenario: all.join(" "), options: [] as { type: string; text: string }[] };
+    if (inventsLife(asText as DistanceScenario, seat)) return null;
+    return out;
   } catch {
     return null;
   }

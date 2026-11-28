@@ -1,12 +1,11 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useFormStatus, createPortal } from "react-dom";
-import { FORGE_LINES, withPrefix, combineLines } from "@/content/forgeLines";
 
 /**
  * The signature moment: before Who I am is saved, the client's full statement fills the screen,
  * set large in the serif, with one line under it. Save happens from there.
- * If the statement box is empty, it starts from the five lines (on screen, or saved).
+ * With no statement written, it saves without the reveal.
  */
 export function StatementReveal({ label = "Save who I am", saved = {} }: { label?: string; saved?: Partial<Record<string, string>> }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -32,17 +31,8 @@ export function StatementReveal({ label = "Save who I am", saved = {} }: { label
       return;
     }
     const box = f.querySelector<HTMLTextAreaElement>('[name="statement"]');
-    let s = box?.value.trim() ?? "";
-    if (!s) {
-      const val = (n: string) => f.querySelector<HTMLTextAreaElement>(`[name="${n}"]`);
-      const lines = Object.fromEntries(FORGE_LINES.map((l) => {
-        const el = val(l.field);
-        if (!el) return [l.field, saved[l.field] ?? ""];
-        return [l.field, f.querySelector(`[name="${l.field}__p"]`) ? withPrefix(l.prefix, el.value) : el.value.trim()];
-      }));
-      s = combineLines(lines);
-      if (box && s) box.value = s;
-    }
+    // My statement is crafted by the client, never assembled from the five. With none written, it saves the rest as it is.
+    const s = box?.value.trim() ?? "";
     if (!s) return f.requestSubmit();
     setText(s);
   };

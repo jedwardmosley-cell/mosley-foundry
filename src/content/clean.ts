@@ -17,6 +17,29 @@ const RULES: [RegExp, string][] = [
   [/\bEd\b/g, "the leader"],
 ];
 
+/**
+ * The Dempster Street story (the street that changes names: Miner, Thacker, Hard Work Avenue, Doubt Route)
+ * is retired at the author's request and won't be in the next edition. Any paragraph that tells it, or
+ * draws its point about road names, is left out as the books and the FORGE source load.
+ */
+export const RETIRED = /\b(Dempster|Thacker|Miner Street|Hard Work Avenue|Setback Circle|Failure Street|Frustration Boulevard|Doubt Route)\b|that's all a name is|react to the label|description is only part of the definition|the map, not the territory/i;
+
+/** A long text keeps its other sentences; a paragraph that tells the story is dropped whole. */
+export function dropRetired(s: string): string {
+  if (!RETIRED.test(s)) return s;
+  if (s.length < 1500) return "";
+  return s.split(/(?<=[.!?])\s+/).filter((x) => !RETIRED.test(x)).join(" ");
+}
+
+/** The same, for the FORGE source document: paragraphs (separated by blank lines) that tell the story are left out. */
+export function dropRetiredMd(md: string): string {
+  return md.split(/\n\s*\n/).map((para) => {
+    if (!RETIRED.test(para)) return para;
+    // Keep any heading in the block, so the document's structure stays; drop the text that tells the story.
+    return para.split("\n").filter((line) => /^#/.test(line.trim())).join("\n");
+  }).filter((para) => para.trim()).join("\n\n");
+}
+
 export function cleanText(s: string): string {
   return RULES.reduce((t, [re, to]) => t.replace(re, to), s).replace(/\s{2,}/g, " ").trim();
 }
@@ -29,8 +52,8 @@ export function ruleWords(s: string): string {
 const BOOK_TEXT = new Set(["rule", "chapters"]);
 
 function walk<T>(v: T, book = false): T {
-  if (typeof v === "string") return (book ? cleanText(v) : ruleWords(cleanText(v))) as T;
-  if (Array.isArray(v)) return v.map((x) => walk(x, book)) as T;
+  if (typeof v === "string") { const t = dropRetired(v); return (book ? cleanText(t) : ruleWords(cleanText(t))) as T; }
+  if (Array.isArray(v)) return v.filter((x) => typeof x !== "string" || !RETIRED.test(x) || x.length >= 1500).map((x) => walk(x, book)) as T;
   if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x, book || BOOK_TEXT.has(k))])) as T;
   return v;
 }

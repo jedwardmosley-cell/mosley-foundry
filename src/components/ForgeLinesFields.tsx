@@ -1,4 +1,4 @@
-import { FORGE_LINES, combineLines, type LineField } from "@/content/forgeLines";
+import { FORGE_LINES, type LineField } from "@/content/forgeLines";
 import type { PathwayKey } from "@/content/program";
 import Link from "next/link";
 import type { CSSProperties } from "react";
@@ -7,11 +7,12 @@ import type { ForgeCard } from "@/content/forgeParse";
 import type { PillarKey } from "@/content/types";
 import { PillarMark, PILLAR_FILL } from "./ui";
 import { PrefixedBox } from "./PrefixedBox";
+import { WriteMore } from "./WriteMore";
 import { Picks } from "./Picks";
 import { HelpMeWrite } from "./HelpMeWrite";
 import { IdentityCoach } from "./IdentityCoach";
 import { GuideText } from "./GuideText";
-import { exampleGroups, IDENTITY_EXAMPLES_STATUS, IDENTITY_TESTS } from "@/content/identityExamples";
+import { exampleGroups, IDENTITY_EXAMPLES_STATUS, IDENTITY_TESTS, type ExamplePerson } from "@/content/identityExamples";
 
 type Saved = Partial<Record<LineField, string>> | null | undefined;
 type Teach = Partial<Record<PillarKey, Partial<ForgeCard>>>;
@@ -21,8 +22,10 @@ type Teach = Partial<Record<PillarKey, Partial<ForgeCard>>>;
  * the book's rule line and the part of identity it shapes. "What this means" opens the teaching
  * from forge-source.md. Then the question, the I am line and one example.
  */
-export function FiveSides({ profile, pathway, role, level, ai, teach = {}, rules = {}, opening, guide = {}, faith = {} }: {
-  profile: Saved; pathway: PathwayKey; role: string; level: string; ai: boolean; teach?: Teach; rules?: Partial<Record<PillarKey, string>>;
+export function FiveSides({ profile, pathway, role, level, ai, teach = {}, rules = {}, opening, guide = {}, faith = {}, own }: {
+  profile: Saved; pathway: PathwayKey; role: string; level: string; ai: boolean;
+  /** Examples written for this person's own seat, when the written ones don't cover it. */
+  own?: ExamplePerson | null; teach?: Teach; rules?: Partial<Record<PillarKey, string>>;
   /** The author's Core idea and forge passage, from forge-source.md. */
   opening?: { line: string; core: string; forge: string };
   /** The author's teaching guide, per rule. When present, it is What this means. */
@@ -120,9 +123,10 @@ export function FiveSides({ profile, pathway, role, level, ai, teach = {}, rules
             )}
 
             <label htmlFor={l.field} className="mt-5 mb-2 block text-[15px] font-medium text-heading">{asRole(l.question, role)}<span className="sr-only"> ({l.label})</span></label>
-            <PrefixedBox name={l.field} prefix={l.prefix} saved={profile?.[l.field] ?? ""} placeholder="" />
+            <PrefixedBox name={l.field} prefix={l.prefix} saved={profile?.[l.field] ?? ""} placeholder="" minRows={4} />
+            <WriteMore target={l.field} />
             <div className="relative">
-              <Picks list={{ status: IDENTITY_EXAMPLES_STATUS, options: [] }} groups={exampleGroups(l.field, pathway, role, level)} target={l.field} folded="Examples" note={l.hint} alignRight={ai} />
+              <Picks list={{ status: IDENTITY_EXAMPLES_STATUS, options: [] }} groups={exampleGroups(l.field, pathway, role, level, own)} target={l.field} folded="Examples" note={l.hint} alignRight={ai} />
               {ai && <IdentityCoach field={l.field} prefix={l.prefix} corner />}
             </div>
             </div>
@@ -133,12 +137,32 @@ export function FiveSides({ profile, pathway, role, level, ai, teach = {}, rules
   );
 }
 
-/** My statement: the single identity statement, built from the five. This is what the Dashboard shows. */
-export function MyStatement({ statement, earlier, ai, hint, saved, n, bare = false }: { statement: string; earlier?: string; ai: boolean; hint?: string; saved?: Saved; n?: number; /** Inside a fold that already says "My statement". */ bare?: boolean }) {
+/**
+ * My statement: the five lines said as one. It doesn't start from the five glued together: the client crafts
+ * one or two sentences they'd say out loud, with their five lines folded above and crafted examples below.
+ */
+export function MyStatement({ statement, earlier, ai, hint, saved, n, bare = false, pathway = "PERSONAL", role = "", level = "", own }: {
+  statement: string; earlier?: string; ai: boolean; hint?: string; saved?: Saved; n?: number;
+  /** Inside a fold that already says "My statement". */ bare?: boolean;
+  pathway?: PathwayKey; role?: string; level?: string; own?: ExamplePerson | null;
+}) {
+  const lines = FORGE_LINES.map((l) => ({ l, text: (saved?.[l.field] ?? "").trim() })).filter((x) => x.text);
   return (
     <div>
       <label htmlFor="statement" className={bare ? "sr-only" : n ? "section-title" : "label"}>{n ? <span className="step-n">{n}</span> : null}My statement</label>
-      <p className="text-sm text-ink-soft mb-2">Your five lines, said as one. Start with I am. This is what you see each day.</p>
+      <p className="text-[15px] leading-relaxed text-ink-soft mb-3">
+        Now say all five as one. One or two sentences, starting with I am, that you&apos;d stand behind out loud. Don&apos;t list the five. Find what runs through them, and cut every word that isn&apos;t doing work. This is what you&apos;ll see every day, so take your time.
+      </p>
+      {lines.length > 0 && (
+        <details className="mb-3 rounded-2xl bg-field px-4 py-3 text-sm" open={!statement}>
+          <summary className="cursor-pointer font-medium text-heading">Your five lines</summary>
+          <ul className="mt-2 space-y-2">
+            {lines.map(({ l, text }) => (
+              <li key={l.field} className="flex gap-2.5"><PillarMark k={l.pillar} size="sm" /><span className="text-ink-soft">{text}</span></li>
+            ))}
+          </ul>
+        </details>
+      )}
       {earlier && (
         <p className="mb-2 rounded-2xl bg-field px-4 py-3 text-sm text-ink-soft">Earlier I am statement: <span className="text-ink">{earlier}</span></p>
       )}
@@ -148,8 +172,10 @@ export function MyStatement({ statement, earlier, ai, hint, saved, n, bare = fal
           <p className="mt-1 text-ink-soft">{hint}</p>
         </details>
       )}
-      {/* Starts from the five lines when there is no statement yet. Nothing is saved until the client saves. */}
-      <textarea id="statement" name="statement" defaultValue={statement || combineLines(saved ?? {})} className="textarea min-h-[120px]" maxLength={3000} />
+      <textarea id="statement" name="statement" defaultValue={statement} rows={4} className="textarea min-h-[120px] font-serif text-[18px] leading-relaxed" maxLength={3000} placeholder="I am..." />
+      <div className="relative">
+        <Picks list={{ status: IDENTITY_EXAMPLES_STATUS, options: [] }} groups={exampleGroups("statement", pathway, role, level, own).map((g) => ({ ...g, options: g.options.map((o) => `I am ${o}`) }))} target="statement" folded="Examples" alignRight={ai} />
+      </div>
       {ai && <div className="mt-2"><HelpMeWrite kind="forgeStatement" target="statement" /></div>}
     </div>
   );

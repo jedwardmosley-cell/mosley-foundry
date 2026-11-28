@@ -20,3 +20,18 @@ test("the lesson about Ed's mentor is left out", () => {
   assert.deepEqual(p.edsLessons.map((e) => e.title), ["The Staring Problem"]);
   assert.equal(p.edsLessons[0].setup, "A leader stumbles.");
 });
+
+test("the street-name story is retired: its paragraphs are left out, everything else stays", async () => {
+  const { dropRetired, dropRetiredMd, cleanPack } = await import("../src/content/clean");
+  assert.equal(dropRetired("It sat on Dempster Street, a straight shot."), "");
+  assert.equal(dropRetired("Know where you're going."), "Know where you're going.");
+  const long = "First sentence stays. " + "Filler that stays. ".repeat(90) + "Then it turned into Thacker Street. Last sentence stays.";
+  const out = dropRetired(long);
+  assert.ok(!/Thacker/.test(out) && out.startsWith("First sentence stays.") && out.endsWith("Last sentence stays."));
+  const md = "## F\n\n### From the road\nI was on Dempster Street when the sign said Miner Street.\n\n### Why it works\nIt works.";
+  assert.equal(dropRetiredMd(md), "## F\n\n### From the road\n\n### Why it works\nIt works.");
+  const { publicPack } = await import("../src/content/public-pack");
+  const p = structuredClone(publicPack);
+  p.pillars[0].rule = { heading: "Rule 1", paragraphs: ["Keep this.", "Same road, renamed Hard Work Avenue.", "And that's all a name is.", "Keep this too."] };
+  assert.deepEqual(cleanPack(p).pillars[0].rule!.paragraphs, ["Keep this.", "Keep this too."]);
+});

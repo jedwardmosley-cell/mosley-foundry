@@ -1,4 +1,6 @@
 import { FaithCheckIn } from "@/components/FaithCheckIn";
+import { after } from "next/server";
+import { ownExamples, needsOwnExamples, ensureOwnExamples } from "@/lib/seatExamples";
 import { fiveLines } from "@/content/forgeLines";
 import { NAMES } from "@/content/names";
 import Link from "next/link";
@@ -38,6 +40,9 @@ export default async function IdentityPage({ searchParams }: { searchParams: Pro
   const pathway = (profile?.pathway ?? "PERSONAL") as PathwayKey;
   const role = id?.role ?? "";
   const level = id?.level ?? "";
+  // Examples written for their own seat, when the written ones don't cover it. Missing ones are made after this page is sent.
+  const own = await ownExamples(role, level, u.edition);
+  if (!own && needsOwnExamples(role)) after(() => ensureOwnExamples(u.id, role, level, u.edition));
   // My statement: the profile's statement, or the older I am claim when that is all there is.
   const statement = profile?.forgeStatement || id?.becoming || "";
   const earlier = profile?.forgeStatement && id?.becoming && id.becoming !== profile.forgeStatement ? id.becoming : "";
@@ -90,11 +95,11 @@ export default async function IdentityPage({ searchParams }: { searchParams: Pro
         </Part>
 
         <Part id="forge" title={WHO_HEADINGS.forge} answer={written === 5 ? "All five written" : written ? `${written} of 5 written` : ""}>
-          <FiveSides profile={profile} pathway={pathway} role={role} level={level} ai={ai} teach={forge?.cards ?? {}} rules={rules} opening={forge?.intro} guide={forge?.guide?.rules ?? {}} faith={pack.faith?.forge ?? {}} />
+          <FiveSides own={own} profile={profile} pathway={pathway} role={role} level={level} ai={ai} teach={forge?.cards ?? {}} rules={rules} opening={forge?.intro} guide={forge?.guide?.rules ?? {}} faith={pack.faith?.forge ?? {}} />
         </Part>
 
         <Part id="statement-part" title="My statement" answer={statement}>
-          <MyStatement bare statement={statement} earlier={earlier} ai={ai} hint={hint} saved={profile} />
+          <MyStatement bare statement={statement} earlier={earlier} ai={ai} hint={hint} saved={profile} pathway={pathway} role={role} level={level} own={own} />
         </Part>
 
         <StatementReveal saved={fiveLines(profile)} />

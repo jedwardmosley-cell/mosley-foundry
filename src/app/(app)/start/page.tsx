@@ -1,4 +1,6 @@
 import { fiveLines } from "@/content/forgeLines";
+import { after } from "next/server";
+import { ownExamples, needsOwnExamples, ensureOwnExamples } from "@/lib/seatExamples";
 import Link from "next/link";
 import { ReadTheBook } from "@/components/ReadTheBook";
 import { requireUser } from "@/lib/auth";
@@ -82,6 +84,9 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
     ? ([1, 2, 3].includes(Number(sp.part)) ? Number(sp.part) : firstMissing)
     : [1, 2, 3].includes(Number(sp.part)) ? Number(sp.part) : 1;
   const role = identity?.role ?? "";
+  // Examples written for their own seat, when the written ones don't cover it. Missing ones are made after this page is sent.
+  const own = await ownExamples(role, identity?.level ?? "", u.edition);
+  if (!own && needsOwnExamples(role)) after(() => ensureOwnExamples(u.id, role, identity?.level ?? "", u.edition));
   const ai = aiAvailable() && profile?.aiEnabled !== false;
   const priority = pack.pillars.find((p) => p.key === profile?.priorityPillar);
   const useEntre = profile?.pathway === "ENTREPRENEURIAL" && !!entrepreneur;
@@ -151,7 +156,7 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
             {needLines.length > 0
               ? <p role="status" className="notice">Where I am measures you against your own lines. Write your {needLines.join(", ")} line{needLines.length > 1 ? "s" : ""} first, then come back.</p>
               : <p className="text-sm text-ink-soft">Start with F. If you get stuck, save what you have and finish the rest later.</p>}
-            <FiveSides profile={profile} pathway={pathway} role={role} level={identity?.level ?? ""} ai={ai} opening={forge?.intro} guide={forge?.guide?.rules ?? {}} teach={forge?.cards ?? {}} rules={Object.fromEntries(pack.pillars.map((p) => [p.key, p.short]))} faith={pack.faith?.forge ?? {}} />
+            <FiveSides own={own} profile={profile} pathway={pathway} role={role} level={identity?.level ?? ""} ai={ai} opening={forge?.intro} guide={forge?.guide?.rules ?? {}} teach={forge?.cards ?? {}} rules={Object.fromEntries(pack.pillars.map((p) => [p.key, p.short]))} faith={pack.faith?.forge ?? {}} />
             <Submit>Save and continue</Submit>
           </form>
         </Card>
@@ -161,7 +166,7 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
         <Card>
           <form action={saveWhoIAm} className="space-y-5">
             <input type="hidden" name="next" value="/start?step=2" />
-            <MyStatement statement={profile?.forgeStatement || identity?.becoming || ""} ai={ai} saved={profile}
+            <MyStatement statement={profile?.forgeStatement || identity?.becoming || ""} ai={ai} saved={profile} pathway={pathway} role={role} level={identity?.level ?? ""} own={own}
               hint={profile?.pathway === "ENTREPRENEURIAL" && entrepreneur ? entrepreneur.forgeStatementPrompt : pack.forgeStatementPrompt} />
             <StatementReveal label="Save and continue" saved={fiveLines(profile)} />
           </form>

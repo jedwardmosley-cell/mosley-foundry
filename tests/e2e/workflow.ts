@@ -234,11 +234,17 @@ const submitAndWait = async (page: Page, selector: string) => {
     assert.equal(await page.locator("details#f").evaluate((d) => (d as HTMLDetailsElement).open), true, "an empty letter is open");
     await page.fill('textarea[name="destination"]', "a leader my team trusts with bad news");
     await page.fill('textarea[name="lineO"]', "a discerning leader who sees what my team needs");
-    // the reveal: with no statement yet, it starts from the five, fills the screen, and Save is there
+    // a short line gets a quiet nudge to write more
+    await page.locator("details#f >> text=Keep going. What does this look like on a real day").waitFor();
+    // My statement is crafted, never the five glued together: the box starts empty, with the five lines above it
+    assert.equal(await page.inputValue('textarea[name="statement"]'), "");
+    const crafted = "I am a leader my team trusts with bad news, because I see what they need before they say it.";
+    await page.fill('textarea[name="statement"]', crafted);
+    // the reveal fills the screen with it, and Save is there
     await page.click('button:has-text("Save who I am")');
     const reveal = page.locator('[role="dialog"]');
     await reveal.locator("text=This is who's behind the wheel.").waitFor();
-    assert.ok((await reveal.innerText()).includes("I am a leader my team trusts with bad news. I am a discerning leader who sees what my team needs."));
+    assert.ok((await reveal.innerText()).includes(crafted));
     assert.equal(await page.locator('button:has-text("Put my five together")').count(), 0, "one button for the statement");
     await Promise.all([page.waitForURL("**/identity?saved=1"), reveal.locator('button:has-text("Save")').click()]);
     const saved = await db.profile.findFirstOrThrow({ where: { user: { email } } });
@@ -247,6 +253,7 @@ const submitAndWait = async (page: Page, selector: string) => {
     const id = await db.identityProfile.findFirstOrThrow({ where: { user: { email } } });
     assert.equal(id.role, "manager");
     assert.equal(id.becoming, saved.forgeStatement, "one statement, stored where every screen reads it");
+    assert.equal(saved.forgeStatement, crafted);
     // the five questions now carry the role; a closed letter shows the line written so far
     // once written, a letter folds and shows its line; open it to work on it again
     // the five rules fold too once some are written; the part shows how many
@@ -550,7 +557,7 @@ const submitAndWait = async (page: Page, selector: string) => {
   await check("7e. Who I am: three equal kinds, one statement on Today, behavior on My road, history kept", async () => {
     const me = await db.user.findUniqueOrThrow({ where: { email } });
     await page.goto(`${BASE}/dashboard`);
-    await page.waitForSelector(`main a:has-text("In the driver's seat, as a manager") >> text=I am a leader my team trusts with bad news.`);
+    await page.waitForSelector(`main a:has-text("In the driver's seat, as a manager") >> text=I am a leader my team trusts with bad news, because I see what they need`);
     await page.goto(`${BASE}/identity`);
     await openAll(page);
     assert.ok(!(await page.content()).includes("Identity shift"), "one activity, one name");
@@ -725,10 +732,16 @@ const submitAndWait = async (page: Page, selector: string) => {
     await g.locator('summary:has-text("Examples")').first().click();
     await g.waitForSelector("text=Newly promoted manager, role transition");
     await g.locator('button:has-text("a manager measured by what my team can do.")').first().click();
-    assert.equal(await g.inputValue('textarea[name="destination"]'), "a manager measured by what my team can do.");
+    // the examples are two or three sentences, so a line is more than a slogan
+    assert.ok((await g.inputValue('textarea[name="destination"]')).startsWith("a manager measured by what my team can do. A year from now"));
+    await g.locator("text=That's a line with something in it.").first().waitFor();
     await Promise.all([g.waitForURL("**/start?step=1&part=3"), g.click('button:has-text("Save and continue")')]);
-    // part 3: one statement
-    assert.ok((await g.inputValue('textarea[name="statement"]')).startsWith("I am "), "the statement starts from the five lines");
+    // part 3: one crafted statement, with the five lines to look back at and crafted examples to borrow from
+    assert.equal(await g.inputValue('textarea[name="statement"]'), "", "never the five glued together");
+    await g.locator("summary", { hasText: "Your five lines" }).waitFor();
+    await g.locator('summary:has-text("Examples")').first().click();
+    await g.locator('button:has-text("I am a manager whose team can win without me.")').first().click();
+    assert.ok((await g.inputValue('textarea[name="statement"]')).startsWith("I am a manager whose team can win without me."));
     await saveThroughReveal(g, "**/start?step=2", "Save and continue");
     // 2. where I am: the self-assessment is inside the kickoff; the client never leaves it
     // only F was written, so the check sends them back to the five lines, inside the kickoff

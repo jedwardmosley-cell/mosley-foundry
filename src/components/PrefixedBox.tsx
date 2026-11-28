@@ -4,13 +4,13 @@ import { afterPrefix } from "@/content/forgeLines";
  * A text box that starts with fixed words ("I am", "I notice"). The client finishes the sentence.
  * An older answer that does not start with those words is shown whole, without the fixed start, so nothing is lost.
  */
-export function PrefixedBox({ name, prefix, saved, placeholder, maxLength = 1500, id }: {
-  name: string; prefix: string; saved: string; placeholder?: string; maxLength?: number; id?: string;
+export function PrefixedBox({ name, prefix, saved, placeholder, maxLength = 1500, id, minRows = 2 }: {
+  name: string; prefix: string; saved: string; placeholder?: string; maxLength?: number; id?: string; minRows?: number;
 }) {
   const rest = afterPrefix(prefix, saved);
   const fixed = !!prefix && rest !== null;
   const shown = fixed ? rest : saved;
-  const rows = Math.min(6, Math.max(2, Math.ceil((shown?.length ?? 0) / 34)));
+  const rows = Math.min(8, Math.max(minRows, Math.ceil((shown?.length ?? 0) / 34)));
   return (
     <div className="flex items-start inputbox">
       {fixed && <span className="pl-4 pr-1.5 py-3 font-serif text-[17px] leading-6 text-heading select-none whitespace-nowrap">{prefix}</span>}

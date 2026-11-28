@@ -31,9 +31,9 @@ export const FORGE_OPENING = {
 
 /** "This is about me as a ___." Ordered so the likeliest role for the pathway comes first. */
 export const ROLE_PICKS: Record<PathwayKey, string[]> = {
-  PERSONAL: ["parent", "project lead", "manager", "coach", "pastor", "owner"],
-  LEADING_OTHERS: ["manager", "project lead", "coach", "pastor", "parent", "owner"],
-  ENTREPRENEURIAL: ["owner", "manager", "coach", "project lead", "pastor", "parent"],
+  PERSONAL: ["parent", "employee", "project lead", "manager", "teacher", "nurse", "salesperson", "coach", "pastor", "owner"],
+  LEADING_OTHERS: ["manager", "project lead", "teacher", "nurse", "coach", "pastor", "employee", "parent", "salesperson", "owner"],
+  ENTREPRENEURIAL: ["owner", "salesperson", "manager", "coach", "project lead", "pastor", "employee", "teacher", "nurse", "parent"],
 };
 
 /** The three kinds of change, as equal choices. Names and one-liners from the author's brief. */

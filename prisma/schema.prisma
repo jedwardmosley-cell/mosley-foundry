@@ -728,3 +728,12 @@ model DistancePartner {
 
   @@unique([runId, relId])
 }
+
+// Example FORGE lines written by the AI for one seat (whatever a person typed: "nurse", "store owner"), so the
+// examples under each question fit the seat they're in. Made once per seat, kind of change and book, then reused.
+// Holds no personal information: only the seat words and the written examples.
+model SeatExample {
+  key       String   @id // "<edition>|<level>|<seat, lowercased>"
+  json      String // { who, claim, statement, lines: { destination, lineO, why, lineG, lineE } }
+  createdAt DateTime @default(now())
+}
