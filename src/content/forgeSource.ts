@@ -1,4 +1,5 @@
 import "server-only";
+import { dropRetiredMd } from "./clean";
 import fs from "node:fs";
 import path from "node:path";
 import { db } from "@/lib/db";
@@ -26,7 +27,7 @@ function readLocal(): string | null {
 
 export async function getForgeSource(): Promise<ForgeSource | null> {
   const local = readLocal();
-  if (local) return parseForgeSource(local); // development: always the file on disk
+  if (local) return parseForgeSource(dropRetiredMd(local)); // development: always the file on disk
   let row: { json: string; updatedAt: Date } | null = null;
   try {
     row = await db.contentPack.findUnique({ where: { key: "forge-source" }, select: { json: true, updatedAt: true } });
@@ -37,7 +38,7 @@ export async function getForgeSource(): Promise<ForgeSource | null> {
   if (cached && cached.stamp === stamp) return cached.value;
   let value: ForgeSource | null = null;
   try {
-    value = row ? parseForgeSource((JSON.parse(row.json) as { md: string }).md) : null;
+    value = row ? parseForgeSource(dropRetiredMd((JSON.parse(row.json) as { md: string }).md)) : null;
   } catch {
     value = null;
   }
