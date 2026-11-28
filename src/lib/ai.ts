@@ -11,6 +11,7 @@ import { EXAMPLE_PEOPLE, FOUR_THINGS, IDENTITY_TESTS, peopleFor } from "@/conten
 import { KIND_GUIDANCE, KIND_RULE, asRole, withArticle } from "@/content/whoIAm";
 import type { IdentityLevel } from "@/content/identity";
 import type { PathwayKey } from "@/content/program";
+import { ASPIRATION } from "@/content/identityExamples";
 import { EVIDENCE_NOTE_FALLBACK, joinNames, partnerWord, positionWord, reportKeys, type DistanceReport, type ReportPartner, type ReportRule } from "@/lib/distance";
 import type { PillarKey } from "@/content/types";
 
@@ -192,7 +193,7 @@ export function systemPrompt(mode: AiMode, context: string, sources: Chunk[], to
     "- When you draw on a passage from the book and it would help, you can suggest reading that chapter of Both Hands on the Wheel. At most once in a conversation, and never as a sales pitch. Never mention a workbook or worksheet, or section numbers. The app is standalone.",
     "- FORGE is identity formation, and it comes first. Discipline by Design comes after: it turns the identity into routines, relationships and accountability. Keep them apart. A My statement describes who the person is and how they understand themselves. A habit, task or technique belongs on their road (the the Vehicle Controls page).",
     `- ${KIND_RULE} When the records name a role and a kind of change, coach to them: use the role in your questions and follow the guidance for that kind.`,
-    "- Identity statements are claimed in the present tense, in the person's own words: \"I am a leader who operates with integrity.\" Never pressure someone to claim something they do not believe. If they are not there yet, \"I am becoming a courageous leader who speaks up when something matters\" is honest and fine.",
+    "- Identity statements are claimed in the present tense, in the person's own words: \"I am a leader who operates with integrity.\" Never pressure someone to claim something they do not believe. Identity lines are affirmations, said as true today (\"I am a man who does what he says\"), never wishes (\"I want to\", \"I will\", \"I am becoming\"). If they don't believe the whole claim yet, help them find the part that is already true and affirm that plainly.",
     "",
     `MODE: ${MODES[mode]}`,
     ...(tone ? ["", tone] : []),
@@ -252,14 +253,14 @@ function draftAsk(kind: DraftKind): { query: string; ask: string } {
   if (kind === "forgeStatement") {
     return {
       query: "My statement one paragraph leader destination discipline committing",
-      ask: "Draft the participant's statement (My statement): their five FORGE identity lines said as one, in the role their records name. One or two sentences, under 45 words, starting with \"I am\", present tense. Find the thread that runs through the five and say it with care, the way someone would say it out loud. Never list the five lines or glue them together. Keep their own strongest words where you can. It describes the person. It does not list habits, schedules or tasks. If they wrote \"I am becoming\" somewhere, keep that honesty. If some lines are missing, use their identity statement and what else they have recorded.",
+      ask: "Draft the participant's statement (My statement): their five FORGE identity lines said as one, in the role their records name. One or two sentences, under 45 words, starting with \"I am\", present tense. Find the thread that runs through the five and say it with care, the way someone would say it out loud. Never list the five lines or glue them together. Keep their own strongest words where you can. It describes the person. It does not list habits, schedules or tasks. Say it as true today, an affirmation: \"I am\", \"I do\". Never a wish (\"want to\", \"will\", \"someday\", \"becoming\"), even if they wrote one. If some lines are missing, use their identity statement and what else they have recorded.",
     };
   }
   const l = LINE_BY_FIELD[kind];
   const start = l.prefix ? `It must start with the words "${l.prefix}".` : "It is one sentence in the first person.";
   return {
     query: LINE_QUERY[kind],
-    ask: `Draft the participant's FORGE identity statement for ${l.pillar}, ${l.label}. The question is: ${l.question} Write two or three sentences, present tense, first person. ${start} The first sentence says who they are. The next one or two show it on a real day in their seat: a moment, a person, what they notice or do. It describes who they are and how they understand themselves. It is never a habit, schedule or task. Fit it to their identity statement if they have one.`,
+    ask: `Draft the participant's FORGE identity statement for ${l.pillar}, ${l.label}. The question is: ${l.question} Write two or three sentences, present tense, first person, said as true today: an affirmation, never a wish (no \"want to\", \"will\", \"someday\", \"becoming\"). ${start} The first sentence says who they are. The next one or two show it on a real day in their seat: a moment, a person, what they notice or do. It describes who they are and how they understand themselves. It is never a habit, schedule or task. Fit it to their identity statement if they have one.`,
   };
 }
 
@@ -339,7 +340,7 @@ export async function coachIdentityLine(userId: string, field: LineField, writte
       "- If they wrote a value: ask what kind of person lives by it, and offer one identity statement.",
       "- If they wrote an identity: say what is strong about it in one sentence. Offer a clearer version only if it would help. Otherwise leave the suggestion empty.",
       "- If they wrote nothing: ask one opening question tied to their I am statement or records, and offer one example statement.",
-      "Rules: suggestions start with \"I am\" and stay in the present tense. Never push them to claim something they do not believe. \"I am becoming\" is fine when that is more honest. Use only what they have recorded. Do not invent facts.",
+      "Rules: suggestions start with \"I am\" and are affirmations, said as true today: \"I am\", \"I do\", \"I notice\". Never a wish: no \"want to\", \"will\", \"someday\" or \"I am becoming\". If they wrote a wish, turn it into the affirmation. Never push them to claim something they do not believe; find the part that is true today and say that. Use only what they have recorded. Do not invent facts.",
       HOUSE_STYLE,
       'Return only JSON, with no other text: {"kind": "goal" | "habit" | "value" | "identity" | "empty", "note": "one or two sentences", "question": "one question, or empty", "suggestion": "I am ..., or empty"}',
       "",
@@ -1058,10 +1059,11 @@ Each line:
 - Starts with "I am a ${i.seat}" or "I am the ${i.seat}" (or "an" where it reads right), then says who this person is.
 - Is two or three sentences, 30 to 55 words. The first sentence is the identity. The next one or two show it on a real day in this seat: a moment, a person, a habit of attention.
 - Is about identity and character. Plans, tasks and techniques belong elsewhere.
+- Is an affirmation, said as true today: "I am", "I do", "I notice", "I keep". Never a wish about later. Don't write "want to", "will", "going to", "someday", "years from now", "growing into", "becoming", "would rather", "hope" or "trying to".
 
 Also write:
 - claim: one sentence that starts with "I am", the person claiming the seat.
-- statement: the five lines said as one. One or two sentences, under 45 words, starting with "I am". Crafted, the kind of line someone would say out loud. Never a list of the five lines glued together.
+- statement: the five lines said as one. One or two sentences, under 45 words, starting with "I am", in the present tense as true today. Crafted, the kind of line someone would say out loud. Never a list of the five lines glued together.
 
 Rules:
 - Plain, direct words. Short sentences. No em dashes. No semicolons in the lines.
@@ -1089,7 +1091,7 @@ export function parseSeatExamples(raw: string, seat: string): SeatExampleText | 
     const all = [out.claim, out.statement, ...Object.values(lines)];
     if (all.some((t) => !/^I am\b/.test(t))) return null;
     if (Object.values(lines).some((t) => { const n = t.split(/\s+/).length; return n < 18 || n > 80; })) return null;
-    if (all.some((t) => SEAT_BANNED.test(t))) return null;
+    if (all.some((t) => SEAT_BANNED.test(t) || ASPIRATION.test(t))) return null;
     const asText = { scenario: all.join(" "), options: [] as { type: string; text: string }[] };
     if (inventsLife(asText as DistanceScenario, seat)) return null;
     return out;

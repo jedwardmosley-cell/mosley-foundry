@@ -17,10 +17,10 @@ export function WriteMore({ target }: { target: string }) {
   }, [target]);
   if (words === null) return null;
   const say = words === 0
-    ? "Write two or three sentences. Start with who this person is, then show them on a real day."
-    : words < 15
+    ? "Write two or three sentences, as true today: I am, I do. Start with who this person is, then show them on a real day."
+    : words < 12
       ? "Keep going. What does this look like on a real day, and who would notice?"
-      : words < 30
+      : words < 18
         ? "Good start. Add one real moment: a time, a place, a person."
         : "That's a line with something in it. Read it out loud. Does it sound like you?";
   return <p aria-live="polite" className="mt-2 text-[13px] text-ink-mute">{say}</p>;
