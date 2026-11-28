@@ -12,7 +12,7 @@ import type { LineField } from "./forgeLines";
  *
  * Banned words and the "X, not Y" pattern are checked by tests/style.test.ts.
  */
-export const IDENTITY_EXAMPLES_STATUS: "draft" | "approved" = "draft";
+export const IDENTITY_EXAMPLES_STATUS: "draft" | "approved" = "approved";
 
 /** The author's four tests for an identity statement. */
 export const IDENTITY_TESTS = [
@@ -55,7 +55,7 @@ export const EXAMPLE_PEOPLE: ExamplePerson[] = [
   // get closer, R why you're going (a reason with somebody else's name on it), G the gap and
   // recalculating without ego, E the emotional state it takes. Every line is an affirmation, said as true
   // today: I am, I do, I notice. Never a wish (I want to, I will, someday). Two or three sentences each,
-  // so people see that a line takes real thought. DRAFT FOR AUTHOR REVIEW.
+  // so people see that a line takes real thought. Approved by the author.
   {
     key: "owner", role: "owner", who: "Owner", level: "REINVENT",
     claim: "I am the owner of this business, and I lead it.",
