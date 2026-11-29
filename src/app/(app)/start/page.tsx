@@ -316,7 +316,7 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
             </form>
           ) : (
             <>
-              <p className="eyebrow">The Windshield</p>
+              <p className="eyebrow">The Windshield: 30-day focus</p>
               <ul className="mt-3 space-y-3">
                 {focuses.map((f) => (
                   <li key={f.id} className="flex items-start gap-3">

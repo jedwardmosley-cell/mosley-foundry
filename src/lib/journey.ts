@@ -11,8 +11,8 @@ import { mondayOf } from "./dates";
  */
 export const JOURNEY_STEPS = [
   { key: "identity", label: "The Driver's Seat", next: "Claim who you are", href: "/identity" },
-  { key: "today", label: "The Rules of the Road", next: "Rate yourself on the five rules", href: "/assessment" },
-  { key: "drive", label: "The Windshield", next: "Choose one or two things to work on", href: "/focus" },
+  { key: "today", label: "The Rules of the Road", next: "See where you are on the five rules", href: "/assessment" },
+  { key: "drive", label: "The Windshield: 30-day focus", next: "Choose one or two things to practice for 30 days", href: "/focus" },
   { key: "road", label: "The Vehicle Controls", next: "Build your system", href: "/road" },
 ] as const;
 export type JourneyKey = (typeof JOURNEY_STEPS)[number]["key"];

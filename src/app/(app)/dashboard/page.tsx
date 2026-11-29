@@ -163,7 +163,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             <p className="mt-1 text-[13px] text-ink-mute">{d.relationships.length ? `${d.relationships.length} in your corner` : "Nobody named yet"}</p>
           </Link>
           <Link href="/focus" className="block py-5 pl-4 transition hover:text-link">
-            <p className="font-book italic text-[16px] text-ink-soft">The Windshield</p>
+            <p className="font-book italic text-[16px] text-ink-soft">The Windshield: 30-day focus</p>
             <p className="mt-1 font-book text-[22px] leading-tight text-heading">{d.focuses.length === 0 ? "None yet" : d.focuses.length === 1 ? "1 focus" : `${d.focuses.length} focuses`}</p>
             <p className="mt-1 text-[13px] text-ink-mute">{d.focuses.length === 0 ? "Choose one or two" : d.focuses.length < MAX_FOCUSES ? "Room for one more" : "That's the most"}</p>
           </Link>

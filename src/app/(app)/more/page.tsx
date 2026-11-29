@@ -10,7 +10,7 @@ const GROUPS: [string, [string, string, string][]][] = [
     ["/glovebox", "The Glove Box", "Your power statements, kept within reach. Sorted by the three Cs: claim, confirm, condemn. Private."],
   ]],
   ["Discipline by Design", [
-    ["/focus", "The Windshield", "One or two things to work on, each with a plan for 30 days. That's it."],
+    ["/focus", "The Windshield: 30-day focus", "One or two things you're practicing for the next 30 days, each with a plan. That's it."],
     ["/road", "The Vehicle Controls", "What keeps you on course: your routines, your planning time and your people."],
     ["/season", "Season", "Three rounds of 30 days, about 90 days, and the review at the end."],
     ["/reflect", "The Mirrors", "Look back at your week. Did I do what I said I was going to do?"],

@@ -25,7 +25,7 @@ export const CLIENT_GUIDE: GuideSection[] = [
     steps: [
       "The Driver's Seat (FORGE). Name the seat you're in and how big a turn this is, work through the five rules of FORGE, and say it as My statement.",
       "The Rules of the Road (FORGE). Where I am measures how close the driver you were this week is to the person in your own five lines.",
-      "The Windshield (Discipline by Design). Choose one or two things to work on, each for 30 days, and set each one up with five short questions and who finds out.",
+      "The Windshield, your 30-day focus (Discipline by Design). Choose one or two things to practice, each for 30 days, and set each one up with five short questions and who finds out.",
       "The Vehicle Controls (Discipline by Design). Add one routine that builds your focus into your week.",
     ],
     note: "Your daily check-in opens once all four steps are done. On day 30, you decide what comes next.",

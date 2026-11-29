@@ -6,7 +6,7 @@ export const NAMES = {
   dashboard: { name: "The Dashboard", plain: "Today's check-in" },
   seat: { name: "The Driver's Seat", plain: "Who you are behind the wheel" },
   rules: { name: "The Rules of the Road", plain: "Where you are today on the five rules" },
-  windshield: { name: "The Windshield", plain: "What you're working on, out ahead of you" },
+  windshield: { name: "The Windshield", plain: "One or two things you're practicing for the next 30 days", label: "The Windshield: 30-day focus" },
   controls: { name: "The Vehicle Controls", plain: "What keeps you on course: your routines, your planning time and your people" },
   tone: { name: "Set the Tone", plain: "How you talk to yourself and to others" },
   glovebox: { name: "The Glove Box", plain: "Your power statements, kept within reach" },
