@@ -155,3 +155,9 @@ test("the AI can't invent a life: no kids, spouse or soccer practice they never 
   // what they told us is fair to use
   assert.equal(inventsLife("You're at your son's soccer game when the call comes.", "dad who coaches my son's soccer team"), false);
 });
+
+test("the written report never mentions a situation", () => {
+  const rules = named([r("F", 5, "vague"), r("O", 4, "concrete"), r("R", 3), r("G", 2), r("E", 2, "missing")]);
+  const rep = writtenReport(rules, [{ name: "Sam", answered: false }]);
+  assert.ok(!/situation|option|choice you made/i.test([rep.closest, rep.widest_gap, rep.disagreement, rep.partner].join(" ")));
+});
