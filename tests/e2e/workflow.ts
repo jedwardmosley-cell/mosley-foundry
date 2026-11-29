@@ -46,8 +46,6 @@ const runDistance = async (page: Page, positions: Record<string, number>, done: 
     await pickRoad(page, positions[k]);
     await Promise.all([page.waitForURL(/step=proof/), page.click('button:has-text("Next")')]);
     await page.fill('textarea[name="proof"]', `On Tuesday at the 9 am meeting I asked a question first (${k}).`);
-    await Promise.all([page.waitForURL(/step=pressure/), page.click('button:has-text("Next")')]);
-    await page.locator('input[name="option"]').first().check();
     await Promise.all([k === "E" ? page.waitForURL(done) : page.waitForURL(/step=road/), page.click(k === "E" ? 'button:has-text("Finish")' : 'button:has-text("Next rule")')]);
   }
 };
@@ -170,21 +168,16 @@ const submitAndWait = async (page: Page, selector: string) => {
     await pickRoad(page, 5);
     await Promise.all([page.waitForURL(/step=proof/), page.click('button:has-text("Next")')]);
     await page.fill('textarea[name="proof"]', "I try my best most days.");
-    await Promise.all([page.waitForURL(/look=1/), page.click('button:has-text("Next")')]);
+    await Promise.all([page.waitForURL(/look=1/), page.click('button:has-text("Next rule")')]);
     await page.locator("text=couldn't name a real moment").waitFor();
-    await Promise.all([page.waitForURL(/step=pressure/), page.click('button:has-text("Keep it and go on")')]);
-    // check 3: one situation and four options, no type labels
-    assert.equal(await page.locator('input[name="option"]').count(), 4);
-    assert.ok(!/autopilot|white.?knuckle|avoidance|future.?self/i.test(await page.locator("main").innerText()), "no option labels");
-    await page.locator('input[name="option"]').nth(1).check();
-    await Promise.all([page.waitForURL(/rule=O&step=road/), page.click('button:has-text("Next rule")')]);
+    // keeping it goes straight on to the next rule: two questions per rule, no situations
+    await Promise.all([page.waitForURL(/rule=O&step=road/), page.click('button:has-text("Keep it and go on")')]);
+    assert.equal(await page.locator('input[name="option"]').count(), 0, "no situation step");
     const rest = async () => {
       for (const [k, pos] of [["O", 3], ["R", 4], ["G", 3], ["E", 2]] as const) {
         await pickRoad(page, pos);
         await Promise.all([page.waitForURL(/step=proof/), page.click('button:has-text("Next")')]);
         await page.fill('textarea[name="proof"]', `On Tuesday at the 9 am meeting I asked a question first (${k}).`);
-        await Promise.all([page.waitForURL(/step=pressure/), page.click('button:has-text("Next")')]);
-        await page.locator('input[name="option"]').first().check();
         await Promise.all([k === "E" ? page.waitForURL(/\/done/) : page.waitForURL(/step=road/), page.click(k === "E" ? 'button:has-text("Finish")' : 'button:has-text("Next rule")')]);
       }
     };
@@ -197,7 +190,7 @@ const submitAndWait = async (page: Page, selector: string) => {
     const f = run.rules.find((r) => r.pillar === "F")!;
     assert.equal(f.position, 5);
     assert.equal(f.evidence, "vague");
-    assert.ok(f.scenarioSource === "written" || f.scenarioSource === "ai");
+    assert.equal(f.scenario, "", "no situation is made");
     assert.equal(run.rules.find((r) => r.pillar === "E")!.evidence, "concrete");
     const a = await db.assessment.findUniqueOrThrow({ where: { id: run.assessmentId! } });
     assert.deepEqual([a.f, a.o, a.r, a.g, a.e], [5, 3, 4, 3, 2]);
@@ -854,9 +847,8 @@ const submitAndWait = async (page: Page, selector: string) => {
     assert.equal(retake.kind, "DAY30");
     assert.equal(retake.previousRunId, first.id);
     assert.equal(retake.returnTo, `/cycle?id=${cycles[1].id}`);
-    const scenario = (r: typeof first, k: string) => r.rules.find((x) => x.pillar === k)!.scenario;
-    assert.ok(RULE_ORDER_E2E.every((k) => scenario(retake, k)), "every rule had a situation");
-    assert.match(await g.locator('[data-move="E"]').innerText(), /^Last time: Starting\. Closer than last time\./);
+    assert.ok(RULE_ORDER_E2E.every((k) => retake.rules.find((x) => x.pillar === k)!.evidence), "every rule has its answer and its moment");
+    assert.equal(await g.locator('[data-move="E"]').innerText(), "Last time: Starting. Closer than last time.");
     assert.match(await g.locator('[data-move="O"]').innerText(), /^Same as last time\./);
     assert.ok(!/\d/.test(await g.locator("section[aria-labelledby=lines]").innerText()), "answers and changes in words, no numbers");
     await g.screenshot({ path: `${shots}/1d-retake.png`, fullPage: true });

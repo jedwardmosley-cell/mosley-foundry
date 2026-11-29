@@ -10,7 +10,7 @@ export const RULE_ORDER: PillarKey[] = ["F", "O", "R", "G", "E"];
 export const POSITIONS = ["Not yet", "Starting", "Sometimes", "Most of the time", "Consistently"] as const;
 export const positionWord = (p: number | null | undefined) => (p && p >= 1 && p <= 5 ? POSITIONS[p - 1] : "");
 
-/** Check 2: one proof question per rule. */
+/** The second question for each rule: name a real moment. */
 export const PROOF_QUESTION: Record<PillarKey, string> = {
   F: "Where did your time actually go this week compared to where you said you're headed? Name one thing.",
   O: "If someone watched you this week, would they recognize the person in your line? What would they have seen?",
@@ -19,53 +19,41 @@ export const PROOF_QUESTION: Record<PillarKey, string> = {
   E: "When did pressure last hit this week? What did you do in the first few minutes?",
 };
 
-/** Check 3: what each rule's pressure test aims at. Passed to the scenario prompt. */
-export const RULE_TARGET: Record<PillarKey, string> = {
-  F: "a tempting detour that would pull time or energy away from where they're headed",
-  O: "a visible moment where someone would notice whether they act like the future self",
-  R: "a tired, low-energy day when only their reason can carry them",
-  G: "a moment that requires the exact thing they need to learn or let go of",
-  E: "a pressure moment that triggers the feeling they named",
-};
-
-export type Pressure = "future_self" | "white_knuckle" | "avoidance" | "autopilot";
 export type Evidence = "concrete" | "vague" | "missing";
-export const PRESSURE_TYPES: Pressure[] = ["autopilot", "white_knuckle", "avoidance", "future_self"];
 
-/** Worse first: autopilot is furthest from the future self, then avoidance, then white-knuckle. */
-const PRESSURE_RANK: Record<Pressure, number> = { autopilot: 0, avoidance: 1, white_knuckle: 2, future_self: 3 };
 const EVIDENCE_RANK: Record<Evidence, number> = { missing: 0, vague: 1, concrete: 2 };
 
-export type RuleResult = { pillar: PillarKey; position: number; evidence: Evidence | ""; pressure: Pressure | ""; partnerRating?: number | null };
+/** One rule's result: their answer (1 to 5, never shown as a number), how real the moment they named was, and partners' answers. */
+export type RuleResult = { pillar: PillarKey; position: number; evidence: Evidence | ""; partnerRating?: number | null };
 
-const pr = (p: Pressure | "") => (p ? PRESSURE_RANK[p] : 0);
 const er = (e: Evidence | "") => (e ? EVIDENCE_RANK[e] : 0);
+const order = (a: RuleResult, b: RuleResult) => RULE_ORDER.indexOf(a.pillar) - RULE_ORDER.indexOf(b.pillar);
 
-/** Widest gap: lowest position, then the worse pressure answer, then the weaker proof. */
+/** Widest gap: the lowest answer, then the weaker moment. */
 export function widestGap(rules: RuleResult[]): PillarKey | null {
   if (!rules.length) return null;
-  return [...rules].sort((a, b) => a.position - b.position || pr(a.pressure) - pr(b.pressure) || er(a.evidence) - er(b.evidence) || RULE_ORDER.indexOf(a.pillar) - RULE_ORDER.indexOf(b.pillar))[0].pillar;
+  return [...rules].sort((a, b) => a.position - b.position || er(a.evidence) - er(b.evidence) || order(a, b))[0].pillar;
 }
 
-/** Closest: where position, proof and pressure test all agree. If none agree fully, the best of the rest. Never the widest gap. */
+/** Closest: the highest answer backed by a real moment. If none is backed, the highest answer. Never the widest gap. */
 export function closest(rules: RuleResult[]): PillarKey | null {
   const wide = widestGap(rules);
   const pool = rules.filter((r) => r.pillar !== wide);
   if (!pool.length) return null;
-  const agree = pool.filter((r) => r.pressure === "future_self" && r.evidence === "concrete");
-  const from = agree.length ? agree : pool;
-  return [...from].sort((a, b) => b.position - a.position || pr(b.pressure) - pr(a.pressure) || er(b.evidence) - er(a.evidence) || RULE_ORDER.indexOf(a.pillar) - RULE_ORDER.indexOf(b.pillar))[0].pillar;
+  const backed = pool.filter((r) => r.evidence === "concrete");
+  const from = backed.length ? backed : pool;
+  return [...from].sort((a, b) => b.position - a.position || er(b.evidence) - er(a.evidence) || order(a, b))[0].pillar;
 }
 
-/** Where answers disagree: said "most of the time" or "consistently" but the pressure test wasn't the future self, or the proof was thin. */
+/** Where answers disagree: said "most of the time" or "consistently", but couldn't name a real moment. */
 export function disagreesAt(r: RuleResult) {
-  return r.position >= 4 && ((r.pressure !== "" && r.pressure !== "future_self") || r.evidence === "vague" || r.evidence === "missing");
+  return r.position >= 4 && (r.evidence === "vague" || r.evidence === "missing");
 }
 export function disagreement(rules: RuleResult[]): PillarKey | null {
   const flagged = rules.filter(disagreesAt);
   if (!flagged.length) return null;
-  // The sharpest one: highest position, then the furthest pressure answer, then the thinnest proof.
-  return [...flagged].sort((a, b) => b.position - a.position || pr(a.pressure) - pr(b.pressure) || er(a.evidence) - er(b.evidence))[0].pillar;
+  // The sharpest one: the highest answer, then the thinnest moment.
+  return [...flagged].sort((a, b) => b.position - a.position || er(a.evidence) - er(b.evidence) || order(a, b))[0].pillar;
 }
 
 /** Blind spot: the biggest difference between their own position and the partner's rating, both on a 0 to 1 scale. */
@@ -88,15 +76,6 @@ export function evidenceHeuristic(answer: string): Evidence {
 
 export const EVIDENCE_NOTE_FALLBACK = "You said this is often true, but you couldn't name a real moment yet. Add one, or change your answer to fit this week.";
 
-/** Shuffles the four options for display. The order is stored, so a reload shows the same order. */
-export function shuffled<T>(items: T[], rand: () => number = Math.random): T[] {
-  const a = [...items];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(rand() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
 
 /** The partner's answer, in words. Stored 1 to 4. */
 export const PARTNER_WORDS = ["Rarely", "Sometimes", "Often", "Almost always"] as const;
@@ -157,41 +136,17 @@ export function writtenReport(rules: ReportRule[], partners: ReportPartner[] = [
   const keys = reportKeys(rules);
   const by = (k: PillarKey | null) => rules.find((r) => r.pillar === k);
   const c = by(keys.closest), w = by(keys.widest), d = by(keys.disagree), b = by(keys.blind);
-  const agrees = (r: ReportRule) => r.pressure === "future_self" && r.evidence === "concrete";
-
   const q = (p: number) => `"${positionWord(p).toLowerCase()}"`;
   const quote = (line: string) => { const q = fewWords(line); return q.endsWith("...") ? `"${q}"` : `"${q}."`; };
   const closestText = c
-    ? agrees(c)
-      ? `${c.name}: ${quote(c.line)} Your answer, the moment you named and the choice you made all point the same way.`
+    ? c.evidence === "concrete"
+      ? `${c.name}: ${quote(c.line)} You said ${q(c.position)}, and the moment you named backs it up.`
       : `${c.name}: ${quote(c.line)} This is where you said you're closest: ${q(c.position)}.`
     : "";
 
-  let widestText = "";
-  if (w) {
-    const lowest = Math.min(...rules.map((r) => r.position));
-    const tiedLow = rules.filter((r) => r.position === lowest).length > 1;
-    const why = !tiedLow || w.pressure === "future_self"
-      ? `You said ${q(w.position)}.`
-      : w.pressure === "autopilot"
-        ? `You said ${q(w.position)}, and in the situation you picked the old way of doing it.`
-        : w.pressure === "avoidance"
-          ? `You said ${q(w.position)}, and in the situation you picked the way that steps around it.`
-          : `You said ${q(w.position)}, and in the situation you picked the way that gets through on willpower alone.`;
-    widestText = `${w.name}. ${why}${w.evidence !== "concrete" ? " You couldn't name a real moment here yet." : ""}`;
-  }
+  const widestText = w ? `${w.name}. You said ${q(w.position)}.${w.evidence !== "concrete" ? " You couldn't name a real moment here yet." : ""}` : "";
 
-  let disagreeText = "";
-  if (d) {
-    const thin = d.evidence === "vague" || d.evidence === "missing";
-    const off = d.pressure !== "" && d.pressure !== "future_self";
-    const but = off && thin
-      ? "the choice you made in the situation pointed somewhere else, and you couldn't name a real moment yet"
-      : off
-        ? "the choice you made in the situation pointed somewhere else"
-        : "you couldn't name a real moment to back it up";
-    disagreeText = `On ${d.name}, you said ${q(d.position)}, but ${but}.`;
-  }
+  const disagreeText = d ? `On ${d.name}, you said ${q(d.position)}, but you couldn't name a real moment to back it up.` : "";
 
   let partnerText = "";
   if (partners.length) {
@@ -229,28 +184,20 @@ export const partnerMessageWritten = (name: string, partnerName: string, link: s
 /** The one question the partner answers for each line. */
 export const partnerQuestion = (name: string) => `How often does ${name} look like this person?`;
 
-/** One rule, then and now: their answer each time, and which way the answer to the situation moved. */
-export type Movement = { pillar: PillarKey; from: string; to: string; road: "closer" | "same" | "back"; pressure: "closer" | "same" | "back" | "" };
+/** One rule, then and now: their answer each time, and which way it moved. */
+export type Movement = { pillar: PillarKey; from: string; to: string; road: "closer" | "same" | "back" };
 
-/**
- * How each rule moved since the last check. Positions as words. A situation answer counts as closer when it moved
- * toward how the person in their line would handle it (old way, then stepping around it, then willpower alone, then their line).
- */
-export function movement(before: { pillar: string; position: number | null; pressure: string }[], now: { pillar: string; position: number | null; pressure: string }[]): Movement[] {
+/** How each rule moved since the last check, in words. */
+export function movement(before: { pillar: string; position: number | null }[], now: { pillar: string; position: number | null }[]): Movement[] {
   const dir = (a: number, b: number) => (b > a ? "closer" : b < a ? "back" : "same");
   return RULE_ORDER.flatMap((k) => {
     const a = before.find((r) => r.pillar === k), b = now.find((r) => r.pillar === k);
     if (!a?.position || !b?.position) return [];
-    const pa = a.pressure as Pressure | "", pb = b.pressure as Pressure | "";
-    return [{ pillar: k, from: positionWord(a.position), to: positionWord(b.position), road: dir(a.position, b.position), pressure: pa && pb ? dir(PRESSURE_RANK[pa], PRESSURE_RANK[pb]) : "" }];
+    return [{ pillar: k, from: positionWord(a.position), to: positionWord(b.position), road: dir(a.position, b.position) }];
   });
 }
 
 /** One plain sentence for a rule's movement. Moving back is said plainly, without judgment. */
 export function movementNote(m: Movement) {
-  const road = m.road === "closer" ? "Closer than last time." : m.road === "back" ? "This one moved back since last time." : "Same as last time.";
-  const pressure = m.pressure === "closer" ? " Your answer to the situation moved toward the person in your line."
-    : m.pressure === "back" ? " Your answer to the situation moved away from the person in your line."
-      : "";
-  return road + pressure;
+  return m.road === "closer" ? "Closer than last time." : m.road === "back" ? "This one moved back since last time." : "Same as last time.";
 }
