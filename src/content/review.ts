@@ -5,7 +5,7 @@
  */
 import { IDENTITY_EXAMPLES_STATUS, EXAMPLE_PEOPLE, IDENTITY_TESTS } from "./identityExamples";
 import { WHO_I_AM_STATUS, ROLE_PICKS, KIND_NOTE, WHO_TITLE, WHO_INTRO, WHO_HEADINGS, FORGE_OPENING } from "./whoIAm";
-import { FORGE_LINES_STATUS, FORGE_LINES, PRACTICE_STARTERS } from "./forgeLines";
+import { FORGE_LINES_STATUS, FORGE_LINES, PRACTICE_STARTERS, PRACTICE_STARTERS_STATUS } from "./forgeLines";
 import { LEVELS, IDENTITY_LEVELS, PICKS_STATUS, SITUATION_PICKS, BEHAVIOR_PICKS, QUALITY_PICKS, PERSONA_SITUATION_PICKS, CUE_PICKS, STANDARD_PICKS } from "./identity";
 import { CYCLE_FOCUS, CHECKIN_TAGS, BLUEPRINT_PICKS, RELATIONSHIP_PURPOSE, type OptionList } from "./options";
 import { GUIDE_STATUS, CLIENT_GUIDE } from "./guide";
@@ -70,7 +70,7 @@ export function reviewSets(): ReviewSet[] {
     },
     { key: "focus", title: "30-day focus ideas", where: "30 days, start a cycle", file: "src/content/options.ts", draft: anyDraft(CYCLE_FOCUS), groups: lists(CYCLE_FOCUS, (k) => PILLAR_NAME[k]) },
     {
-      key: "starters", title: "Practice starters", where: "The Vehicle Controls, routines", file: "src/content/forgeLines.ts", draft: true,
+      key: "starters", title: "Practice starters", where: "The Vehicle Controls, routines", file: "src/content/forgeLines.ts", draft: PRACTICE_STARTERS_STATUS === "draft",
       groups: Object.entries(PRACTICE_STARTERS).flatMap(([k, v]) => Object.entries(v).map(([p, items]) => ({ label: `${PILLAR_NAME[k]}, ${PATHWAY_NAME[p]}`, items }))),
     },
     { key: "blueprint", title: "Vehicle Controls picks", where: "The Vehicle Controls, add to an area", file: "src/content/options.ts", draft: anyDraft(BLUEPRINT_PICKS), groups: lists(BLUEPRINT_PICKS) },

@@ -17,7 +17,7 @@ import { withArticle } from "@/content/whoIAm";
 import { Picks } from "@/components/Picks";
 import { Icon, IconBadge, type IconName } from "@/components/Icon";
 import { SystemMap, type MapNode, type MapKind } from "@/components/SystemMap";
-import { FORGE_LINES, PRACTICE_STARTERS } from "@/content/forgeLines";
+import { FORGE_LINES, PRACTICE_STARTERS, PRACTICE_STARTERS_STATUS } from "@/content/forgeLines";
 import type { PathwayKey } from "@/content/program";
 import type { PillarKey } from "@/content/types";
 
@@ -44,7 +44,7 @@ export default async function MyRoadPage({ searchParams }: { searchParams: Promi
   const picksFor = (area: string) => {
     const base = BLUEPRINT_PICKS[area];
     if (area !== "ROUTINES" || !focus) return base;
-    return { status: "draft" as const, options: [...PRACTICE_STARTERS[focus][pathway], ...(base?.options ?? [])] };
+    return { status: PRACTICE_STARTERS_STATUS === "approved" && (!base || base.status === "approved") ? ("approved" as const) : ("draft" as const), options: [...PRACTICE_STARTERS[focus][pathway], ...(base?.options ?? [])] };
   };
   const d = pack.discipline;
   const inv = (label: string | null) => (label ? d.inventory.find((i) => i.label === label)?.text : undefined);

@@ -80,8 +80,9 @@ export const FORGE_LINES: ForgeLine[] = [
 /**
  * Practices that REINFORCE a FORGE identity. These are habits and actions, so they live in
  * Discipline by Design (the Vehicle Controls and the guided session's system step), never in FORGE.
- * Build-team draft, for author review.
+ * Written by the build team and approved by the author.
  */
+export const PRACTICE_STARTERS_STATUS: "draft" | "approved" = "approved";
 export const PRACTICE_STARTERS: Record<PillarKey, Record<PathwayKey, string[]>> = {
   F: {
     PERSONAL: ["Plan my week before it starts", "Read my FORGE identity each morning"],
