@@ -19,7 +19,7 @@ type Props = {
 /** The Mirrors sit at the end of the bar under Discipline by Design. A weekly look back, not a setup step: it fills in for the week once saved. */
 const MIRRORS = { href: "/reflect", label: "The Mirrors" };
 
-/** Four setup steps plus the weekly Mirrors, shown at the top of every client screen: what is done, where you are, and what comes next. */
+/** While setting up: the four steps at the top of every client screen, what is done and what comes next. After setup: one quiet line. */
 export function JourneyBar({ steps, done, current, cycle, identityMissing = [], roadMissing = [], lookedBack = false }: Props) {
   const path = usePathname();
   if (path.startsWith("/onboarding") || path.startsWith("/account") || path.startsWith("/start") || path.startsWith("/forge") || path.startsWith("/cycle/setup")) return null;
@@ -74,6 +74,9 @@ export function JourneyBar({ steps, done, current, cycle, identityMissing = [], 
       </nav>
     );
   }
+
+  // Once setup is done, the bar is one quiet line (the day, and anything still open), so each page starts with what it's for.
+  if (!next) return line ? <p className="mb-4 text-[13px] text-ink-soft">{line}</p> : null;
 
   // While setting up, the bar shows only the four setup steps, so "Step 1 of 4" matches what's on screen.
   // The Mirrors join once setup is done: a weekly look back, not a setup step.

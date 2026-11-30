@@ -81,10 +81,14 @@ export default async function TonePage({ searchParams }: { searchParams: Promise
     <>
       <ChapterOpening image="/chapters/center-console.jpg" alt="The center console: the climate dials and the shifter" title={NAMES.tone.name} plain={NAMES.tone.plain}>
         How you talk to yourself, and to the people around you, sets the tone before anything else happens. Use it when your own words start to limit you, and before a conversation that matters.
-        <span className="mt-4 block border-l-4 border-lane pl-4 text-[15px] text-ink">
+        {/* Why it matters sits behind one tap, so the practice comes first. */}
+        <details className="mt-3">
+          <summary className="cursor-pointer text-[14px] font-medium text-link">Why your words matter</summary>
+        <span className="mt-3 block border-l-4 border-lane pl-4 text-[15px] text-ink">
           <span className="block font-medium text-heading">Your words are instructions.</span>
           They&apos;re more than a way to say what you think. They tell your brain what to believe, and they set the temperature for everyone who hears them. Say &ldquo;I can&apos;t&rdquo; and your mind goes looking for proof that you can&apos;t. It finds it, and your body follows. Blame someone and they defend instead of fix. This is nothing to play with.
         </span>
+        </details>
       </ChapterOpening>
 
       {sp.care && (

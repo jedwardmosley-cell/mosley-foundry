@@ -429,11 +429,10 @@ const submitAndWait = async (page: Page, selector: string) => {
     await page.waitForSelector("text=Day 1 of 30");
     await page.waitForSelector("text=My plan for 30 days");
     await page.waitForSelector("text=Jamie checks on me.");
-    // the journey bar follows: all four steps done, and the 30 days under way
+    // with setup done, the step bar steps aside: other pages show one quiet line, the day and a way to check in
     await page.goto(`${BASE}/road`);
-    const bar = page.locator('nav[aria-label="Your journey"]');
-    await bar.locator("text=Day 1 of 30").waitFor();
-    assert.equal(await bar.locator("text=(done)").count(), 4, "Who I am, the Rules of the Road, My road and 30 days");
+    await page.locator("main >> text=Day 1 of 30.").first().waitFor();
+    assert.equal(await page.locator('nav[aria-label="Your journey"]').count(), 0, "no step bar once setup is done");
   });
 
   await check("7. record a daily reflection", async () => {
@@ -620,6 +619,8 @@ const submitAndWait = async (page: Page, selector: string) => {
     await page.waitForSelector("text=Say this instead");
     await page.waitForSelector("text=I'll try.");
     await page.waitForSelector("text=That's how I've handled it so far.");
+    // why words matter is one tap away, under the title
+    await page.locator("summary", { hasText: "Why your words matter" }).click();
     await page.waitForSelector("text=Your words are instructions.");
     // every reading ends with the offer to put a line in the Glove Box, filled in from the reading
     await page.waitForSelector("#keep-line >> text=Put a line in the Glove Box");

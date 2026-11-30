@@ -71,6 +71,10 @@ export default async function ReflectPage() {
   return (
     <>
       <ChapterOpening kicker={`Week of ${fmt(weekOf, { month: "long", day: "numeric" })}`} image="/chapters/mirror.jpg" alt="The side mirror, with the road behind" title={NAMES.mirrors.name} plain={plain}>
+        {/* The book's words on looking back sit behind one tap, so the week's questions come first. */}
+        <details className="group mt-1">
+          <summary className="cursor-pointer text-[14px] font-medium text-link">Why look back</summary>
+          <div className="mt-3">
         {book && (book.lookBack.length > 0 || book.glance) && (
           <span className="mb-4 block border-l-4 border-lane pl-4 text-[15px] text-ink">
             {book.lookBack.length > 0 && <span className="block font-medium text-heading">{book.lookBack.map((l) => `${l}.`).join(" ")}</span>}
@@ -88,6 +92,8 @@ export default async function ReflectPage() {
             <Fold lead={text.slice(0, cut + 1)} rest={text.slice(cut + 2)} />
           );
         })()}
+          </div>
+        </details>
       </ChapterOpening>
       {book?.question && (
         <section className="mb-6 border-l-4 border-lane pl-5" aria-label="From the book">

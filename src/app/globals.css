@@ -81,7 +81,7 @@ summary { -webkit-tap-highlight-color: transparent; }
   .section-label { @apply font-book italic text-[16px] text-ink-soft; }
   .eyebrow { @apply font-book italic text-[16px] text-ink-soft; }
   /* The book's typeface for every heading: titles in capitals like a chapter page, sections in sentence case. */
-  .h1 { @apply font-book text-[30px] sm:text-[36px] leading-[1.05] text-heading uppercase tracking-[0.01em]; }
+  .h1 { @apply font-book text-[28px] sm:text-[32px] leading-[1.1] text-heading text-balance; }
   .h2 { @apply font-book text-[24px] sm:text-[27px] leading-tight text-heading; }
   .h3 { @apply font-book text-[20px] leading-snug text-heading; }
   .muted { @apply text-ink-soft; }

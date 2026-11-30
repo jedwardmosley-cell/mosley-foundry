@@ -5,11 +5,11 @@ import type { PillarKey } from "@/content/types";
 /** `plain` is the one-line, plain-words meaning of a section name from the book, shown under the title. */
 export function PageHeader({ eyebrow, title, plain, children }: { eyebrow?: string; title: string; plain?: string; children?: ReactNode }) {
   return (
-    <header className="mb-7 sm:mb-10">
+    <header className="mb-6 sm:mb-8">
       {eyebrow && <p className="eyebrow mb-2">{eyebrow}</p>}
       <h1 className="h1">{title}</h1>
-      {plain && <p className="mt-2 font-book italic text-[19px] text-ink-soft">{plain}</p>}
-      {children && <div className="mt-4 muted text-[16px] leading-relaxed max-w-xl">{children}</div>}
+      {plain && <p className="mt-1 font-book italic text-[17px] text-ink-soft">{plain}</p>}
+      {children && <div className="mt-3 muted text-[15px] leading-relaxed max-w-xl">{children}</div>}
     </header>
   );
 }
@@ -21,12 +21,13 @@ export function PageHeader({ eyebrow, title, plain, children }: { eyebrow?: stri
  */
 export function ChapterOpening({ title, plain, image, alt, kicker, children }: { title: string; plain?: string; image: string; alt: string; kicker?: string; children?: ReactNode }) {
   return (
-    <header className="mb-8 sm:mb-10">
+    <header className="mb-6 sm:mb-8">
       {kicker && <p className="font-book text-[24px] leading-none text-heading">{kicker}</p>}
-      <div className={`${kicker ? "mt-4" : ""} -mx-4 sm:mx-0 aspect-[16/9] bg-ink/10 bg-cover bg-center`} style={{ backgroundImage: `url(${image})` }} role="img" aria-label={alt} />
-      <h1 className="mt-5 font-book text-[30px] sm:text-[36px] leading-[1.05] uppercase tracking-[0.01em] text-heading text-balance">{title}</h1>
-      {plain && <p className="mt-2 font-book italic text-[19px] text-ink-soft">{plain}</p>}
-      {children && <div className="mt-4 text-[16px] leading-relaxed text-ink-soft max-w-xl">{children}</div>}
+      {/* A short banner: enough to set the scene, so the page's own content starts on the first screen. */}
+      <div className={`${kicker ? "mt-4" : ""} -mx-4 sm:mx-0 aspect-[3/1] sm:aspect-[4/1] sm:rounded-2xl bg-ink/10 bg-cover bg-center`} style={{ backgroundImage: `url(${image})` }} role="img" aria-label={alt} />
+      <h1 className="mt-4 font-book text-[28px] sm:text-[32px] leading-[1.1] text-heading text-balance">{title}</h1>
+      {plain && <p className="mt-1 font-book italic text-[17px] text-ink-soft">{plain}</p>}
+      {children && <div className="mt-3 text-[15px] leading-relaxed text-ink-soft max-w-xl">{children}</div>}
     </header>
   );
 }
