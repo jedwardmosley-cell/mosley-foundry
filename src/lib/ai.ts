@@ -834,53 +834,13 @@ export function parseCohortPrep(raw: string): CohortPrep | null {
 
 // ---------- The distance check ("Where I am"): the author's prompts, word for word ----------
 
-export type DistanceScenario = { scenario: string; options: { type: "autopilot" | "white_knuckle" | "avoidance" | "future_self"; text: string }[] };
-const SCENARIO_TYPES = ["autopilot", "white_knuckle", "avoidance", "future_self"] as const;
-
-export async function distanceScenarioAI(i: { seat: string; ruleName: string; ruleLetter: string; line: string; oldResponse: string; feeling: string; hard: string; target: string }): Promise<DistanceScenario | null> {
-  const system = `You write one short pressure scenario for a coaching app called Both Hands on the Wheel. The person is measuring how close they are to their future self.
-
-Inputs:
-- seat: ${i.seat}
-- rule: ${i.ruleName} (${i.ruleLetter})
-- their line for this rule: "${i.line}"
-- what they usually do (may be empty): "${i.oldResponse}"
-- what they feel in that moment (may be empty): "${i.feeling}"
-- what makes it hard (may be empty): "${i.hard}"
-- rule target: ${i.target}
-
-Write:
-1. A scenario of 2 or 3 sentences, in second person, specific to their seat and their real life. Include a concrete detail (a time, a person, a stake) and a deadline or pressure. It must test this rule's target.
-2. Four options, one of each type:
-   - autopilot: their old response. If "what they usually do" is given and fits, use it in plain words.
-   - white_knuckle: the right-looking move while the old fear or habit still drives.
-   - avoidance: stalling, ignoring, or letting it pass.
-   - future_self: how the person in their line would handle it. Describe how they decide, not a perfect outcome.
-
-Rules:
-- Each option is one sentence, under 20 words, written as an action ("Say yes that afternoon...").
-- All four options must sound reasonable. No option should be obviously wrong or obviously right.
-- Use plain, direct language. No em dashes. Never use the word "rhythm."
-- Do not repeat their identity line word for word in any option.
-- Do not mention FORGE, rules, or option types.
-
-Return JSON only:
-{"scenario": "...", "options": [{"type": "autopilot", "text": "..."}, {"type": "white_knuckle", "text": "..."}, {"type": "avoidance", "text": "..."}, {"type": "future_self", "text": "..."}]}`;
-  // Kept apart from the author's prompt above, which stays as written: the AI only knows what the person told it.
-  const guard = `Use only what the inputs say about this person. Don't invent facts about their life: no children, spouse, family, ages, sports, school, hobbies or weekend plans unless the seat or their own words mention them. If the seat is a parent, don't assume how old their children are. When the inputs don't say, set the scenario in their working day or in a moment anyone could face.`;
-  const raw = await askTone([system, guard], "Write the scenario now.");
-  const made = raw ? parseDistanceScenario(raw, i.line) : null;
-  // If it brought in a life detail they never mentioned, the written situation for their seat is used instead.
-  return made && !inventsLife(made, [i.seat, i.line, i.oldResponse, i.feeling, i.hard].join(" ")) ? made : null;
-}
-
 /** Family and home details the AI must not assume. "Partner" is left out: in a coaching app it's usually a business or accountability partner. */
 const LIFE_WORDS = /\b(kids?|child|children|son|sons|daughters?|toddlers?|bab(y|ies)|teen(ager)?s?|spouse|husband|wife|family|soccer|baseball|football|softball|basketball|hockey|recital|homework|school|bedtime|pta|carpool)\b/gi;
 
-/** True when the situation names a life detail (children, spouse, a kid's game) that isn't anywhere in what the person told us. */
-export function inventsLife(s: DistanceScenario, told: string) {
+/** True when the text names a life detail (children, spouse, a kid's game) that isn't anywhere in what the person told us. */
+export function inventsLife(text: string, told: string) {
   const t = told.toLowerCase();
-  const found = [s.scenario, ...s.options.map((o) => o.text)].join(" ").match(LIFE_WORDS) ?? [];
+  const found = text.match(LIFE_WORDS) ?? [];
   const root = (w: string) => w.toLowerCase().replace(/(ren|s|ies)$/, "").replace(/^kid$/, "kid").replace(/^teenager$/, "teen");
   const family = /\b(parent|mom|dad|mother|father|kids?|child|children|son|daughter|family|spouse|husband|wife|grand)/.test(t);
   return found.some((w) => {
@@ -890,27 +850,6 @@ export function inventsLife(s: DistanceScenario, told: string) {
     if (family && /^(kid|child|son|daughter|family)/.test(r)) return false;
     return true;
   });
-}
-
-/** Reads the scenario JSON and checks it: one option of each type, each short, no banned words, no copy of their line. */
-export function parseDistanceScenario(raw: string, line = ""): DistanceScenario | null {
-  const m = raw.match(/\{[\s\S]*\}/);
-  if (!m) return null;
-  try {
-    const j = JSON.parse(m[0]);
-    const clean = (v: unknown) => plainPunctuation(String(v ?? "")).replace(/\s+/g, " ").trim();
-    const scenario = clean(j.scenario).slice(0, 600);
-    const options = (Array.isArray(j.options) ? j.options : []).map((o: { type?: unknown; text?: unknown }) => ({ type: String(o?.type ?? ""), text: clean(o?.text).slice(0, 200) }));
-    const types = new Set(options.map((o: { type: string }) => o.type));
-    if (!scenario || options.length !== 4 || SCENARIO_TYPES.some((t) => !types.has(t))) return null;
-    const all = [scenario, ...options.map((o: { text: string }) => o.text)].join(" ");
-    if (/\brhythm/i.test(all) || /\bFORGE\b/.test(all) || /white.?knuckle|autopilot|future.?self/i.test(options.map((o: { text: string }) => o.text).join(" "))) return null;
-    if (options.some((o: { text: string }) => !o.text || o.text.split(/\s+/).length > 24)) return null;
-    if (line.trim().length > 20 && options.some((o: { text: string }) => o.text.toLowerCase().includes(line.trim().toLowerCase()))) return null;
-    return { scenario, options: options as DistanceScenario["options"] };
-  } catch {
-    return null;
-  }
 }
 
 export async function evidenceCheckAI(i: { line: string; question: string; answer: string; position: number }): Promise<{ evidence: "concrete" | "vague" | "missing"; note: string } | null> {
@@ -959,11 +898,11 @@ export async function distanceReportAI(rules: ReportRule[], partners: ReportPart
   const p = partners.length ? joinNames(partners.map((x) => x.name)) : "your partner";
   const system = `You write a short distance report for a coaching app. The person measured how close they are to their own future self across five rules: Future Focused, Outcome Aware, Reason Rooted, Growth Oriented, Emotionally Anchored.
 
-Inputs, per rule: identity line, road position (as words, not numbers), evidence result, pressure type chosen, partner rating (may be missing). Also: which rule the app computed as closest, widest gap, disagreement, and blind spot.
+Inputs, per rule: identity line, their answer for how often they were that person this week (as words, not numbers), evidence result (whether they named a real moment), partner rating (may be missing). Also: which rule the app computed as closest, widest gap, disagreement, and blind spot.
 
 Write four short sections, 1 or 2 sentences each:
 1. "Closest to the future you": name the rule and quote a few words of their line.
-2. "Widest gap": name the rule and what showed it (position, pressure answer, or proof).
+2. "Widest gap": name the rule and what showed it (their answer, or the missing moment).
 3. "Where your answers disagree": only if a disagreement exists; otherwise leave empty.
 4. "What ${p} sees": only if partner data exists; otherwise "Waiting on ${p}."
 
@@ -977,7 +916,7 @@ Return JSON only:
 {"closest": "...", "widest_gap": "...", "disagreement": "...", "partner": "..."}`;
   const name = (k: PillarKey | null) => rules.find((r) => r.pillar === k)?.name ?? "none";
   const user = [
-    ...rules.map((r) => `${r.name}: line "${r.line}"; road position: ${positionWord(r.position)}; evidence: ${r.evidence || "missing"}; pressure type: ${r.pressure || "none"}; partner rating: ${r.partnerViews?.length ? r.partnerViews.map((v) => `${v.name}: ${partnerWord(v.rating)}`).join(", ") : "missing"}`),
+    ...rules.map((r) => `${r.name}: line "${r.line}"; answer: ${positionWord(r.position)}; evidence: ${r.evidence || "missing"}; partner rating: ${r.partnerViews?.length ? r.partnerViews.map((v) => `${v.name}: ${partnerWord(v.rating)}`).join(", ") : "missing"}`),
     "",
     `Closest: ${name(keys.closest)}. Widest gap: ${name(keys.widest)}. Disagreement: ${name(keys.disagree)}. Blind spot: ${name(keys.blind)}.`,
     partners.length ? `Partners asked: ${partners.map((x) => `${x.name} (${x.answered ? "answered" : "not answered yet"})`).join(", ")}.` : "No partner was asked.",
@@ -1092,8 +1031,7 @@ export function parseSeatExamples(raw: string, seat: string): SeatExampleText | 
     if (all.some((t) => !/^I am\b/.test(t))) return null;
     if (Object.values(lines).some((t) => { const n = t.split(/\s+/).length; return n < 18 || n > 80; })) return null;
     if (all.some((t) => SEAT_BANNED.test(t) || ASPIRATION.test(t))) return null;
-    const asText = { scenario: all.join(" "), options: [] as { type: string; text: string }[] };
-    if (inventsLife(asText as DistanceScenario, seat)) return null;
+    if (inventsLife(all.join(" "), seat)) return null;
     return out;
   } catch {
     return null;

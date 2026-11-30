@@ -32,7 +32,10 @@ export default async function DistanceDone({ params, searchParams }: { params: P
   const nameOf = (k: string) => pack.pillars.find((p) => p.key === k)?.name ?? k;
   const rules = await reportRules(run);
   // A run finished before reports were written gets the written one, worked out the same way.
-  const report = readReport(run.report) ?? writtenReport(rules, reportPartners(run));
+  // Reports saved before the situations were taken out may mention them; those are worked out again without.
+  const saved = readReport(run.report);
+  const stale = !!saved && /situation/i.test([saved.closest, saved.widest_gap, saved.disagreement, saved.partner].join(" "));
+  const report = (!stale && saved) || writtenReport(rules, reportPartners(run));
   const wide = report.keys.widest;
   // The partners: the ones asked about this check (up to three), and the people they could still ask.
   const asked = run.partners;

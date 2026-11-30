@@ -8,17 +8,17 @@ import type { PillarKey } from "@/content/types";
 import { PILLAR_FILL, PillarMark } from "@/components/ui";
 import { Submit } from "@/components/Submit";
 import { DictationHint } from "@/components/Picks";
-import { saveRoad, saveProof, keepProof, savePressure } from "@/app/actions/distance";
+import { saveRoad, saveProof, keepProof } from "@/app/actions/distance";
 import { RULE_ORDER, POSITIONS, PROOF_QUESTION } from "@/lib/distance";
 
 export const metadata = { title: "Where I am" };
 
-const STEPS = ["road", "proof", "pressure"] as const;
+const STEPS = ["road", "proof"] as const;
 type Step = (typeof STEPS)[number];
 
 /**
  * The distance check, one rule at a time (F, O, R, G, E), three checks per rule:
- * how often they were that person this week, a real moment, and one situation. The person's own line is at the top of every screen.
+ * how often they were that person this week, and a real moment. The person's own line is at the top of every screen.
  */
 export default async function DistanceCheck({ params, searchParams }: { params: Promise<{ runId: string }>; searchParams: Promise<{ rule?: string; step?: string; look?: string; from?: string }> }) {
   const u = await requireUser("PARTICIPANT");
@@ -33,7 +33,7 @@ export default async function DistanceCheck({ params, searchParams }: { params: 
   const step = (STEPS.includes(sp.step as Step) ? sp.step : "road") as Step;
   const rule = run.rules.find((r) => r.pillar === k);
   if (!rule) notFound();
-  // Each check needs the one before it: no proof without a position, no pressure test without the proof step.
+  // The moment needs an answer first.
   if (step !== "road" && rule.position == null) redirect(`/assessment/check/${run.id}?rule=${k}&step=road${fromQ}`);
   const { pack } = await getContent();
   const pillar = pack.pillars.find((p) => p.key === k);
@@ -42,7 +42,7 @@ export default async function DistanceCheck({ params, searchParams }: { params: 
   const tone = { "--pc": `var(${PILLAR_FILL[k].cssVar})` } as CSSProperties;
   const ruleIndex = RULE_ORDER.indexOf(k);
   const stepIndex = STEPS.indexOf(step);
-  const back = stepIndex > 0 ? `?rule=${k}&step=${STEPS[stepIndex - 1]}${fromQ}` : ruleIndex > 0 ? `?rule=${RULE_ORDER[ruleIndex - 1]}&step=pressure${fromQ}` : null;
+  const back = stepIndex > 0 ? `?rule=${k}&step=${STEPS[stepIndex - 1]}${fromQ}` : ruleIndex > 0 ? `?rule=${RULE_ORDER[ruleIndex - 1]}&step=proof${fromQ}` : null;
   const hidden = (
     <>
       <input type="hidden" name="runId" value={run.id} />
@@ -63,7 +63,7 @@ export default async function DistanceCheck({ params, searchParams }: { params: 
             </li>
           ))}
         </ol>
-        <p className="mt-3 text-[13px] text-ink-mute">{name}: {step === "road" ? "how often" : step === "proof" ? "a real moment" : "one situation"}</p>
+        <p className="mt-3 text-[13px] text-ink-mute">{name}: {step === "road" ? "how often" : "a real moment"}</p>
       </nav>
 
       <div className="mb-6 rounded-2xl px-4 py-3.5" style={{ background: "rgb(var(--pc) / 0.08)" }}>
@@ -117,7 +117,7 @@ export default async function DistanceCheck({ params, searchParams }: { params: 
             <textarea id="proof" name="proof" defaultValue={rule.proof} maxLength={3000} rows={5} className="textarea mt-4" placeholder="A real moment: when it was, who was there, what you did." />
             <DictationHint />
             <div className="mt-5 flex items-center gap-4">
-              <Submit className="btn-primary">Next</Submit>
+              <Submit className="btn-primary">{k === "E" ? "Finish" : "Next rule"}</Submit>
               {back && <Link href={back} className="text-sm btn-link">Back</Link>}
             </div>
           </form>
@@ -135,39 +135,6 @@ export default async function DistanceCheck({ params, searchParams }: { params: 
         </>
       )}
 
-      {step === "pressure" && <Pressure rule={rule} hidden={hidden} back={back} last={k === "E"} proofHref={`?rule=${k}&step=proof${fromQ}`} />}
     </div>
-  );
-}
-
-/** Check 3: one situation and four ways to drive through it, in the order they were shuffled. No labels. */
-function Pressure({ rule, hidden, back, last, proofHref }: { rule: { scenario: string; pressure: string }; hidden: React.ReactNode; back: string | null; last: boolean; proofHref: string }) {
-  let s: { scenario: string; options: { type: string; text: string }[] } | null = null;
-  try { s = rule.scenario ? JSON.parse(rule.scenario) : null; } catch { s = null; }
-  if (!s) {
-    return <p className="text-[15px] text-ink-soft">This situation didn&apos;t load. <Link href={proofHref} className="btn-link">Go back one step</Link> and press Next again.</p>;
-  }
-  return (
-    <form action={savePressure}>
-      {hidden}
-      <p className="section-label">This week, imagine this</p>
-      <p className="mt-2 font-book text-[22px] leading-[1.35] text-heading">{s.scenario}</p>
-      <fieldset className="mt-5">
-        <legend className="mb-3 text-[15px] text-ink-soft">What would you do?</legend>
-        <div className="space-y-2.5">
-          {s.options.map((o, i) => (
-            <label key={i} className="flex cursor-pointer items-start gap-3 rounded-xl border border-line/70 bg-card px-4 py-3 transition hover:border-ink/25 has-[:checked]:border-[rgb(var(--pc))]">
-              <input type="radio" name="option" value={i} required defaultChecked={rule.pressure === o.type} className="mt-1 h-4 w-4 shrink-0 accent-[rgb(var(--pc))]" />
-              <span className="text-[16px] text-ink">{o.text}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      <p className="mt-3 text-sm text-ink-mute">Pick what you&apos;d most likely do this week.</p>
-      <div className="mt-5 flex items-center gap-4">
-        <Submit className="btn-primary">{last ? "Finish" : "Next rule"}</Submit>
-        {back && <Link href={back} className="text-sm btn-link">Back</Link>}
-      </div>
-    </form>
   );
 }

@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { getContent } from "@/content";
 import type { PillarKey } from "@/content/types";
 import { aiAvailable, distanceReportAI } from "@/lib/ai";
-import { RULE_ORDER, middle, writtenReport, type DistanceReport, type Evidence, type PartnerView, type Pressure, type ReportPartner, type ReportRule } from "@/lib/distance";
+import { RULE_ORDER, middle, writtenReport, type DistanceReport, type Evidence, type PartnerView, type ReportPartner, type ReportRule } from "@/lib/distance";
 
 /** Up to three partners can be asked about one check. */
 export const MAX_PARTNERS = 3;
@@ -30,7 +30,7 @@ export function readAnswers(raw: string): Answers {
 
 type RunForReport = {
   userId: string;
-  rules: { pillar: string; line: string; position: number | null; evidence: string; pressure: string }[];
+  rules: { pillar: string; line: string; position: number | null; evidence: string }[];
   partners: { name: string; status: string; answers: string; createdAt: Date }[];
 };
 
@@ -48,7 +48,7 @@ export async function reportRules(run: RunForReport): Promise<ReportRule[]> {
     const views: PartnerView[] = answered.flatMap((p) => (p.answers[k] ? [{ name: p.name, rating: p.answers[k]!.rating, example: p.answers[k]!.example ?? "" }] : []));
     return {
       pillar: k, name: pack.pillars.find((p) => p.key === k)?.name ?? k, line: r?.line ?? "",
-      position: r?.position ?? 1, evidence: (r?.evidence ?? "") as Evidence | "", pressure: (r?.pressure ?? "") as Pressure | "",
+      position: r?.position ?? 1, evidence: (r?.evidence ?? "") as Evidence | "",
       partnerRating: middle(views.map((v) => v.rating)), partnerViews: views,
     };
   });

@@ -7,10 +7,9 @@ import { parse, pillarKey, score } from "@/lib/validation";
 import { FORGE_LINES } from "@/content/forgeLines";
 import type { PillarKey } from "@/content/types";
 import { getContent } from "@/content";
-import { RULE_ORDER, PROOF_QUESTION, RULE_TARGET, EVIDENCE_NOTE_FALLBACK, evidenceHeuristic, shuffled, PRESSURE_TYPES } from "@/lib/distance";
+import { RULE_ORDER, PROOF_QUESTION, EVIDENCE_NOTE_FALLBACK, evidenceHeuristic } from "@/lib/distance";
 import { aiAllowedFor, writeReport } from "@/lib/distanceReport";
-import { DISTANCE_SCENARIOS, seatFor } from "@/content/distanceScenarios";
-import { distanceScenarioAI, evidenceCheckAI } from "@/lib/ai";
+import { evidenceCheckAI } from "@/lib/ai";
 
 const participant = () => requireUser("PARTICIPANT");
 const base = (runId: string) => `/assessment/check/${runId}`;
@@ -61,15 +60,14 @@ export async function startDistance(fd: FormData) {
   redirect(`${base(run.id)}?rule=F&step=road${q(fd)}`);
 }
 
-/** Where to pick up an unfinished run: the first rule and check not yet answered. */
-function resumeAt(rules: { pillar: string; position: number | null; proof: string; pressure: string }[]) {
+/** Where to pick up an unfinished run: the first rule not yet answered. A rule is answered once its moment is saved. */
+function resumeAt(rules: { pillar: string; position: number | null; evidence: string }[]) {
   for (const k of RULE_ORDER) {
     const r = rules.find((x) => x.pillar === k);
     if (!r || r.position == null) return `rule=${k}&step=road`;
-    if (!r.proof.trim()) return `rule=${k}&step=proof`;
-    if (!r.pressure) return `rule=${k}&step=pressure`;
+    if (!r.evidence) return `rule=${k}&step=proof`;
   }
-  return "rule=E&step=pressure";
+  return "rule=E&step=proof";
 }
 
 /** Check 1: how often they were the person in their line this week. */
@@ -82,9 +80,9 @@ export async function saveRoad(fd: FormData) {
 }
 
 /**
- * Check 2: prove it. The answer is checked for a real moment. A close position (4 or 5) with no real moment gets a note,
- * and the person chooses: add a moment, move their position, or keep going. Nothing is blocked.
- * The pressure test for this rule is prepared at the same time, so the next screen is ready.
+ * The second question: a real moment. The answer is checked for one. Saying "most of the time" or "consistently"
+ * with no real moment gets a note, and the person chooses: add a moment, change their answer, or keep going.
+ * Nothing is blocked. Then the next rule, or the end.
  */
 export async function saveProof(fd: FormData) {
   const u = await participant();
@@ -92,75 +90,28 @@ export async function saveProof(fd: FormData) {
   const run = await myRun(u.id, d.runId);
   const rule = run.rules.find((r) => r.pillar === d.pillar)!;
   const position = rule.position ?? 3;
-  const useAi = await aiAllowed(u.id);
-  const [check] = await Promise.all([
-    (async () => {
-      const ai = useAi && d.proof ? await evidenceCheckAI({ line: rule.line, question: PROOF_QUESTION[d.pillar], answer: d.proof, position }).catch(() => null) : null;
-      if (ai) return ai;
-      const evidence = d.proof ? evidenceHeuristic(d.proof) : "missing";
-      return { evidence, note: evidence !== "concrete" && position >= 4 ? EVIDENCE_NOTE_FALLBACK : "" };
-    })(),
-    ensureScenario(u.id, d.runId, d.pillar, useAi),
-  ]);
-  await db.distanceRule.update({ where: { id: rule.id }, data: { proof: d.proof, evidence: check.evidence, evidenceNote: check.note } });
-  redirect(`${base(d.runId)}?rule=${d.pillar}&step=${check.note ? "proof&look=1" : "pressure"}${q(fd)}`);
+  const ai = (await aiAllowed(u.id)) && d.proof ? await evidenceCheckAI({ line: rule.line, question: PROOF_QUESTION[d.pillar], answer: d.proof, position }).catch(() => null) : null;
+  const evidence = ai?.evidence ?? (d.proof ? evidenceHeuristic(d.proof) : "missing");
+  const note = ai ? ai.note : evidence !== "concrete" && position >= 4 ? EVIDENCE_NOTE_FALLBACK : "";
+  await db.distanceRule.update({ where: { id: rule.id }, data: { proof: d.proof, evidence, evidenceNote: note } });
+  if (note) redirect(`${base(d.runId)}?rule=${d.pillar}&step=proof&look=1${q(fd)}`);
+  await nextRule(u.id, d.runId, d.pillar, fd);
 }
 
-/** After the note: keep the answer as it is and go on to the pressure test. */
+/** After the note: keep the answer as it is and go on. */
 export async function keepProof(fd: FormData) {
   const u = await participant();
   const d = parse(z.object({ runId: z.string(), pillar: pillarKey }), fd);
   await myRun(u.id, d.runId);
-  await ensureScenario(u.id, d.runId, d.pillar, await aiAllowed(u.id));
-  redirect(`${base(d.runId)}?rule=${d.pillar}&step=pressure${q(fd)}`);
+  await nextRule(u.id, d.runId, d.pillar, fd);
 }
 
-/**
- * Check 3's situation, made once and kept, so a reload shows the same one in the same order.
- * The AI builds it from their seat, their line and their own words; if it can't, a written one for their seat is used.
- */
-async function ensureScenario(userId: string, runId: string, pillar: PillarKey, useAi: boolean) {
-  const rule = await db.distanceRule.findUnique({ where: { runId_pillar: { runId, pillar } } });
-  if (!rule || rule.scenario) return;
-  const [identity, cycles, { pack }] = await Promise.all([
-    db.identityProfile.findUnique({ where: { userId }, select: { role: true } }),
-    db.developmentCycle.findMany({ where: { userId }, orderBy: { startDate: "desc" }, take: 5, select: { pillar: true, oldResponse: true, feeling: true, gap: true } }),
-    getContent(),
-  ]);
-  // Their own words from the focus questions, from this rule's focus when there is one, otherwise their latest.
-  const own = cycles.find((c) => c.pillar === pillar && (c.oldResponse || c.feeling)) ?? cycles.find((c) => c.oldResponse || c.feeling);
-  const seat = identity?.role?.trim() || "";
-  // No seat named: the program tells the AI the kind of setting, without making up a life for them.
-  const pathway = (await db.profile.findUnique({ where: { userId }, select: { pathway: true } }))?.pathway;
-  const setting = pathway === "LEADING_OTHERS" ? "someone who leads people at work" : pathway === "ENTREPRENEURIAL" ? "someone who runs their own business" : "someone working on how they lead their own life and work";
-  const ruleName = pack.pillars.find((p) => p.key === pillar)?.name ?? pillar;
-  let made: { scenario: string; options: { type: string; text: string }[] } | null = null;
-  let source = "written";
-  if (useAi) {
-    made = await distanceScenarioAI({ seat: seat || setting, ruleName, ruleLetter: pillar, line: rule.line, oldResponse: own?.oldResponse ?? "", feeling: own?.feeling ?? "", hard: own?.gap ?? "", target: RULE_TARGET[pillar] }).catch(() => null);
-    if (made) source = "ai";
-  }
-  if (!made) {
-    const w = DISTANCE_SCENARIOS[seatFor(seat)][pillar];
-    made = { scenario: w.scenario, options: PRESSURE_TYPES.map((t) => ({ type: t, text: w.options[t] })) };
-  }
-  await db.distanceRule.update({ where: { id: rule.id }, data: { scenario: JSON.stringify({ scenario: made.scenario, options: shuffled(made.options) }), scenarioSource: source } });
-}
-
-/** Check 3: the pressure test. The type of the chosen option is kept; the labels are never shown. Then the next rule, or the end. */
-export async function savePressure(fd: FormData) {
-  const u = await participant();
-  const d = parse(z.object({ runId: z.string(), pillar: pillarKey, option: z.coerce.number().int().min(0).max(3) }), fd);
-  const run = await myRun(u.id, d.runId);
-  const rule = run.rules.find((r) => r.pillar === d.pillar)!;
-  const shown = JSON.parse(rule.scenario || "{}") as { options?: { type: string }[] };
-  const type = shown.options?.[d.option]?.type;
-  if (!type) redirect(`${base(d.runId)}?rule=${d.pillar}&step=pressure${q(fd)}`);
-  await db.distanceRule.update({ where: { id: rule.id }, data: { pressure: type } });
-  const next = RULE_ORDER[RULE_ORDER.indexOf(d.pillar) + 1];
-  if (next) redirect(`${base(d.runId)}?rule=${next}&step=road${q(fd)}`);
-  await finishRun(u.id, d.runId);
-  redirect(`${base(d.runId)}/done${fromStart(fd) ? "?from=start" : ""}`);
+/** On to the next rule, or, after E, the end of the check and the results. */
+async function nextRule(userId: string, runId: string, pillar: PillarKey, fd: FormData) {
+  const next = RULE_ORDER[RULE_ORDER.indexOf(pillar) + 1];
+  if (next) redirect(`${base(runId)}?rule=${next}&step=road${q(fd)}`);
+  await finishRun(userId, runId);
+  redirect(`${base(runId)}/done${fromStart(fd) ? "?from=start" : ""}`);
 }
 
 /** Closes the run. The five positions are also kept in the older format, so setup progress, choosing a focus and the season page keep working. */
