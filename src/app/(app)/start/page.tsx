@@ -24,7 +24,7 @@ import { LEVELS, IDENTITY_LEVELS, type IdentityLevel } from "@/content/identity"
 import { ROLE_PICKS, WHO_I_AM_STATUS, KIND_NOTE, WHO_TITLE, WHO_HEADINGS, withArticle } from "@/content/whoIAm";
 import { BLUEPRINT_PICKS } from "@/content/options";
 import { getForgeSource } from "@/content/forgeSource";
-import { PRACTICE_STARTERS } from "@/content/forgeLines";
+import { PRACTICE_STARTERS, PRACTICE_STARTERS_STATUS } from "@/content/forgeLines";
 import { PATHWAYS, BLUEPRINT_AREAS, RELATIONSHIP_ROLES, type PathwayKey } from "@/content/program";
 import type { PillarKey } from "@/content/types";
 
@@ -210,7 +210,7 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
                 <Field label={daily.length ? "Add another (optional)" : "What will you do?"}>
                   <input name="title" required maxLength={200} className="input" />
                 </Field>
-                <Picks list={priority ? { status: "draft", options: [...PRACTICE_STARTERS[priority.key][pathway], ...BLUEPRINT_PICKS.ROUTINES.options] } : BLUEPRINT_PICKS.ROUTINES} target="title" folded="Ideas" />
+                <Picks list={priority ? { status: PRACTICE_STARTERS_STATUS === "approved" && BLUEPRINT_PICKS.ROUTINES.status === "approved" ? "approved" : "draft", options: [...PRACTICE_STARTERS[priority.key][pathway], ...BLUEPRINT_PICKS.ROUTINES.options] } : BLUEPRINT_PICKS.ROUTINES} target="title" folded="Ideas" />
                 <div className="grid gap-3 grid-cols-2">
                   <Field label="Which days">
                     <select name="whenDays" className="input" defaultValue="Every day">

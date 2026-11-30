@@ -3,18 +3,20 @@ import { requireUser } from "@/lib/auth";
 import { canCoach } from "@/lib/roles";
 import { CLIENT_GUIDE, COACH_GUIDE, ADMIN_GUIDE, type GuideSection } from "@/content/guide";
 import { PageHeader } from "@/components/ui";
+import { OpenOnHash } from "@/components/OpenOnHash";
 
 export const metadata = { title: "Guide" };
 
 function Sections({ prefix, sections }: { prefix: string; sections: GuideSection[] }) {
   return (
-    <div className="space-y-3">
+    // One list, every section closed, so the whole guide fits on a screen or two. A link to a section opens it.
+    <div className="card !p-0 divide-y divide-line/60">
       {sections.map((s, i) => (
-        <details key={s.id} id={`${prefix}-${s.id}`} className="card group scroll-mt-20" open={i === 0}>
+        <details key={s.id} id={`${prefix}-${s.id}`} className="group scroll-mt-20 px-5 py-4 sm:px-7">
           <summary className="cursor-pointer list-none flex items-center gap-3">
-            <span className="font-extrabold text-xl text-ink-mute w-7 shrink-0">{i + 1}</span>
+            <span className="w-6 shrink-0 text-[15px] font-bold text-ink-mute">{i + 1}</span>
             <span className="flex-1">
-              <span className="h3 block">{s.title}</span>
+              <span className="block text-[16px] font-medium text-heading">{s.title}</span>
               {s.time && <span className="text-xs text-ink-mute">{s.time}</span>}
             </span>
             <span aria-hidden className="text-ink-mute group-open:rotate-90 transition-transform">›</span>
@@ -41,6 +43,7 @@ export default async function GuidePage() {
       <PageHeader eyebrow="How to use the app" title="Guide">
         Short steps for each part of the app. Tap a section to open it.
       </PageHeader>
+      <OpenOnHash />
 
       {u.role === "PARTICIPANT" && <Sections prefix="client" sections={CLIENT_GUIDE} />}
 

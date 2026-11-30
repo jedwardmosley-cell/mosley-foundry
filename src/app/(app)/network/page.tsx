@@ -6,7 +6,7 @@ import { getContent } from "@/content";
 import { RELATIONSHIP_ROLES } from "@/content/program";
 import { addRelationship, logRelationshipCheckIn, removeRelationship, createInvite } from "@/app/actions/participant";
 import { fmt, daysBetween, ymd } from "@/lib/dates";
-import { PageHeader, Card, Field, Source } from "@/components/ui";
+import { PageHeader, Field, Source } from "@/components/ui";
 import { Submit } from "@/components/Submit";
 import { RelationshipFields } from "@/components/RelationshipFields";
 
@@ -39,27 +39,7 @@ export default async function NetworkPage({ searchParams }: { searchParams: Prom
         {rels.length === 0 ? (pack.nobodyNote ?? "A life built around growth needs people built around growth.") : "The people around your growth, and how often you check in with each one."}
       </PageHeader>
 
-      <div className="grid gap-5 md:grid-cols-[1fr_1fr]">
-        <Link href="/road" className="card flex flex-col justify-center hover:border-navy/40">
-          <p className="eyebrow">The Vehicle Controls</p>
-          <p className="mt-1 text-[15px]">Your people are one part of your design, with your routines, groups and programs. See the whole map.</p>
-          <span className="mt-2 text-sm btn-link">Open the Vehicle Controls</span>
-        </Link>
-        <Card>
-          <p className="eyebrow">Your people</p>
-          <ul className="mt-3 space-y-2.5">
-            {health.map((h) => (
-              <li key={h.label} className="flex items-start gap-2.5 text-[15px]">
-                <span className={`mt-0.5 h-5 w-5 shrink-0 rounded-full text-[11px] flex items-center justify-center ${h.ok ? "bg-navy text-white" : "border border-alert text-alert"}`}>{h.ok ? "✓" : "!"}</span>
-                <span className={h.ok ? "" : "text-ink"}>{h.label}</span>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      </div>
-
-      <h2 className="h2 mt-8 mb-3">People</h2>
-      {rels.length > 0 && <p className="-mt-1 mb-3 text-sm text-ink-soft">Tap a person to add a check-in or see past ones.</p>}
+      {rels.length > 0 && <p className="-mt-2 mb-3 text-sm text-ink-soft">Tap a person to add a check-in or see past ones.</p>}
       <div className="space-y-3">
         {withState.map((r) => (
           // Each person is one line until opened, so a long list stays short on a phone.
@@ -112,6 +92,18 @@ export default async function NetworkPage({ searchParams }: { searchParams: Prom
       </div>
 
       <div id="add" className="scroll-mt-20" />
+      {/* Who's around you, kind by kind: one tap away, under the list. */}
+      <details className="mt-6 mb-2">
+        <summary className="cursor-pointer text-sm text-link">Who&apos;s in your corner: {health.filter((h) => h.ok).length} of {health.length} <span className="text-ink-mute">(part of the <Link href="/road" className="btn-link">Vehicle Controls</Link>)</span></summary>
+        <ul className="mt-3 space-y-2.5">
+          {health.map((h) => (
+            <li key={h.label} className="flex items-start gap-2.5 text-[15px]">
+              <span className={`mt-0.5 h-5 w-5 shrink-0 rounded-full text-[11px] flex items-center justify-center ${h.ok ? "bg-navy text-white" : "border border-alert text-alert"}`}>{h.ok ? "✓" : "!"}</span>
+              <span className={h.ok ? "" : "text-ink"}>{h.label}</span>
+            </li>
+          ))}
+        </ul>
+      </details>
       <details className="card mt-6" open={rels.length === 0 || !!wantedRole}>
         <summary className="cursor-pointer h3 text-link">Add a person or group</summary>
         <form action={addRelationship} className="mt-4 grid gap-4 sm:grid-cols-2">

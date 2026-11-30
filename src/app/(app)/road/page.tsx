@@ -9,7 +9,7 @@ import { db } from "@/lib/db";
 import { getContent } from "@/content";
 import { BLUEPRINT_AREAS } from "@/content/program";
 import { addCommitment, removeCommitment, updateCommitmentSchedule } from "@/app/actions/participant";
-import { PageHeader, ChapterOpening, Card, Source, Field, PillarMark } from "@/components/ui";
+import { PageHeader, ChapterOpening, Card, Source, Field } from "@/components/ui";
 import { Submit } from "@/components/Submit";
 import Link from "next/link";
 import { BLUEPRINT_PICKS } from "@/content/options";
@@ -17,7 +17,7 @@ import { withArticle } from "@/content/whoIAm";
 import { Picks } from "@/components/Picks";
 import { Icon, IconBadge, type IconName } from "@/components/Icon";
 import { SystemMap, type MapNode, type MapKind } from "@/components/SystemMap";
-import { FORGE_LINES, PRACTICE_STARTERS } from "@/content/forgeLines";
+import { PRACTICE_STARTERS, PRACTICE_STARTERS_STATUS } from "@/content/forgeLines";
 import type { PathwayKey } from "@/content/program";
 import type { PillarKey } from "@/content/types";
 
@@ -44,7 +44,7 @@ export default async function MyRoadPage({ searchParams }: { searchParams: Promi
   const picksFor = (area: string) => {
     const base = BLUEPRINT_PICKS[area];
     if (area !== "ROUTINES" || !focus) return base;
-    return { status: "draft" as const, options: [...PRACTICE_STARTERS[focus][pathway], ...(base?.options ?? [])] };
+    return { status: PRACTICE_STARTERS_STATUS === "approved" && (!base || base.status === "approved") ? ("approved" as const) : ("draft" as const), options: [...PRACTICE_STARTERS[focus][pathway], ...(base?.options ?? [])] };
   };
   const d = pack.discipline;
   const inv = (label: string | null) => (label ? d.inventory.find((i) => i.label === label)?.text : undefined);
@@ -70,36 +70,16 @@ export default async function MyRoadPage({ searchParams }: { searchParams: Promi
 
   return (
     <>
-      <ChapterOpening image="/chapters/vehicle-controls.jpg" alt="The wheel, the pedals, the shifter and the dials" title={NAMES.controls.name} plain={NAMES.controls.plain}>The system that makes it hard to fail: your routines, your people, your groups and programs, the people you develop. It stays, and it grows.</ChapterOpening>
-      <div className="mb-8"><SystemMap name={u.name} nodes={mapNodes} /></div>
-      <FromBook label="From the book">
-        {d.intro[0] ? <><p>{d.intro.find((t) => t.startsWith("It's the deliberate construction"))}</p><p className="mt-2">{d.intro.find((t) => t.startsWith("The question isn't"))}</p></> : "The deliberate construction of the routines, relationships, environments, and accountability structures that support sustained development."}
-      </FromBook>
+      <ChapterOpening image="/chapters/vehicle-controls.jpg" alt="The wheel, the pedals, the shifter and the dials" title={NAMES.controls.name} plain={NAMES.controls.plain} />
 
-      {/* The design is built around the whole identity, all five rules, not only the current focus. */}
-      <section className="mb-10 border-y border-line/70 py-5" aria-label="Built around who I am">
-        <Link href="/identity" className="group block">
-          <p className="flex items-center justify-between font-book italic text-[16px] text-ink-soft">Built around who I am{identity?.role ? `, as ${withArticle(identity.role)}` : ""}<Icon name="arrow" className="h-4 w-4 text-ink-mute" /></p>
-          {(identity?.becoming || profile?.forgeStatement)
-            ? <p className="mt-2 font-book text-[19px] leading-snug text-heading line-clamp-2 group-hover:text-link">{profile?.forgeStatement || identity?.becoming}</p>
-            : <p className="mt-2 text-[15px] text-ink-soft group-hover:text-link">Claim who you are first. Your design is built around it.</p>}
-        </Link>
-        <div className="mt-4 flex items-center gap-1.5" aria-hidden>{FORGE_LINES.map((l) => <PillarMark key={l.pillar} k={l.pillar} size="sm" />)}</div>
-        <p className="mt-2 text-[15px] text-ink">Your routines, your people and your accountability support the whole of who you are, all five rules, every day. Not just one goal.</p>
-        {focuses.length > 0 && (
-          <p className="mt-2 text-sm text-ink-soft">
-            Your focus right now is one part of it:{" "}
-            {focuses.map((f, i) => <span key={f.id}>{i > 0 && ", "}<Link href={`/cycle?id=${f.id}`} className="btn-link">{focusTitle(f)}</Link></span>)}
-          </p>
-        )}
-      </section>
-
-      {d.whosChecking.length > 0 && (
-        <figure className="mb-10 border-l-4 border-lane pl-5">
-          <blockquote className="font-serif text-[21px] sm:text-[24px] leading-[1.3] tracking-[-0.01em] text-heading">{d.whosChecking[0]}</blockquote>
-          <FromBook label="So who's checking?" className="mt-3 !mb-0">{d.whosChecking[2]}</FromBook>
-        </figure>
-      )}
+      {/* One line back to who you are: the whole system serves the person in your five lines. */}
+      <Link href="/identity" className="group mb-8 block border-y border-line/70 py-4" aria-label="Built around who I am">
+        <span className="flex items-center justify-between font-book italic text-[15px] text-ink-soft">Built around who I am{identity?.role ? `, as ${withArticle(identity.role)}` : ""}<Icon name="arrow" className="h-4 w-4 text-ink-mute" /></span>
+        {(identity?.becoming || profile?.forgeStatement)
+          ? <span className="mt-1 font-book text-[17px] leading-snug text-heading line-clamp-1 group-hover:text-link">{profile?.forgeStatement || identity?.becoming}</span>
+          : <span className="mt-1 block text-[15px] text-ink-soft group-hover:text-link">Claim who you are first. Your design is built around it.</span>}
+        {focuses.length > 0 && <span className="mt-1 block text-sm text-ink-soft">Your focus right now: {focuses.map((f) => focusTitle(f)).join(", ")}</span>}
+      </Link>
 
       <SectionHead title="My routines" sub="What you do on a schedule, so you don't have to decide each time." />
       <div className="card !p-0 divide-y divide-line/60">
@@ -203,6 +183,23 @@ export default async function MyRoadPage({ searchParams }: { searchParams: Promi
           <Source>Both Hands on the Wheel, Your Design Inventory</Source>
         </FromBook>
       )}
+      {/* The whole picture, for when you want it: the map of your system, and the book on why it works. */}
+      <details className="mt-10 border-t border-line/70 pt-5">
+        <summary className="cursor-pointer font-book text-[18px] text-heading">See the whole system</summary>
+        <div className="mt-5">
+          <p className="mb-5 text-[15px] leading-relaxed text-ink-soft">The system that makes it hard to fail: your routines, your people, your groups and programs, the people you develop. It supports the whole of who you are, all five rules, every day. Not just one goal.</p>
+          <div className="mb-8"><SystemMap name={u.name} nodes={mapNodes} /></div>
+          <FromBook label="From the book">
+            {d.intro[0] ? <><p>{d.intro.find((t) => t.startsWith("It's the deliberate construction"))}</p><p className="mt-2">{d.intro.find((t) => t.startsWith("The question isn't"))}</p></> : "The deliberate construction of the routines, relationships, environments, and accountability structures that support sustained development."}
+          </FromBook>
+          {d.whosChecking.length > 0 && (
+            <figure className="mb-10 border-l-4 border-lane pl-5">
+              <blockquote className="font-serif text-[21px] sm:text-[24px] leading-[1.3] tracking-[-0.01em] text-heading">{d.whosChecking[0]}</blockquote>
+              <FromBook label="So who's checking?" className="mt-3 !mb-0">{d.whosChecking[2]}</FromBook>
+            </figure>
+          )}
+        </div>
+      </details>
       <FaithCheckIn chapter={/vehicle controls/i} />
     </>
   );

@@ -34,15 +34,35 @@ export function BookCard({ book, back, current }: { book: "BOTH_HANDS" | "RENEWA
 
 /** Settings: which book the app is built on, and the switch to the other one. Nothing written is lost. */
 export function BookSwitch({ edition, saved }: { edition: string; saved?: boolean }) {
-  const mine = edition === "RENEWAL" ? "RENEWAL" : "BOTH_HANDS";
+  type Book = "BOTH_HANDS" | "RENEWAL";
+  const mine: Book = edition === "RENEWAL" ? "RENEWAL" : "BOTH_HANDS";
+  const other: Book = mine === "RENEWAL" ? "BOTH_HANDS" : "RENEWAL";
   return (
     <div id="book" className="scroll-mt-24">
-      <h2 className="h3">My book</h2>
-      <p className="mt-1 mb-4 text-[15px] text-ink-soft">The app is built on one of two books. Switching keeps everything you&apos;ve written; only the book&apos;s words and colors change.</p>
+      <p className="mb-4 text-[15px] text-ink-soft">The app is built on one of two books. Switching keeps everything you&apos;ve written; only the book&apos;s words and colors change.</p>
       {saved && <p role="status" className="notice mb-4">Switched. The app is now built on {EDITIONS[mine].name}.</p>}
-      <div className="grid gap-5 sm:grid-cols-2">
-        <BookCard book={mine} back="settings" current />
-        <BookCard book={mine === "RENEWAL" ? "BOTH_HANDS" : "RENEWAL"} back="settings" />
+      {/* In Settings, the two books are plain rows: the covers are for choosing the first time. */}
+      <div className="divide-y divide-line/60 rounded-2xl border border-line/70">
+        {([mine, other] as Book[]).map((k) => {
+          const b = BOOKS.find((x) => x.key === k)!;
+          return (
+            <section key={k} id={b.id} className="flex items-center justify-between gap-4 px-4 py-3">
+              <span className="min-w-0">
+                <span className="block font-book text-[18px] leading-tight text-heading">{EDITIONS[k].name}</span>
+                <span className="block text-[13px] text-ink-mute">{b.line}</span>
+              </span>
+              {k === mine ? (
+                <span className="shrink-0 text-sm font-semibold text-heading">Your book</span>
+              ) : (
+                <form action={chooseBook} className="shrink-0">
+                  <input type="hidden" name="book" value={k} />
+                  <input type="hidden" name="back" value="settings" />
+                  <Submit className="btn-quiet !px-3.5 !py-1.5 text-sm">Switch to this book</Submit>
+                </form>
+              )}
+            </section>
+          );
+        })}
       </div>
     </div>
   );

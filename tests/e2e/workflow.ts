@@ -296,7 +296,8 @@ const submitAndWait = async (page: Page, selector: string) => {
     await weekly.locator('select[name="whenDays"]').selectOption("Sunday");
     await Promise.all([page.waitForLoadState("networkidle"), weekly.locator('button[type="submit"]:has-text("Add")').click()]);
     await page.waitForSelector("text=Plan the week ahead");
-    // the map: the client in the middle, and only what they have added around them
+    // the map: folded under "See the whole system", the client in the middle and only what they have added around them
+    await page.locator("summary", { hasText: "See the whole system" }).click();
     await page.waitForSelector('svg[aria-label="The Vehicle Controls: 2 things around you"]');
     assert.equal(await page.locator('svg[aria-label^="The Vehicle Controls"] a').count(), 2, "no empty category slots");
     assert.equal(await page.locator("text=Chapter 10").count(), 0, "no chapter numbers");
@@ -429,11 +430,10 @@ const submitAndWait = async (page: Page, selector: string) => {
     await page.waitForSelector("text=Day 1 of 30");
     await page.waitForSelector("text=My plan for 30 days");
     await page.waitForSelector("text=Jamie checks on me.");
-    // the journey bar follows: all four steps done, and the 30 days under way
+    // with setup done, the step bar steps aside: other pages show one quiet line, the day and a way to check in
     await page.goto(`${BASE}/road`);
-    const bar = page.locator('nav[aria-label="Your journey"]');
-    await bar.locator("text=Day 1 of 30").waitFor();
-    assert.equal(await bar.locator("text=(done)").count(), 4, "Who I am, the Rules of the Road, My road and 30 days");
+    await page.locator("main >> text=Day 1 of 30.").first().waitFor();
+    assert.equal(await page.locator('nav[aria-label="Your journey"]').count(), 0, "no step bar once setup is done");
   });
 
   await check("7. record a daily reflection", async () => {
@@ -467,7 +467,7 @@ const submitAndWait = async (page: Page, selector: string) => {
     await page.goto(`${BASE}/road`);
     // the design is built around the whole identity; the focus is one part of it
     await page.waitForSelector("text=Built around who I am");
-    await page.waitForSelector("text=Your focus right now is one part of it");
+    await page.waitForSelector("text=Your focus right now:");
     assert.equal(await page.locator("text=One move this week").count(), 0, "one move is folded into My focus");
     // a second focus fills slot 2; a third has to replace one
     await page.goto(`${BASE}/cycle/new`);
@@ -620,6 +620,8 @@ const submitAndWait = async (page: Page, selector: string) => {
     await page.waitForSelector("text=Say this instead");
     await page.waitForSelector("text=I'll try.");
     await page.waitForSelector("text=That's how I've handled it so far.");
+    // why words matter is one tap away, under the title
+    await page.locator("summary", { hasText: "Why your words matter" }).click();
     await page.waitForSelector("text=Your words are instructions.");
     // every reading ends with the offer to put a line in the Glove Box, filled in from the reading
     await page.waitForSelector("#keep-line >> text=Put a line in the Glove Box");
