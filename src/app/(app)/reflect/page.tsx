@@ -96,9 +96,9 @@ export default async function ReflectPage() {
         </details>
       </ChapterOpening>
       {book?.question && (
-        <section className="mb-6 border-l-4 border-lane pl-5" aria-label="From the book">
+        <section className="mb-5 border-l-4 border-lane pl-4" aria-label="From the book">
           <p className="section-label">A question for this week</p>
-          <p className="mt-2 font-serif text-[20px] leading-snug text-heading">{book.question}</p>
+          <p className="mt-1.5 font-serif text-[18px] leading-snug text-heading">{book.question}</p>
         </section>
       )}
       {askSend && partner && cycle && lookWeek && (
@@ -127,10 +127,20 @@ export default async function ReflectPage() {
               <h2 className="font-serif text-[24px] leading-tight text-heading">{WEEK_QUESTIONS[lookWeek].question}</h2>
               {lookWeek === 2 && (
                 <>
-                  <label className="block"><span className="text-xs text-ink-mute">{first.situation ? `${FIRST_GUESS}, ` : ""}The situation</span><textarea name="look_situation" defaultValue={cycle.situation} className="textarea mt-1 !min-h-[64px]" maxLength={1500} /></label>
-                  <label className="block"><span className="text-xs text-ink-mute">{first.feeling ? `${FIRST_GUESS}, ` : ""}The feeling</span><textarea name="look_feeling" defaultValue={cycle.feeling} className="textarea mt-1 !min-h-[64px]" maxLength={1500} /></label>
+                  {/* The words as they stand, with the boxes one tap away for when it was something else. */}
+                  <div className="rounded-2xl bg-ink/[0.04] px-4 py-3 text-[15px]">
+                    <p><span className="block text-xs text-ink-mute">The situation</span>{cycle.situation}</p>
+                    <p className="mt-2"><span className="block text-xs text-ink-mute">The feeling</span>{cycle.feeling}</p>
+                  </div>
                   {seg("look_real", REAL_CHOICES, thisWeek?.real)}
-                  <p className="text-xs text-ink-mute">Change the words above if it was something else. Your first guess is kept.</p>
+                  <details>
+                    <summary className="cursor-pointer text-sm text-link">It was something else: change the words</summary>
+                    <div className="mt-3 space-y-3">
+                      <label className="block"><span className="text-xs text-ink-mute">{first.situation ? `${FIRST_GUESS}, ` : ""}The situation</span><textarea name="look_situation" defaultValue={cycle.situation} className="textarea mt-1 !min-h-[64px]" maxLength={1500} /></label>
+                      <label className="block"><span className="text-xs text-ink-mute">{first.feeling ? `${FIRST_GUESS}, ` : ""}The feeling</span><textarea name="look_feeling" defaultValue={cycle.feeling} className="textarea mt-1 !min-h-[64px]" maxLength={1500} /></label>
+                      <p className="text-xs text-ink-mute">Your first guess is kept.</p>
+                    </div>
+                  </details>
                 </>
               )}
               {lookWeek === 3 && (
@@ -193,16 +203,10 @@ export default async function ReflectPage() {
         </form>
       </Card>
       {past.length > 0 && (
-        <div className="mt-6 space-y-3">
-          <h2 className="h2">Earlier weeks</h2>
-          {past.slice(0, 2).map((w) => <PastWeek key={w.id} w={w} />)}
-          {past.length > 2 && (
-            <details>
-              <summary className="cursor-pointer text-sm text-link">Show {past.length - 2} more {past.length - 2 === 1 ? "week" : "weeks"}</summary>
-              <div className="mt-3 space-y-3">{past.slice(2).map((w) => <PastWeek key={w.id} w={w} />)}</div>
-            </details>
-          )}
-        </div>
+        <details className="mt-8 border-t border-line/70 pt-5">
+          <summary className="cursor-pointer font-book text-[18px] text-heading">Earlier weeks <span className="text-[15px] text-ink-mute">({past.length})</span></summary>
+          <div className="mt-4 space-y-3">{past.map((w) => <PastWeek key={w.id} w={w} />)}</div>
+        </details>
       )}
       <FaithCheckIn chapter={/mirrors/i} />
     </>

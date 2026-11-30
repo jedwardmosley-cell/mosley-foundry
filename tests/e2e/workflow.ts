@@ -296,7 +296,8 @@ const submitAndWait = async (page: Page, selector: string) => {
     await weekly.locator('select[name="whenDays"]').selectOption("Sunday");
     await Promise.all([page.waitForLoadState("networkidle"), weekly.locator('button[type="submit"]:has-text("Add")').click()]);
     await page.waitForSelector("text=Plan the week ahead");
-    // the map: the client in the middle, and only what they have added around them
+    // the map: folded under "See the whole system", the client in the middle and only what they have added around them
+    await page.locator("summary", { hasText: "See the whole system" }).click();
     await page.waitForSelector('svg[aria-label="The Vehicle Controls: 2 things around you"]');
     assert.equal(await page.locator('svg[aria-label^="The Vehicle Controls"] a').count(), 2, "no empty category slots");
     assert.equal(await page.locator("text=Chapter 10").count(), 0, "no chapter numbers");
@@ -466,7 +467,7 @@ const submitAndWait = async (page: Page, selector: string) => {
     await page.goto(`${BASE}/road`);
     // the design is built around the whole identity; the focus is one part of it
     await page.waitForSelector("text=Built around who I am");
-    await page.waitForSelector("text=Your focus right now is one part of it");
+    await page.waitForSelector("text=Your focus right now:");
     assert.equal(await page.locator("text=One move this week").count(), 0, "one move is folded into My focus");
     // a second focus fills slot 2; a third has to replace one
     await page.goto(`${BASE}/cycle/new`);
