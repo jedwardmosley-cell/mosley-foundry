@@ -376,8 +376,8 @@ export default async function TonePage({ searchParams }: { searchParams: Promise
           )}
           {auditState === "running" && <form action={setToneReadsWriting} className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
             <input type="hidden" name="on" value={profile?.toneReadsWriting ? "false" : "true"} />
-            <span className="text-sm text-ink-soft">{profile?.toneReadsWriting ? "Also counting your daily check-in notes and the Mirrors. Nothing is shared, it only adds to this count." : "Only what you write here is counted. You can also count your daily check-in notes and the Mirrors. Nothing is shared."}</span>
-            <Submit className="btn-quiet !py-1.5 text-sm">{profile?.toneReadsWriting ? "Count only what I write here" : "Also count my check-ins and the Mirrors"}</Submit>
+            <span className="text-sm text-ink-soft">{profile?.toneReadsWriting ? "Also counting your daily check-in notes and My week. Nothing is shared, it only adds to this count." : "Only what you write here is counted. You can also count your daily check-in notes and My week. Nothing is shared."}</span>
+            <Submit className="btn-quiet !py-1.5 text-sm">{profile?.toneReadsWriting ? "Count only what I write here" : "Also count my check-ins and My week"}</Submit>
           </form>}
         </Card>
         </details>

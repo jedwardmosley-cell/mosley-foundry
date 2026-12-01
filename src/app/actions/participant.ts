@@ -83,7 +83,7 @@ export async function saveGoal(fd: FormData) {
   revalidatePath("/pathway");
 }
 
-// ---------- Discipline by Design: the Vehicle Controls ----------
+// ---------- Discipline by Design: My system ----------
 
 const commitmentSchema = z.object({
   area: z.enum(BLUEPRINT_AREAS.map((a) => a.key) as [string, ...string[]]),
@@ -211,12 +211,12 @@ export async function acceptInvite(fd: FormData) {
 
 // ---------- 30-day cycle ----------
 
-const startCycleSchema = z.object({ pillar: z.union([pillarKey, z.literal("")]).default(""), kind: z.enum(["RESPOND", "BUILD"]).default("RESPOND"), focus: text(500), template: z.enum(["WORKBOOK_30", "NIRS_30"]), startDate: z.string().optional(), season: z.enum(["new", "continue", ""]).default(""), role: text(80), title: text(160), source: z.enum(["WATCH", "FEEDBACK", "COACH", "OWN", ""]).default(""), replace: z.string().optional(), next: z.enum(["start", ""]).default("") });
+const startCycleSchema = z.object({ pillar: z.union([pillarKey, z.literal("")]).default(""), kind: z.enum(["RESPOND", "BUILD"]).default("BUILD"), focus: text(500), template: z.enum(["WORKBOOK_30", "NIRS_30"]), startDate: z.string().optional(), season: z.enum(["new", "continue", ""]).default(""), role: text(80), title: text(160), source: z.enum(["WATCH", "FEEDBACK", "COACH", "OWN", ""]).default(""), replace: z.string().optional(), next: z.enum(["start", ""]).default("") });
 
 export async function startCycle(fd: FormData) {
   const u = await participant();
   const { season: seasonChoice, role, title, source, replace, next, ...d } = parse(startCycleSchema, fd);
-  // One or two focuses, and that's it. A new focus takes the free slot; with two in progress it must replace one.
+  // One or two development opportunities, and that's it. A new development opportunity takes the free slot; with two in progress it must replace one.
   const active = await activeFocuses(u.id);
   let slot = freeSlot(active);
   if (!slot) {
@@ -229,7 +229,7 @@ export async function startCycle(fd: FormData) {
   if (role) await db.identityProfile.updateMany({ where: { userId: u.id, NOT: { role } }, data: { role } });
   // Where the focus came from: feedback, the coach, or the client's own pick.
   const from = source || "OWN";
-  // A season follows the first focus only.
+  // A season follows the first development opportunity only.
   const season = slot === 1 ? seasonChoice : "";
   const s = await seasonForNewCycle(u.id, season);
   // Month 2 or 3 of a season starts from last month's week 1 answers. The client reviews them in
@@ -239,11 +239,11 @@ export async function startCycle(fd: FormData) {
     : null;
   const carried = last && (last.situation || last.newResponse)
     ? {
-        situation: last.situation, feeling: last.feeling, oldResponse: last.oldResponse, newResponse: last.newResponse || d.focus, gap: last.gap, plan: last.plan,
-        firstGuess: JSON.stringify({ situation: last.situation, feeling: last.feeling, oldResponse: last.oldResponse, newResponse: last.newResponse, gap: last.gap }),
+        situation: last.situation, feeling: last.feeling, oldResponse: last.oldResponse, newResponse: last.newResponse || d.focus, gap: last.gap, ifThen: last.ifThen, plan: last.plan,
+        firstGuess: JSON.stringify({ situation: last.situation, feeling: last.feeling, oldResponse: last.oldResponse, newResponse: last.newResponse, gap: last.gap, ifThen: last.ifThen }),
         partnerId: last.partnerId, shareFeeling: last.shareFeeling, shareOld: last.shareOld, shareGap: last.shareGap,
       }
-    : { newResponse: d.kind === "BUILD" ? "" : d.focus };
+    : { newResponse: d.focus };
   await db.developmentCycle.create({
     data: { userId: u.id, role, slot, title: title || last?.title || "", source: from, seasonId: s.seasonId, seasonMonth: s.seasonMonth, pillar: d.pillar, kind: last?.kind ?? d.kind, focus: carried.newResponse || d.focus, template: d.template, startDate: d.startDate ? new Date(d.startDate + "T00:00:00") : new Date(new Date().toDateString()), ...carried },
   });
@@ -264,7 +264,7 @@ const checkInSchema = z.object({
   identityNote: text(500),
 });
 
-/** The day's check-in, in one save: an answer for each focus (status for slot 1, status2 for slot 2), and the day's detail once. */
+/** The day's check-in, in one save: an answer for each development opportunity (status for slot 1, status2 for slot 2), and the day's detail once. */
 export async function logCheckIn(fd: FormData) {
   const u = await participant();
   const d = parse(checkInSchema, fd);
@@ -276,7 +276,7 @@ export async function logCheckIn(fd: FormData) {
     d.status ? db.developmentCycle.findFirst({ where: { userId: u.id, status: "ACTIVE", slot: 1 }, orderBy: { startDate: "desc" } }) : null,
     d.status2 ? db.developmentCycle.findFirst({ where: { userId: u.id, status: "ACTIVE", slot: 2 }, orderBy: { startDate: "desc" } }) : null,
   ]);
-  if (d.status2 && !two) throw new Error("No second focus in progress.");
+  if (d.status2 && !two) throw new Error("No second development opportunity in progress.");
   const focusData = {
     ...(d.status ? { status: d.status, cycleId: one?.id ?? null } : {}),
     ...(d.status2 ? { status2: d.status2, cycle2Id: two!.id } : {}),
@@ -355,7 +355,7 @@ const lookSchema = z.object({
 
 /**
  * Weeks 2 to 4 of the 30 days come back to the week 1 answers. Week 2 can change the situation or
- * the feeling; the first guess is kept. Week 4 can put what keeps it going onto the Vehicle Controls.
+ * the feeling; the first guess is kept. Week 4 can put what keeps it going onto My system.
  */
 async function saveLookAgain(userId: string, fd: FormData) {
   if (!fd.get("look_week")) return;
@@ -508,7 +508,7 @@ export async function updateEqi(fd: FormData) {
   revalidatePath("/dashboard");
 }
 
-/** Puts the practice for an EQ-i priority onto the Vehicle Controls as a daily routine. */
+/** Puts the practice for an EQ-i priority onto My system as a daily routine. */
 export async function addEqiToBlueprint(fd: FormData) {
   const u = await participant();
   const { id } = parse(z.object({ id: z.string() }), fd);

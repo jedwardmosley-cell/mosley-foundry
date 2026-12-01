@@ -19,7 +19,7 @@ export const metadata = { title: "Where I am" };
 
 /**
  * The results: each of the five lines with their answer (in words), what changed since last time and what partners said;
- * then what stands out, one tap to make the widest gap the 30-day focus, and asking partners.
+ * then what stands out, one tap to make the widest gap the development opportunity, and asking partners.
  */
 export default async function DistanceDone({ params, searchParams }: { params: Promise<{ runId: string }>; searchParams: Promise<{ from?: string }> }) {
   const u = await requireUser("PARTICIPANT");
@@ -114,12 +114,12 @@ export default async function DistanceDone({ params, searchParams }: { params: P
 
       {wide && (
         <section className="mt-6 rounded-2xl px-5 py-5" style={{ "--pc": `var(${PILLAR_FILL[wide].cssVar})`, background: "rgb(var(--pc) / 0.1)" } as CSSProperties}>
-          <p className="font-book text-[21px] leading-snug text-heading">Your widest gap is {nameOf(wide)}. Want to make it your 30-day focus?</p>
+          <p className="font-book text-[21px] leading-snug text-heading">Your widest gap is {nameOf(wide)}. Want to make it your development opportunity?</p>
           <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
             <form action={setPriority}>
               <input type="hidden" name="pillar" value={wide} />
               {fromStart && <input type="hidden" name="next" value="/start" />}
-              <Submit>Make it my focus</Submit>
+              <Submit>Make it my development opportunity</Submit>
             </form>
             <Link href={fromStart ? "/start?step=3" : "/cycle/new"} className="text-sm btn-link">Choose a different rule</Link>
           </div>
@@ -198,7 +198,7 @@ export default async function DistanceDone({ params, searchParams }: { params: P
       )}
 
       <div className="mt-6">
-        {fromStart ? <Link href="/start?step=3" className="btn-quiet">Continue setup</Link> : back ? <Link href={back.href} className="btn-quiet">{back.label}</Link> : <Link href="/assessment" className="text-sm btn-link">Back to the Rules of the Road</Link>}
+        {fromStart ? <Link href="/start?step=3" className="btn-quiet">Continue setup</Link> : back ? <Link href={back.href} className="btn-quiet">{back.label}</Link> : <Link href="/assessment" className="text-sm btn-link">Back to Where I am</Link>}
       </div>
     </>
   );

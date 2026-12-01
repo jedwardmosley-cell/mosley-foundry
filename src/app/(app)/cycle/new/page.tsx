@@ -18,7 +18,7 @@ import { activeSeason, nextMonth } from "@/lib/season";
 import { SEASON_LENGTH } from "@/content/program";
 import type { PillarKey } from "@/content/types";
 
-export const metadata = { title: "The Windshield" };
+export const metadata = { title: "My development opportunity" };
 
 export default async function NewCycle({ searchParams }: { searchParams: Promise<{ pillar?: string; focus?: string; season?: string; title?: string; source?: string; next?: string; full?: string }> }) {
   const sp = await searchParams;
@@ -32,35 +32,35 @@ export default async function NewCycle({ searchParams }: { searchParams: Promise
   const open = await activeSeason(u.id);
   const month = open ? nextMonth(open.cycles.length) : null;
   const continuing = !!(open && month && sp.season !== "none");
-  // One or two focuses, and that's it. With two in progress, a new one has to replace one.
+  // One or two development opportunities, and that's it. With two in progress, a new one has to replace one.
   const [active, assessment] = await Promise.all([
     activeFocuses(u.id),
     db.assessment.findFirst({ where: { userId: u.id, isSecondOpinion: false }, orderBy: { completedAt: "desc" } }),
   ]);
   const full = active.length >= MAX_FOCUSES;
-  // A focus starts from My statement. A line comes pre-picked only from a link that names one (like "Make it my focus").
+  // A development opportunity starts from My statement. A line comes pre-picked only from a link that names one (like "Make it my development opportunity").
   const source = ["FEEDBACK", "COACH"].includes(sp.source ?? "") ? sp.source! : "";
   return (
     <>
-      <PageHeader eyebrow="Discipline by Design" title={active.length ? "Add a focus" : "Choose your focus"}>
-        One or two things you&apos;ll work on for the next 30 days to live out My statement. Then a few short questions turn it into a plan.
+      <PageHeader eyebrow="Discipline by Design" title={active.length ? "Replace my development opportunity" : "Choose your development opportunity"}>
+        The one thing you&apos;ll work on for the next 30 days to live out My statement. Then four short questions turn it into a plan.
       </PageHeader>
       <Card>
         <form action={startCycle} className="space-y-5">
           {full && (
             <fieldset className="rounded-2xl bg-gold-soft px-4 py-4">
               <legend className="sr-only">Which focus does this replace?</legend>
-              <p className="text-[15px] font-medium text-heading">You already have two focuses. That&apos;s the most.</p>
-              <p className="mt-1 text-sm text-ink-soft">This one can only come in by replacing one. The one you replace moves to Finished, with its check-ins kept.</p>
+              <p className="text-[15px] font-medium text-heading">{active.length > 1 ? "You're working on two already." : "You're already working on one."} One at a time.</p>
+              <p className="mt-1 text-sm text-ink-soft">A new one comes in by replacing {active.length > 1 ? "one of them" : "it"}. What you replace moves to Finished, with its check-ins kept.</p>
               <div className="mt-3 space-y-2">
                 {active.map((c) => (
                   <label key={c.id} className="option !flex items-start gap-3 !py-3 cursor-pointer">
-                    <input type="radio" name="replace" value={c.id} required className="mt-1 accent-navy" />
+                    <input type="radio" name="replace" value={c.id} required defaultChecked={active.length === 1} className="mt-1 accent-navy" />
                     <span><span className="font-medium">Replace &ldquo;{focusTitle(c)}&rdquo;</span><span className="block text-sm text-ink-soft">Day {cyclePosition(c.startDate).day} of 30</span></span>
                   </label>
                 ))}
               </div>
-              <Link href={source === "FEEDBACK" ? "/feedback" : "/focus"} className="mt-3 inline-block text-sm btn-link">Not now. Keep my two.</Link>
+              <Link href={source === "FEEDBACK" ? "/feedback" : "/focus"} className="mt-3 inline-block text-sm btn-link">Not now. Keep what I have.</Link>
             </fieldset>
           )}
           <input type="hidden" name="source" value={source} />
@@ -73,8 +73,8 @@ export default async function NewCycle({ searchParams }: { searchParams: Promise
             </div>
             <p className="mt-1 text-xs text-ink-mute">One seat for each 30 days. Change it here if this month is about a different one.</p>
           </div>
-          <CycleFocusFields pillars={pack.pillars.map((p) => ({ key: p.key, name: p.name }))} initial={fromLink ?? ""} initialTitle={(sp.title ?? sp.focus ?? "").slice(0, 160)} initialFocus={(sp.focus ?? "").slice(0, 500)} identityBehavior={identity?.behavior.split("\n")[0].slice(0, 300) ?? ""}  statement={profile?.forgeStatement || identity?.becoming || ""} ideas={FOCUS_IDEAS[seatKey(identity?.role) ?? "general"]} initialKind={sp.focus ? "RESPOND" : "BUILD"} />
-          {/* A season follows the first focus only. */}
+          <CycleFocusFields pillars={pack.pillars.map((p) => ({ key: p.key, name: p.name }))} initial={fromLink ?? ""} initialTitle={(sp.title ?? sp.focus ?? "").slice(0, 160)} initialFocus={(sp.focus ?? "").slice(0, 500)}  statement={profile?.forgeStatement || identity?.becoming || ""} ideas={FOCUS_IDEAS[seatKey(identity?.role) ?? "general"]} gap={(["F", "O", "R", "G", "E"].includes(profile?.priorityPillar ?? "") ? profile!.priorityPillar : "") as PillarKey | ""} />
+          {/* A season follows the first development opportunity only. */}
           {active.some((c) => c.slot === 1) && !full ? null : continuing ? (
             <div className="rounded-xl border border-line bg-paper px-4 py-3">
               <input type="hidden" name="season" value="continue" />

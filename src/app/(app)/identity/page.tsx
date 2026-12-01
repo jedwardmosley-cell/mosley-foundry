@@ -26,7 +26,7 @@ import { StatementReveal } from "@/components/StatementReveal";
 import { Picks } from "@/components/Picks";
 import { IdentitySpectrum } from "@/components/IdentitySpectrum";
 
-export const metadata = { title: "The Driver's Seat" };
+export const metadata = { title: "Who I am" };
 
 export default async function IdentityPage({ searchParams }: { searchParams: Promise<{ saved?: string; missingLines?: string }> }) {
   const u = await requireUser("PARTICIPANT");
@@ -57,7 +57,7 @@ export default async function IdentityPage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <ChapterOpening image="/chapters/drivers-seat.jpg" alt="Hands on the wheel, driving at night in the rain" title={WHO_TITLE} plain={NAMES.seat.plain}><Fold lead={WHO_INTRO.slice(0, WHO_INTRO.indexOf(". ") + 1)} rest={WHO_INTRO.slice(WHO_INTRO.indexOf(". ") + 2)} /></ChapterOpening>
+      <ChapterOpening image="/chapters/drivers-seat.jpg" alt="Hands on the wheel, driving at night in the rain" book={NAMES.seat.book} title={WHO_TITLE} plain={NAMES.seat.plain}><Fold lead={WHO_INTRO.slice(0, WHO_INTRO.indexOf(". ") + 1)} rest={WHO_INTRO.slice(WHO_INTRO.indexOf(". ") + 2)} /></ChapterOpening>
 
       {/* Say exactly what keeps this step open, with a link to each part. */}
       {!saved && gaps.length > 0 && (id || profile?.forgeStatement || profile?.destination) && (
@@ -137,11 +137,11 @@ export default async function IdentityPage({ searchParams }: { searchParams: Pro
             </fieldset>
             <fieldset>
               <legend className="label">What my coach can see</legend>
-              <p className="text-sm text-ink-soft">Only if you turn on <Link href="/sharing" className="btn-link">the Driver's Seat in Sharing</Link>. Check-in notes stay private.</p>
+              <p className="text-sm text-ink-soft">Only if you turn on <Link href="/sharing" className="btn-link">Who I am in Sharing</Link>. Check-in notes stay private.</p>
               {id.level === "REINVENT" && (
                 <label className="mt-2 flex items-start gap-2 text-[15px]">
                   <input type="checkbox" name="sharePersona" defaultChecked={id.sharePersona} className="mt-1 h-4 w-4 accent-navy" />
-                  <span>When the Driver's Seat is shared, include my performance identity too.</span>
+                  <span>When Who I am is shared, include my performance identity too.</span>
                 </label>
               )}
             </fieldset>
@@ -176,7 +176,7 @@ export default async function IdentityPage({ searchParams }: { searchParams: Pro
 }
 
 /**
- * One part of the Driver's Seat. Closed, it shows what you've answered; open, it's where you work on it.
+ * One part of Who I am. Closed, it shows what you've answered; open, it's where you work on it.
  * A part with no answer yet starts open, so a new client sees what to fill in.
  */
 function Part({ id, title, answer, children }: { id: string; title: string; answer: string; children: React.ReactNode }) {

@@ -14,7 +14,7 @@ export function attentionFlags(v: View) {
     const notYet = recent.filter((p) => p.status === "NOT_YET").length;
     if (v.cycle && v.cycle.status === "ACTIVE" && recent.length === 0) flags.push("No check-ins logged in the last 7 days");
     if (notYet >= 3) flags.push(`${notYet} "not yet" days this week: worth asking what got in the way`);
-    if (v.cycle?.status === "ACTIVE" && cyclePosition(v.cycle.startDate).finished) flags.push("30 days are up and Wheel Alignment for day 30 is not done");
+    if (v.cycle?.status === "ACTIVE" && cyclePosition(v.cycle.startDate).finished) flags.push("30 days are up and day 30 is not done");
   }
   if (s.has("NETWORK")) {
     const overdue = v.relationships.filter((r) => r.nextCheckIn && daysBetween(new Date(), r.nextCheckIn) < 0);
@@ -44,7 +44,7 @@ export function needsMe(
     const recent = v.practice.filter((p) => p.date >= ymd(addDays(now, -6)));
     const notYet = recent.filter((p) => p.status === "NOT_YET").length;
     if (pos.finished) r.push({ w: 3, text: "30 days are up and the day 30 decision isn't made" });
-    else if (pos.day >= 27) r.push({ w: 1, text: `Day ${pos.day} of 30: Wheel Alignment is coming up` });
+    else if (pos.day >= 27) r.push({ w: 1, text: `Day ${pos.day} of 30: day 30 is coming up` });
     if (!recent.length) r.push({ w: 3, text: "No check-ins in the last 7 days" });
     else if (notYet >= 3) r.push({ w: 2, text: `${notYet} "not yet" days this week` });
   }

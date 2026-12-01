@@ -12,12 +12,12 @@ import { PageHeader, ChapterOpening, PillarMark, Draft, Source } from "@/compone
 import { DistanceStart } from "@/components/DistanceStart";
 import { positionWord } from "@/lib/distance";
 
-export const metadata = { title: "The Rules of the Road" };
+export const metadata = { title: "Where I am" };
 
 export default async function AssessmentPage({ searchParams }: { searchParams: Promise<{ next?: string; retake?: string }> }) {
   const u = await requireUser("PARTICIPANT");
   const sp = await searchParams;
-  // Sent here to take it again at day 30, from a focus or from the season: the results come back there.
+  // Sent here to take it again at day 30, from a development opportunity or from the season: the results come back there.
   const retakeFor = sp.retake ? await db.developmentCycle.findFirst({ where: { id: sp.retake, userId: u.id }, select: { id: true } }) : null;
   const next = retakeFor ? `/cycle?id=${retakeFor.id}` : sp.next === "season" ? "/season" : undefined;
   const { pack, entrepreneur } = await getContent();
@@ -29,9 +29,9 @@ export default async function AssessmentPage({ searchParams }: { searchParams: P
 
   return (
     <>
-      <ChapterOpening image="/chapters/rules-of-the-road.jpg" alt="A highway seen from above, lanes and traffic" title={NAMES.rules.name} plain={NAMES.rules.plain}>
+      <ChapterOpening image="/chapters/rules-of-the-road.jpg" alt="A highway seen from above, lanes and traffic" book={NAMES.rules.book} title={NAMES.rules.name} plain={NAMES.rules.plain}>
         {useEntre ? entrepreneur!.intro.filter((t) => !/measures five behaviors/i.test(t)).slice(0, 3).map((t) => <p key={t} className="mb-2">{t}</p>) : (
-          <p>This measures you against your own future self: the five lines you wrote in the Driver&apos;s Seat. For each rule, you&apos;ll say how often you were that person this week, and name a real moment from this week. It takes about ten minutes.</p>
+          <p>This measures you against your own future self: the five lines you wrote in Who I am. For each rule, you&apos;ll say how often you were that person this week, and name a real moment from this week. It takes about ten minutes.</p>
         )}
       </ChapterOpening>
 

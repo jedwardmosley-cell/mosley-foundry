@@ -4,31 +4,31 @@ import { PageHeader } from "@/components/ui";
 
 // Each place in the app, with a few words on what it's for. One line each, so the list reads at a glance.
 const GROUPS: [string, [string, string, string][]][] = [
-  ["FORGE", [
-    ["/identity", "The Driver's Seat", "Who you are: your five lines"],
-    ["/assessment", "The Rules of the Road", "Where I am on the five rules"],
+  ["My plan", [
+    ["/plan", "My plan", "Everything on one page"],
+    ["/identity", "Who I am", "Your seat, five lines, My statement"],
+    ["/assessment", "Where I am", "Today, on the five rules"],
+    ["/focus", "My development opportunity", "What you're working on for 30 days"],
+    ["/road", "My system", "Routines, planning time, people"],
+    ["/reflect", "My week", "Look back, then plan the next one"],
+    ["/season", "My season", "Three rounds of 30 days"],
+  ]],
+  ["Tools", [
     ["/tone", "Set the Tone", "How you talk to yourself and others"],
     ["/glovebox", "The Glove Box", "Your power statements"],
-  ]],
-  ["Discipline by Design", [
-    ["/focus", "The Windshield: 30-day focus", "What you're practicing now"],
-    ["/road", "The Vehicle Controls", "Routines, planning time, people"],
-    ["/road#people", "My people", "Who's in your corner, check-ins"],
-    ["/reflect", "The Mirrors", "Look back at your week"],
-    ["/season", "Season", "Three rounds of 30 days"],
-  ]],
-  ["Support", [
-    ["/coaching", "Coaching", "Sessions and exercises"],
     ["/companion", "Help me with this", "Think it through, practice a talk"],
     ["/feedback", "My feedback", "A 360 or EQ-i, in your words"],
-    ["/pathway", "My pathway", "Your program's segments"],
+    ["/journal", "Private journal", "Only you see it"],
     ["/library", "Library", "The FORGE framework"],
+    ["/guide", "Guide", "How each part works"],
+  ]],
+  ["Coaching", [
+    ["/coaching", "Coaching", "Sessions and exercises"],
+    ["/pathway", "My pathway", "Your program's segments"],
+    ["/sharing", "Sharing", "What your coach can see"],
   ]],
   ["Mine", [
-    ["/journal", "Private journal", "Only you see it"],
     ["/history", "History & export", "Your development over time"],
-    ["/sharing", "Sharing", "What your coach can see"],
-    ["/guide", "Guide", "How each part works"],
     ["/settings", "Settings", "Reminders, calendar, your book"],
     ["/account/password", "Change password", ""],
   ]],

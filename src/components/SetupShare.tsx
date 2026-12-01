@@ -5,7 +5,7 @@ import { RELATIONSHIP_ROLES } from "@/content/program";
 import { ShareSend } from "./ShareSend";
 
 type Person = { id: string; name: string; role: string; email: string | null };
-type Answers = { situation: string; feeling: string; oldResponse: string; newResponse: string; gap: string; kind?: string; title?: string };
+type Answers = { situation: string; feeling: string; oldResponse: string; newResponse: string; gap: string; ifThen?: string; kind?: string; title?: string };
 
 /** "Who finds out?": pick one person, read the message, choose what else to share, then send. */
 export function SetupShare({ people, mentees, answers, plan, initial, doneHref = "/dashboard?setup=done" }: {
@@ -50,7 +50,7 @@ export function SetupShare({ people, mentees, answers, plan, initial, doneHref =
         {/* A build focus has no feeling or old response; what could get in the way is the one extra to share. */}
         {answers.kind !== "BUILD" && toggle("feeling", "Also share the feeling")}
         {answers.kind !== "BUILD" && toggle("old", "Also share what I usually do")}
-        {toggle("gap", answers.kind === "BUILD" ? "Also share what could get in the way" : "Also share what makes it hard")}
+        {toggle("gap", answers.kind === "BUILD" ? "Also share what gets in the way, and what I'll do then" : "Also share what makes it hard")}
       </div>
 
       <div className="mt-6">

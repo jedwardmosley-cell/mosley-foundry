@@ -86,7 +86,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         <div className="divide-y divide-line/60">
           <Row title="My calendar" now={summary.calendar}>
             <p className="text-[15px] text-ink-soft">
-              Put your routines from the Vehicle Controls, check-ins with your people and coaching sessions on the calendar you already use.
+              Put your routines from My system, check-ins with your people and coaching sessions on the calendar you already use.
               Change something in the app and your calendar follows.
             </p>
             {feed ? (
@@ -99,7 +99,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
                 </div>
                 <p className="text-xs text-ink-mute">
                   This link is private. Anyone who has it can see these items, so don&apos;t share it. Calendar apps check for changes on their own schedule,
-                  anywhere from a few minutes to about a day. Routines with no day or time stay off the calendar until you add one in the Vehicle Controls.
+                  anywhere from a few minutes to about a day. Routines with no day or time stay off the calendar until you add one in My system.
                 </p>
                 <div className="flex flex-wrap gap-4 text-sm">
                   <form action={setCalendarLink}><input type="hidden" name="mode" value="RESET" /><button className="btn-link">Get a new link (the old one stops working)</button></form>

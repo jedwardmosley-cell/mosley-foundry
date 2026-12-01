@@ -1,6 +1,6 @@
 /**
- * The five kinds of people in a life built around growth, from the Vehicle Controls chapter.
- * People lists them with who's named and an Add for each; the Vehicle Controls shows how many are named.
+ * The five kinds of people in a life built around growth, from My system chapter.
+ * People lists them with who's named and an Add for each; My system shows how many are named.
  */
 export const PEOPLE_KINDS = [
   { label: "Accountability partner", roles: ["ACCOUNTABILITY_PARTNER"], add: "ACCOUNTABILITY_PARTNER", line: "Who finds out when you don't do what you said" },

@@ -56,7 +56,7 @@ export function briefContext(v: View, work: Work, pack: Awaited<ReturnType<typeo
   if (v.cycle) {
     const pos = cyclePosition(v.cycle.startDate);
     const week = cycleWeeks(v.cycle.template, pack).weeks[pos.week - 1];
-    L.push(`Current 30 days: ${v.cycle.title ? `"${v.cycle.title}"` : "a focus"}${v.cycle.pillar ? `, rule ${v.cycle.pillar}` : ""}${v.cycle.focus ? `, focus "${v.cycle.focus}"` : ""}, day ${pos.day} of 30, week ${pos.week}${week?.phase ? ` (${week.phase})` : ""}${v.cycle.seasonMonth ? `, season month ${v.cycle.seasonMonth} of 3` : ""}${v.cycle.decision ? `, day 30 decision: ${v.cycle.decision}` : ""}`);
+    L.push(`Current 30 days: ${v.cycle.title ? `"${v.cycle.title}"` : "a development opportunity"}${v.cycle.pillar ? `, rule ${v.cycle.pillar}` : ""}${v.cycle.focus ? `, focus "${v.cycle.focus}"` : ""}, day ${pos.day} of 30, week ${pos.week}${week?.phase ? ` (${week.phase})` : ""}${v.cycle.seasonMonth ? `, season month ${v.cycle.seasonMonth} of 3` : ""}${v.cycle.decision ? `, day 30 decision: ${v.cycle.decision}` : ""}`);
   }
   const recent = since ? v.practice.filter((p) => new Date(`${p.date}T12:00:00`) > since) : v.practice.slice(0, 14);
   const withStatus = recent.filter((p) => p.status);
@@ -70,7 +70,7 @@ export function briefContext(v: View, work: Work, pack: Awaited<ReturnType<typeo
   const acted = recent.filter((p) => p.identityActed);
   if (acted.length) L.push(`"Showed up as who I am" answers: ${acted.filter((p) => p.identityActed === "YES").length} yes, ${acted.filter((p) => p.identityActed === "PARTLY").length} partly, ${acted.filter((p) => p.identityActed === "NOT_YET").length} not yet`);
   for (const p of recent) if (p.reflection || p.note) L.push(`Shared check-in, ${p.date}: ${[p.note, p.reflection].filter(Boolean).join(" ")}`);
-  for (const w of v.weekly.slice(0, 3)) L.push(`Shared look back (the Mirrors), week of ${w.weekOf}: did what they said: ${w.didIt || "not answered"}${w.built ? `. Built: ${w.built}` : ""}${w.avoided ? `. Avoided: ${w.avoided}` : ""}${w.nextWeek ? `. Next week: ${w.nextWeek}` : ""}`);
+  for (const w of v.weekly.slice(0, 3)) L.push(`Shared look back (My week), week of ${w.weekOf}: did what they said: ${w.didIt || "not answered"}${w.built ? `. Built: ${w.built}` : ""}${w.avoided ? `. Avoided: ${w.avoided}` : ""}${w.nextWeek ? `. Next week: ${w.nextWeek}` : ""}`);
   if (v.plan?.plan) L.push(`Their 30-day plan (their words): ${v.plan.plan}`);
   if (v.plan?.gap) L.push(`What makes the new response hard (their words): ${v.plan.gap}`);
   for (const c of v.commitments.slice(0, 8)) L.push(`Routine or commitment: ${c.title}${c.when ? ` (${c.when})` : ""}`);

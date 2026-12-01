@@ -1,5 +1,5 @@
 /**
- * The Mirrors chapter (Reflection and Learning) in the licensed content, for the weekly look back.
+ * My week chapter (Reflection and Learning) in the licensed content, for the weekly look back.
  * Read at runtime, never written into the code. Everything is empty when the licensed pack isn't installed,
  * and the page falls back to its own plain wording.
  */

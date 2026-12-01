@@ -7,9 +7,9 @@ import { requireUser } from "@/lib/auth";
 import { setupCycle } from "@/lib/focusData";
 import { parse } from "@/lib/validation";
 import { addDays } from "@/lib/dates";
-import { SETUP_STEPS, FINDS_OUT_ROLES, type SetupField } from "@/content/weekOne";
+import { SETUP_STEPS, PLAN_STEPS, FINDS_OUT_ROLES, type SetupField } from "@/content/weekOne";
 
-const FIELDS = SETUP_STEPS.map((s) => s.field) as [SetupField, ...SetupField[]];
+const FIELDS = [...new Set([...SETUP_STEPS, ...PLAN_STEPS].map((s) => s.field))] as [SetupField, ...SetupField[]];
 const NEXT_OK = /^\/cycle\/setup\?step=(1|2|3|4|5|plan|share)$/;
 
 async function activeCycle(userId: string) {
