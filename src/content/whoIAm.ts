@@ -23,6 +23,11 @@ export const FORGE_OPENING = {
   ],
   /** Why it's called FORGE, in the author's words. */
   why: "Metal can't be shaped cold. It's heated until it glows, then worked with a hammer while it's hot. The work doesn't weaken it. It comes out stronger. Hard seasons are the heat and the hammer. Forge ahead means two things at once: keep driving, and keep getting forged while you drive.",
+  /** The five rules as a competency model. Build-team wording from the author's note: DRAFT FOR AUTHOR REVIEW. */
+  model: [
+    "If you've worked with a competency model, FORGE works the same way. The five rules are the five things you're measured on and grow in.",
+    "Your five lines say what each rule looks like for you, in your seat. Where I am shows where you are on each one today. Your development opportunity is how you close a gap, 30 days at a time.",
+  ],
   /** Is it an identity? The lead-in, the example and the closing line around the four checks. */
   checksIntro: "Run your statement through four checks:",
   checksExample: "\"Say no to low-paying work\" is a behavior. \"I am an owner who stays calm when money is tight\" is an identity. The second one produces the first, and a dozen others.",

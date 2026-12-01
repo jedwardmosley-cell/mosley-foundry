@@ -47,6 +47,10 @@ export function FiveSides({ profile, pathway, role, level, ai, teach = {}, rules
               <p className="mt-1 font-book text-[17px] leading-[1.55] text-heading">{FORGE_OPENING.why}</p>
             </div>
             <div>
+              <p className="section-label">The five rules as a model</p>
+              {FORGE_OPENING.model.map((t) => <p key={t} className="mt-1 text-ink-soft">{t}</p>)}
+            </div>
+            <div>
               <p className="section-label">Is it an identity?</p>
               <p className="mt-1 text-ink-soft">{FORGE_OPENING.checksIntro}</p>
               <ul className="mt-1 list-disc pl-5 space-y-1 text-ink-soft">{IDENTITY_TESTS.map((t) => <li key={t}>{t}</li>)}</ul>
