@@ -31,7 +31,7 @@ import type { PillarKey } from "@/content/types";
 export const metadata = { title: "Getting in the Driver's Seat" };
 
 const STEP_COPY = [
-  { title: WHO_TITLE, intro: "The FORGE framework, applied to you. Three short parts." },
+  { title: WHO_TITLE, intro: "The seat of full ownership. Three parts." },
   { title: "The Rules of the Road", intro: "Rate yourself on the five rules as the person you just described. This is the work to sit with." },
   { title: "Choose your focus", intro: "One or two things to work on, and that's it. Five short questions turn each one into a plan for 30 days, and one person finds out." },
   { title: "Build your system", intro: "Discipline by Design is the structure around your focus. Three pieces, one screen each: a daily routine, a weekly planning time and an accountability partner. Your daily check-in opens once they're in place." },
