@@ -1,5 +1,6 @@
 import { FaithCheckIn } from "@/components/FaithCheckIn";
 import { after } from "next/server";
+import { KeepStatement } from "@/components/KeepStatement";
 import { ownExamples, needsOwnExamples, ensureOwnExamples } from "@/lib/seatExamples";
 import { fiveLines } from "@/content/forgeLines";
 import { NAMES } from "@/content/names";
@@ -100,6 +101,7 @@ export default async function IdentityPage({ searchParams }: { searchParams: Pro
 
         <Part id="statement-part" title="My statement" answer={statement}>
           <MyStatement bare statement={statement} earlier={earlier} ai={ai} hint={hint} saved={profile} pathway={pathway} role={role} level={level} own={own} />
+          {statement && <KeepStatement />}
         </Part>
 
         <StatementReveal saved={fiveLines(profile)} />

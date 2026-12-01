@@ -138,8 +138,8 @@ export function FiveSides({ profile, pathway, role, level, ai, teach = {}, rules
 }
 
 /**
- * My statement: the five lines said as one. It doesn't start from the five glued together: the client crafts
- * one or two sentences they'd say out loud, with their five lines folded above and crafted examples below.
+ * My statement: the five lines said as one, a vision paragraph for the next 30 days and beyond. It doesn't start from the five
+ * glued together: the client writes it, with their five lines folded above and examples below.
  */
 export function MyStatement({ statement, earlier, ai, hint, saved, n, bare = false, pathway = "PERSONAL", role = "", level = "", own }: {
   statement: string; earlier?: string; ai: boolean; hint?: string; saved?: Saved; n?: number;
@@ -151,7 +151,7 @@ export function MyStatement({ statement, earlier, ai, hint, saved, n, bare = fal
     <div>
       <label htmlFor="statement" className={bare ? "sr-only" : n ? "section-title" : "label"}>{n ? <span className="step-n">{n}</span> : null}My statement</label>
       <p className="text-[15px] leading-relaxed text-ink-soft mb-3">
-        Now say all five as one. One or two sentences, starting with I am, that you&apos;d stand behind out loud. Don&apos;t list the five. Find what runs through them, and cut every word that isn&apos;t doing work. This is what you&apos;ll see every day, so take your time.
+        Now say all five as one: your vision for the next 30 days and beyond. A paragraph, about four to six sentences, starting with I am and said as true today. Don&apos;t just list the five. Find what runs through them and paint the whole picture: where you&apos;re headed, what you notice, who it&apos;s for, how you grow, and who you are when the day gets hard. This is what you&apos;ll see every day, so take your time.
       </p>
       {lines.length > 0 && (
         <details className="mb-3 rounded-2xl bg-field px-4 py-3 text-sm" open={!statement}>
@@ -172,7 +172,7 @@ export function MyStatement({ statement, earlier, ai, hint, saved, n, bare = fal
           <p className="mt-1 text-ink-soft">{hint}</p>
         </details>
       )}
-      <textarea id="statement" name="statement" defaultValue={statement} rows={4} className="textarea min-h-[120px] font-serif text-[18px] leading-relaxed" maxLength={3000} placeholder="I am..." />
+      <textarea id="statement" name="statement" defaultValue={statement} rows={8} className="textarea min-h-[220px] font-serif text-[18px] leading-relaxed" maxLength={3000} placeholder="I am..." />
       <div className="relative">
         <Picks list={{ status: IDENTITY_EXAMPLES_STATUS, options: [] }} groups={exampleGroups("statement", pathway, role, level, own).map((g) => ({ ...g, options: g.options.map((o) => `I am ${o}`) }))} target="statement" folded="Examples" alignRight={ai} />
       </div>

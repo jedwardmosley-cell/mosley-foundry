@@ -566,6 +566,14 @@ const submitAndWait = async (page: Page, selector: string) => {
     assert.equal((await db.profile.findUniqueOrThrow({ where: { userId: me.id } })).forgeStatement, id.becoming);
     await page.goto(`${BASE}/dashboard`);
     await page.waitForSelector(`main a:has-text("The Driver's Seat") >> text=I am someone who follows through on what I say.`);
+    // keep it close: a phone wallpaper of My statement, and a page to print
+    const wall = await page.request.get(`${BASE}/statement/wallpaper?size=phone&theme=dark&download=1`);
+    assert.equal(wall.status(), 200);
+    assert.equal(wall.headers()["content-type"], "image/png");
+    assert.match(wall.headers()["content-disposition"] ?? "", /my-statement-phone-dark\.png/);
+    await page.goto(`${BASE}/statement/print`);
+    await page.locator("text=I am someone who follows through on what I say.").waitFor();
+    await page.locator('button:has-text("Print")').waitFor();
     // My road starts from the statement and holds the focus: no separate behavior to track
     await page.goto(`${BASE}/road`);
     await page.waitForSelector("text=Built around who I am");
