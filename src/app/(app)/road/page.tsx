@@ -18,7 +18,7 @@ import { Picks } from "@/components/Picks";
 import { Icon, IconBadge, type IconName } from "@/components/Icon";
 import { SystemMap, type MapNode, type MapKind } from "@/components/SystemMap";
 import { PRACTICE_STARTERS, PRACTICE_STARTERS_STATUS } from "@/content/forgeLines";
-import { PEOPLE_KINDS } from "@/content/peopleKinds";
+import { PeopleSection } from "@/components/PeopleSection";
 import type { PathwayKey } from "@/content/program";
 import type { PillarKey } from "@/content/types";
 
@@ -28,8 +28,8 @@ const CADENCES = { DAILY: "Daily", WEEKLY: "Weekly", MONTHLY: "Monthly", QUARTER
 const AREA_ICON: Record<string, IconName> = { ROUTINES: "sun", WEEKLY: "calendar", RELATIONSHIPS: "people", LEARNING: "book", LEADERSHIP: "flag", REVIEW: "repeat" };
 const DAY_CHOICES = DAY_LABELS.map((d) => d.label);
 
-export default async function MyRoadPage({ searchParams }: { searchParams: Promise<{ add?: string; open?: string }> }) {
-  const { add, open } = await searchParams;
+export default async function MyRoadPage({ searchParams }: { searchParams: Promise<{ add?: string; open?: string; role?: string }> }) {
+  const { add, open, role: wantedRole } = await searchParams;
   const u = await requireUser("PARTICIPANT");
   const { pack } = await getContent();
   const [items, rels] = await Promise.all([
@@ -52,15 +52,13 @@ export default async function MyRoadPage({ searchParams }: { searchParams: Promi
   // The four people areas (accountability partners, mentors and coaches, mentees, groups) show as one card.
   const PEOPLE_AREAS = ["ACCOUNTABILITY", "MENTORING", "MENTEES", "GROUPS"];
   const first = (label: string) => (inv(label) ?? "").split(/(?<=[.?!])\s/)[0];
-  // People have one home, the People page. Here, one line: how many of the five kinds are named.
-  const peopleNamed = PEOPLE_KINDS.filter((k) => rels.some((x) => (k.roles as readonly string[]).includes(x.role))).length;
   // The map: everything the client has built, around them. Only what is really there shows.
   const today = new Date();
   const ROLE_KIND: Record<string, MapKind> = { ACCOUNTABILITY_PARTNER: "partner", MENTOR: "guide", COACH: "guide", GROUP: "group", MENTEE: "develop", DIRECT_REPORT: "develop" };
   const AREA_KIND: Record<string, MapKind> = { LEARNING: "learning", GROUPS: "group", MENTEES: "develop", MENTORING: "guide", ACCOUNTABILITY: "partner" };
   const mapNodes: MapNode[] = [
     ...items.map((c) => ({ id: c.id, label: c.title, kind: AREA_KIND[c.area] ?? ("routine" as MapKind), href: `#area-${c.area}` })),
-    ...rels.map((r) => ({ id: r.id, label: r.name, kind: ROLE_KIND[r.role] ?? ("partner" as MapKind), href: "/network", overdue: !!r.nextCheckIn && r.nextCheckIn < today })),
+    ...rels.map((r) => ({ id: r.id, label: r.name, kind: ROLE_KIND[r.role] ?? ("partner" as MapKind), href: "/road#people", overdue: !!r.nextCheckIn && r.nextCheckIn < today })),
   ];
 
   return (
@@ -96,7 +94,7 @@ export default async function MyRoadPage({ searchParams }: { searchParams: Promi
               {(mine.length > 0 || people.length > 0) && (
                 <ul className="mt-3 divide-y divide-line/60">
                   {people.map((r) => (
-                    <li key={r.id} className="py-2 flex justify-between text-[15px]"><span>{r.name}</span><Link href="/network" className="text-sm btn-link">every {r.cadenceDays} days</Link></li>
+                    <li key={r.id} className="py-2 flex justify-between text-[15px]"><span>{r.name}</span><Link href="#people" className="text-sm btn-link">every {r.cadenceDays} days</Link></li>
                   ))}
                   {mine.map((c) => (
                     <li key={c.id} className="py-3 flex items-start justify-between gap-3">
@@ -147,13 +145,8 @@ export default async function MyRoadPage({ searchParams }: { searchParams: Promi
         })}
       </div>
       <p className="mt-3 text-sm text-ink-soft">Want these on your phone? <Link href="/settings" className="btn-link">Put them on your calendar</Link>.</p>
-      <Link href="/network" className="card mt-10 flex items-center justify-between gap-4 transition hover:-translate-y-0.5">
-        <span className="min-w-0">
-          <span className="block font-book text-[20px] text-heading">My people</span>
-          <span className="block text-sm text-ink-soft">{peopleNamed} of {PEOPLE_KINDS.length} named{rels.length ? `: ${rels.slice(0, 3).map((x) => x.name).join(", ")}${rels.length > 3 ? ` and ${rels.length - 3} more` : ""}` : ". Add them on People."}</span>
-        </span>
-        <Icon name="arrow" className="h-4 w-4 shrink-0 text-ink-mute" />
-      </Link>
+      {/* My people: part of the system, right here with the routines. */}
+      <div className="mt-10"><PeopleSection userId={u.id} wantedRole={wantedRole} /></div>
       {/* The whole picture, for when you want it: the map of your system, and the book on why it works. */}
       <details className="mt-10 border-t border-line/70 pt-5">
         <summary className="cursor-pointer font-book text-[18px] text-heading">See the whole system</summary>

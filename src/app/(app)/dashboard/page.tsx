@@ -157,7 +157,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
         {/* Two readings side by side, like two dials on the dashboard. */}
         <div className="grid grid-cols-2 divide-x divide-line/70 border-y border-line/70">
-          <Link href="/network" className="block py-5 pr-4 transition hover:text-link">
+          <Link href="/road#people" className="block py-5 pr-4 transition hover:text-link">
             <p className="font-book italic text-[16px] text-ink-soft">People</p>
             <p className={`mt-1 font-book text-[22px] leading-tight ${overdue ? "text-alert" : "text-heading"}`}>{overdue ? `${overdue} overdue` : dueSoon.length ? `${dueSoon.length} due soon` : d.relationships.length ? "All caught up" : "Add someone"}</p>
             <p className="mt-1 text-[13px] text-ink-mute">{d.relationships.length ? `${d.relationships.length} in your corner` : "Nobody named yet"}</p>

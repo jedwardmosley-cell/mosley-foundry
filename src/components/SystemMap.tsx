@@ -18,9 +18,9 @@ const KIND_NAME: Record<MapKind, string> = { routine: "routine", learning: "lear
 
 /** The four sections: where each sits on the circle (degrees, 0 = right) and what goes in it. */
 const SECTIONS = [
-  { title: "WHO GUIDES ME", at: -90, kinds: ["guide"] as MapKind[], more: "/network" },
-  { title: "WHO WALKS WITH ME", at: 0, kinds: ["partner", "group"] as MapKind[], more: "/network" },
-  { title: "WHO I DEVELOP", at: 90, kinds: ["develop"] as MapKind[], more: "/network" },
+  { title: "WHO GUIDES ME", at: -90, kinds: ["guide"] as MapKind[], more: "/road#people" },
+  { title: "WHO WALKS WITH ME", at: 0, kinds: ["partner", "group"] as MapKind[], more: "/road#people" },
+  { title: "WHO I DEVELOP", at: 90, kinds: ["develop"] as MapKind[], more: "/road#people" },
   { title: "WHAT I DO", at: 180, kinds: ["routine", "learning"] as MapKind[], more: "#area-ROUTINES" },
 ];
 

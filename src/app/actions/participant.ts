@@ -139,7 +139,7 @@ export async function makeAccountabilityPartner(fd: FormData) {
   const u = await participant();
   const { id } = parse(z.object({ id: z.string() }), fd);
   await db.relationship.updateMany({ where: { id, ownerId: u.id, active: true }, data: { role: "ACCOUNTABILITY_PARTNER" } });
-  revalidatePath("/network");
+  revalidatePath("/road");
   revalidatePath("/road");
   if (fromStart(fd)) redirect("/start?step=4&saved=partner");
 }
@@ -163,7 +163,7 @@ export async function addRelationship(fd: FormData) {
       nextCheckIn: d.nextCheckIn ? new Date(d.nextCheckIn + "T12:00:00") : addDays(new Date(), d.cadenceDays),
     },
   });
-  revalidatePath("/network");
+  revalidatePath("/road");
   if (fromStart(fd)) redirect("/start?step=4&saved=partner");
 }
 
@@ -177,14 +177,14 @@ export async function logRelationshipCheckIn(fd: FormData) {
     data: { relationshipId: rel.id, occurredOn: on, happened: d.happened, lessons: d.lessons, agreedActions: d.agreedActions },
   });
   await db.relationship.update({ where: { id: rel.id }, data: { nextCheckIn: addDays(on, rel.cadenceDays) } });
-  revalidatePath("/network");
+  revalidatePath("/road");
 }
 
 export async function removeRelationship(fd: FormData) {
   const u = await participant();
   const { id } = parse(z.object({ id: z.string() }), fd);
   await db.relationship.updateMany({ where: { id, ownerId: u.id }, data: { active: false } });
-  revalidatePath("/network");
+  revalidatePath("/road");
 }
 
 /** Creates an invitation link. Accepting links the two accounts; it grants no access to development records. */
@@ -194,7 +194,7 @@ export async function createInvite(fd: FormData) {
   const token = randomBytes(18).toString("base64url");
   const n = await db.relationship.updateMany({ where: { id, ownerId: u.id }, data: { inviteToken: token, inviteStatus: "PENDING" } });
   if (!n.count) throw new Error("Not found");
-  revalidatePath("/network");
+  revalidatePath("/road");
 }
 
 export async function acceptInvite(fd: FormData) {
