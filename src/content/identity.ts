@@ -133,19 +133,19 @@ export const PRACTICE: Record<IdentityLevel, { text: string; action: PracticeAct
   CORE: [
     { text: "One repeatable daily behavior", action: { kind: "commit", area: "ROUTINES", cadence: "DAILY", from: "behavior", button: "Add my behavior as a daily routine" } },
     { text: "Simple weekly look back", action: { kind: "link", href: "/reflect", button: "Open the Mirrors" } },
-    { text: "Optional accountability relationship", action: { kind: "link", href: "/network?role=ACCOUNTABILITY_PARTNER#add", button: "Add an accountability partner" } },
+    { text: "Optional accountability relationship", action: { kind: "link", href: "/road?role=ACCOUNTABILITY_PARTNER#add", button: "Add an accountability partner" } },
   ],
   ROLE: [
     { text: "Role-specific behavioral commitments", action: { kind: "commit", area: "LEADERSHIP", cadence: "WEEKLY", from: "behavior", button: "Add my behavior as a role commitment" } },
     { text: "Real-world practice assignments", action: { kind: "link", href: "/cycle/new", button: "Practice it for 30 days" } },
-    { text: "Scheduled feedback and accountability check-ins", action: { kind: "link", href: "/network?role=ACCOUNTABILITY_PARTNER#add", button: "Add someone who will give me feedback" } },
+    { text: "Scheduled feedback and accountability check-ins", action: { kind: "link", href: "/road?role=ACCOUNTABILITY_PARTNER#add", button: "Add someone who will give me feedback" } },
   ],
   REINVENT: [
     { text: "Defined performance standards", action: { kind: "commit", area: "ROUTINES", cadence: "DAILY", from: "standards", button: "Add reading my standards as a daily routine" } },
     { text: "Preparation or activation ritual", action: { kind: "commit", area: "ROUTINES", cadence: "DAILY", from: "cue", button: "Add my activation cue as a routine" } },
     { text: "Deliberate practice assignments", action: { kind: "link", href: "/cycle/new", button: "Practice it for 30 days" } },
     { text: "Evidence-based performance review", action: { kind: "commit", area: "REVIEW", cadence: "WEEKLY", from: "review", button: "Add a weekly look back against my standards" } },
-    { text: "Intentionally chosen accountability relationships", action: { kind: "link", href: "/network?role=ACCOUNTABILITY_PARTNER#add", button: "Choose who checks on me" } },
+    { text: "Intentionally chosen accountability relationships", action: { kind: "link", href: "/road?role=ACCOUNTABILITY_PARTNER#add", button: "Choose who checks on me" } },
   ],
 };
 

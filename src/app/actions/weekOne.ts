@@ -45,7 +45,7 @@ export async function addFindsOutPerson(fd: FormData) {
   const d = parse(z.object({ name: z.string().trim().min(1, "Enter a name").max(120), role: z.enum(FINDS_OUT_ROLES) }), fd);
   const cadenceDays = d.role === "MENTOR" ? 30 : 14;
   await db.relationship.create({ data: { ownerId: u.id, name: d.name, role: d.role, cadenceDays, nextCheckIn: addDays(new Date(), cadenceDays) } });
-  revalidatePath("/network");
+  revalidatePath("/road");
   redirect("/cycle/setup?step=share");
 }
 

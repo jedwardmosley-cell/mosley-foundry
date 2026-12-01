@@ -13,12 +13,12 @@ const GROUPS: [string, [string, string, string][]][] = [
   ["Discipline by Design", [
     ["/focus", "The Windshield: 30-day focus", "What you're practicing now"],
     ["/road", "The Vehicle Controls", "Routines, planning time, people"],
+    ["/road#people", "My people", "Who's in your corner, check-ins"],
     ["/reflect", "The Mirrors", "Look back at your week"],
     ["/season", "Season", "Three rounds of 30 days"],
   ]],
   ["Support", [
     ["/coaching", "Coaching", "Sessions and exercises"],
-    ["/network", "People", "Check-ins with your people"],
     ["/companion", "Help me with this", "Think it through, practice a talk"],
     ["/feedback", "My feedback", "A 360 or EQ-i, in your words"],
     ["/pathway", "My pathway", "Your program's segments"],

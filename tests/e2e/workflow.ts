@@ -305,8 +305,10 @@ const submitAndWait = async (page: Page, selector: string) => {
   });
 
   await check("5. name an accountability relationship", async () => {
-    await page.goto(`${BASE}/network`);
-    await page.fill('input[name="name"]', "Jamie Cole");
+    // people live in the Vehicle Controls: the old People address opens that section
+    await Promise.all([page.waitForURL(/\/road#people$/), page.goto(`${BASE}/network`)]);
+    await page.locator("#people h2", { hasText: "My people" }).waitFor();
+    await page.fill('#people input[name="name"]', "Jamie Cole");
     await page.locator('select[name="role"]').selectOption("MENTOR");
     await page.locator('button:has-text("Perspective from further up the road")').click();
     assert.equal(await page.inputValue('input[name="purpose"]'), "Perspective from further up the road");
