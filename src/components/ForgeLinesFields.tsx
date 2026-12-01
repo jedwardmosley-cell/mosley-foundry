@@ -47,7 +47,17 @@ export function FiveSides({ profile, pathway, role, level, ai, teach = {}, rules
               <p className="mt-1 font-book text-[17px] leading-[1.55] text-heading">{FORGE_OPENING.why}</p>
             </div>
             <div>
-              <p className="section-label">The five rules as a model</p>
+              <p className="section-label">Why the order matters</p>
+              <p className="mt-1 text-ink-soft">{FORGE_OPENING.order.lead}</p>
+              <ol className="mt-2 list-decimal pl-5 space-y-2 text-ink-soft">{FORGE_OPENING.order.steps.map((x) => <li key={x.name}><span className="font-medium text-ink">{x.name}</span> {x.text}</li>)}</ol>
+            </div>
+            <div>
+              <p className="section-label">The research behind it</p>
+              <p className="mt-1 text-ink-soft">{FORGE_OPENING.research.lead}</p>
+              <ul className="mt-2 list-disc pl-5 space-y-2 text-ink-soft">{FORGE_OPENING.research.items.map((x) => <li key={x.name}><span className="font-medium text-ink">{x.name}</span> {x.text}</li>)}</ul>
+            </div>
+            <div>
+              <p className="section-label">FORGE as a model</p>
               {FORGE_OPENING.model.map((t) => <p key={t} className="mt-1 text-ink-soft">{t}</p>)}
             </div>
             <div>

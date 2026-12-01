@@ -23,11 +23,30 @@ export const FORGE_OPENING = {
   ],
   /** Why it's called FORGE, in the author's words. */
   why: "Metal can't be shaped cold. It's heated until it glows, then worked with a hammer while it's hot. The work doesn't weaken it. It comes out stronger. Hard seasons are the heat and the hammer. Forge ahead means two things at once: keep driving, and keep getting forged while you drive.",
-  /** The five rules as a competency model. Build-team wording from the author's note: DRAFT FOR AUTHOR REVIEW. */
+  /** FORGE as a competency model. Build-team wording from the author's note: DRAFT FOR AUTHOR REVIEW. */
   model: [
-    "If you've worked with a competency model, FORGE works the same way. The five rules are the five things you're measured on and grow in.",
-    "Your five lines say what each rule looks like for you, in your seat. Where I am shows where you are on each one today. Your development opportunity is how you close a gap, 30 days at a time.",
+    "If you've worked with a competency model, FORGE works the same way. Its five parts are what you're measured on and grow in.",
+    "What you write for each part says what it looks like for you, in your seat. Where I am shows where you are on each one today. Your development opportunity is how you close a gap, 30 days at a time.",
   ],
+  /** Why the order matters, in the author's words. */
+  order: {
+    lead: "FORGE is a sequence. It isn't a checklist. Each step protects the one after it.",
+    steps: [
+      { name: "Future Focused and Outcome Aware come first.", text: "You build the vision in full detail before you look at where you stand now. If you start from your current position, you set goals based on what feels doable, and that caps the vision before it exists." },
+      { name: "Reason Rooted comes second.", text: "Once the vision is clear, you lock in why it matters. This is the step people skip. If you go straight from vision to growth, the gap between where you are and where you need to be shows up all at once. The easy way out is to shrink the vision until the gap feels manageable. A strong enough why makes the gap tolerable, so the vision stays the size it should be." },
+      { name: "Growth Oriented comes third.", text: "Now you face the what: the skills, habits and changes the gap demands. With the why in place, the gap becomes a plan instead of a reason to quit." },
+      { name: "Emotionally Anchored keeps it all together.", text: "It isn't really the last step. Without it, the vision fades, the why loses its pull, and the growth work stops when it gets hard." },
+    ],
+  },
+  /** The research behind it, in the author's words. */
+  research: {
+    lead: "This lines up with real findings, which is what separates FORGE from an acronym.",
+    items: [
+      { name: "Gabriele Oettingen's research on mental contrasting.", text: "Looking at the future and the current gap side by side raises commitment when people believe they can succeed. When they don't, it makes them drop the goal. That is the shrink-the-vision effect, documented. Reason Rooted is what keeps people on the commitment side." },
+      { name: "Viktor Frankl, borrowing from Nietzsche.", text: "\"He who has a why to live can bear almost any how.\" A big enough why can handle any what." },
+      { name: "Antonio Damasio's work on somatic markers.", text: "People with damage to the brain regions that process emotion can reason fine but struggle to make decisions and stick to them. Emotion isn't separate from follow-through. It drives it, and that's the case for Emotionally Anchored as the hinge." },
+    ],
+  },
   /** Is it an identity? The lead-in, the example and the closing line around the four checks. */
   checksIntro: "Run your statement through four checks:",
   checksExample: "\"Say no to low-paying work\" is a behavior. \"I am an owner who stays calm when money is tight\" is an identity. The second one produces the first, and a dozen others.",
