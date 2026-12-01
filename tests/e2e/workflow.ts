@@ -80,7 +80,7 @@ const doSetup = async (page: Page, who: string, newResponse = "Pause and ask one
   const plan = await page.inputValue('textarea[name="plan"]');
   assert.equal(plan, `By day 30: my team brings me pushback early and I ask a question first. I will ${newResponse[0].toLowerCase()}${newResponse.slice(1)}. What gets in the way: needing to look like I have the answer. When that happens, I will take one breath and ask what they see.`);
   await Promise.all([page.waitForURL(/step=share$/), page.click('button:has-text("Looks right")')]);
-  // No one in My people yet (the first session no longer asks earlier): add them right here.
+  // No one in My council yet (the first session no longer asks earlier): add them right here.
   if (await page.locator('button:has-text("Add and continue")').count()) {
     await page.fill('input[name="name"]', who);
     await Promise.all([page.waitForLoadState("networkidle"), page.click('button:has-text("Add and continue")')]);
@@ -305,7 +305,10 @@ const submitAndWait = async (page: Page, selector: string) => {
     // the map: folded under "See the whole system", the client in the middle and only what they have added around them
     await page.locator("summary", { hasText: "See the whole system" }).click();
     await page.waitForSelector('svg[aria-label="My system: 2 things around you"]');
-    assert.equal(await page.locator('svg[aria-label^="My system"] a').count(), 2, "no empty category slots");
+    // two routines are on the map; the three sections with nobody yet show an open seat that opens the place to add one
+    assert.equal(await page.locator('svg[aria-label^="My system"] a').count(), 5);
+    for (const t of ["Add a mentor or coach", "Add a partner or group", "Add someone I develop"]) assert.equal(await page.locator(`svg[aria-label^="My system"] a[aria-label="${t}"]`).count(), 1, t);
+    assert.equal(await page.locator('svg[aria-label^="My system"] a[aria-label="Add a routine"]').count(), 0, "a section with something in it has no open seat");
     assert.equal(await page.locator("text=Chapter 10").count(), 0, "no chapter numbers");
     await page.screenshot({ path: `${shots}/04-my-road.png`, fullPage: false });
   });
@@ -313,7 +316,7 @@ const submitAndWait = async (page: Page, selector: string) => {
   await check("5. name an accountability relationship", async () => {
     // people live in the Vehicle Controls: the old People address opens that section
     await Promise.all([page.waitForURL(/\/road#people$/), page.goto(`${BASE}/network`)]);
-    await page.locator("#people h2", { hasText: "My people" }).waitFor();
+    await page.locator("#people h2", { hasText: "My council" }).waitFor();
     await page.fill('#people input[name="name"]', "Jamie Cole");
     await page.locator('select[name="role"]').selectOption("MENTOR");
     await page.locator('button:has-text("Perspective from further up the road")').click();

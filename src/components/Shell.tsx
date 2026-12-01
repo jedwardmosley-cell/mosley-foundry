@@ -15,7 +15,7 @@ const PARTICIPANT_NAV: NavItem[] = [
   { href: "/assessment", label: "Where I am", group: "My plan" },
   { href: "/focus", label: "My development opportunity", group: "My plan" },
   { href: "/road", label: "My system", group: "My plan" },
-  { href: "/road#people", label: "My people", tab: "People", mobile: true, tabOrder: 3, group: "My plan" },
+  { href: "/road#people", label: "My council", tab: "Council", mobile: true, tabOrder: 3, group: "My plan" },
   { href: "/reflect", label: "My week", group: "My plan" },
   { href: "/tone", label: "Set the Tone", group: "Tools" },
   { href: "/glovebox", label: "The Glove Box", group: "Tools" },

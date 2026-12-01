@@ -185,7 +185,7 @@ export default async function DistanceDone({ params, searchParams }: { params: P
             ))}
           </div>
         ) : asked.length < MAX_PARTNERS && (
-          <p className="mt-3 text-[15px] text-ink-soft">{asked.length ? "To ask someone else, add" : "Add"} an accountability partner in <Link href="/road?role=ACCOUNTABILITY_PARTNER#add" className="btn-link">My people</Link>, then come back here.</p>
+          <p className="mt-3 text-[15px] text-ink-soft">{asked.length ? "To ask someone else, add" : "Add"} an accountability partner in <Link href="/road?role=ACCOUNTABILITY_PARTNER#add" className="btn-link">My council</Link>, then come back here.</p>
         )}
       </section>
 
