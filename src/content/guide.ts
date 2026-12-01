@@ -80,7 +80,7 @@ export const CLIENT_GUIDE: GuideSection[] = [
     intro: "My system is where your FORGE identity turns into practice. It covers your routines, your weekly planning, your learning, and the people around you.",
     steps: [
       "In My system, open an area and tap Add to this area. Pick a suggestion or write your own, then choose the days and a time.",
-      "In the My people card, tap Add next to a role. Start with an accountability partner.",
+      "In the My council card, tap Add next to a role. Start with an accountability partner.",
       "For each person, choose how often you will check in.",
       "After you talk with someone, open People and log the check-in. It takes a few seconds.",
     ],

@@ -16,7 +16,8 @@ import { BLUEPRINT_PICKS } from "@/content/options";
 import { withArticle } from "@/content/whoIAm";
 import { Picks } from "@/components/Picks";
 import { Icon, IconBadge, type IconName } from "@/components/Icon";
-import { SystemMap, type MapNode, type MapKind } from "@/components/SystemMap";
+import { SystemMap, type MapNode } from "@/components/SystemMap";
+import { systemMapNodes } from "@/lib/systemMap";
 import { PRACTICE_STARTERS, PRACTICE_STARTERS_STATUS } from "@/content/forgeLines";
 import { PeopleSection } from "@/components/PeopleSection";
 import type { PathwayKey } from "@/content/program";
@@ -54,12 +55,8 @@ export default async function MyRoadPage({ searchParams }: { searchParams: Promi
   const first = (label: string) => (inv(label) ?? "").split(/(?<=[.?!])\s/)[0];
   // The map: everything the client has built, around them. Only what is really there shows.
   const today = new Date();
-  const ROLE_KIND: Record<string, MapKind> = { ACCOUNTABILITY_PARTNER: "partner", MENTOR: "guide", COACH: "guide", GROUP: "group", MENTEE: "develop", DIRECT_REPORT: "develop" };
-  const AREA_KIND: Record<string, MapKind> = { LEARNING: "learning", GROUPS: "group", MENTEES: "develop", MENTORING: "guide", ACCOUNTABILITY: "partner" };
-  const mapNodes: MapNode[] = [
-    ...items.map((c) => ({ id: c.id, label: c.title, kind: AREA_KIND[c.area] ?? ("routine" as MapKind), href: `#area-${c.area}` })),
-    ...rels.map((r) => ({ id: r.id, label: r.name, kind: ROLE_KIND[r.role] ?? ("partner" as MapKind), href: "/road#people", overdue: !!r.nextCheckIn && r.nextCheckIn < today })),
-  ];
+  const mapNodes: MapNode[] = systemMapNodes(items, rels, "", today);
+
 
   return (
     <>
@@ -74,7 +71,7 @@ export default async function MyRoadPage({ searchParams }: { searchParams: Promi
         {focuses.length > 0 && <span className="mt-1 block text-sm text-ink-soft">Your development opportunity right now: {focuses.map((f) => focusTitle(f)).join(", ")}</span>}
       </Link>
 
-      <SectionHead title="My routines" sub="What you do on a schedule, so you don't have to decide each time." />
+      <SectionHead title="My routines" sub="The Vehicle Controls. The fixed things: what you do on a schedule, so you don't have to decide each time." />
       <div className="card !p-0 divide-y divide-line/60">
         {BLUEPRINT_AREAS.map((area) => {
           if (area.key === "ACCOUNTABILITY" || PEOPLE_AREAS.includes(area.key)) return null;
@@ -145,7 +142,7 @@ export default async function MyRoadPage({ searchParams }: { searchParams: Promi
         })}
       </div>
       <p className="mt-3 text-sm text-ink-soft">Want these on your phone? <Link href="/settings" className="btn-link">Put them on your calendar</Link>.</p>
-      {/* My people: part of the system, right here with the routines. */}
+      {/* My council: part of the system, right here with the routines. */}
       <div className="mt-10"><PeopleSection userId={u.id} wantedRole={wantedRole} /></div>
       {/* The whole picture, for when you want it: the map of your system, and the book on why it works. */}
       <details className="mt-10 border-t border-line/70 pt-5">

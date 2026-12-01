@@ -11,7 +11,7 @@ import { Submit } from "./Submit";
 import { RelationshipFields } from "./RelationshipFields";
 
 /**
- * My people, part of Discipline by Design: the five kinds and who's named, the check-ins for each person,
+ * My council, part of Discipline by Design: the five kinds and who's named, the check-ins for each person,
  * and adding someone. It sits in My system with the routines; /network opens it there.
  */
 export async function PeopleSection({ userId, wantedRole }: { userId: string; wantedRole?: string }) {
@@ -25,21 +25,21 @@ export async function PeopleSection({ userId, wantedRole }: { userId: string; wa
   const today = new Date();
   const withState = rels.map((r) => ({ ...r, overdue: !!r.nextCheckIn && daysBetween(today, r.nextCheckIn) < 0 }));
   const kinds = PEOPLE_KINDS.map((k) => ({ ...k, named: rels.filter((r) => (k.roles as readonly string[]).includes(r.role)) }));
-  const named = kinds.filter((k) => k.named.length).length;
 
   return (
-    <section id="people" className="scroll-mt-20" aria-label="My people">
+    <section id="people" className="scroll-mt-20" aria-label="My council">
       <div className="mb-4 flex items-end justify-between gap-3">
         <div>
-          <h2 className="font-book text-[24px] leading-tight text-heading">My people</h2>
-          <p className="mt-1 text-[15px] text-ink-soft">{rels.length === 0 ? (pack.nobodyNote ?? "A life built around growth needs people built around growth.") : "The people around your growth, and how often you check in with each one."}</p>
+          <h2 className="font-book text-[24px] leading-tight text-heading">My council</h2>
+          <p className="mt-0.5 text-[12px] font-bold text-gold">The Center Council</p>
+          <p className="mt-1 text-[15px] text-ink-soft">{rels.length === 0 ? (pack.nobodyNote ?? "A life built around growth needs people built around growth.") : "The people who keep you centered: who guides you, who walks with you and who you develop. Add as many as you need."}</p>
         </div>
       </div>
 
       <section aria-labelledby="corner" className="mb-8">
         <div className="mb-2 flex items-center justify-between gap-3">
           <h3 id="corner" className="h3">Who&apos;s in your corner</h3>
-          <span className="chip">{named} of {kinds.length} named</span>
+          <span className="chip">{rels.length} on your council</span>
         </div>
         <ul className="card !p-0 divide-y divide-line/60">
           {kinds.map((k) => (

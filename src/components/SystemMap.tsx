@@ -18,10 +18,10 @@ const KIND_NAME: Record<MapKind, string> = { routine: "routine", learning: "lear
 
 /** The four sections: where each sits on the circle (degrees, 0 = right) and what goes in it. */
 const SECTIONS = [
-  { title: "WHO GUIDES ME", at: -90, kinds: ["guide"] as MapKind[], more: "/road#people" },
-  { title: "WHO WALKS WITH ME", at: 0, kinds: ["partner", "group"] as MapKind[], more: "/road#people" },
-  { title: "WHO I DEVELOP", at: 90, kinds: ["develop"] as MapKind[], more: "/road#people" },
-  { title: "WHAT I DO", at: 180, kinds: ["routine", "learning"] as MapKind[], more: "#area-ROUTINES" },
+  { title: "WHO GUIDES ME", at: -90, kinds: ["guide"] as MapKind[], more: "/road#people", add: "/road?role=MENTOR#people", open: "Add a mentor or coach" },
+  { title: "WHO WALKS WITH ME", at: 0, kinds: ["partner", "group"] as MapKind[], more: "/road#people", add: "/road?role=ACCOUNTABILITY_PARTNER#people", open: "Add a partner or group" },
+  { title: "WHO I DEVELOP", at: 90, kinds: ["develop"] as MapKind[], more: "/road#people", add: "/road?role=MENTEE#people", open: "Add someone I develop" },
+  { title: "WHAT I DO", at: 180, kinds: ["routine", "learning"] as MapKind[], more: "/road#area-ROUTINES", add: "/road?open=ROUTINES", open: "Add a routine" },
 ];
 
 export function SystemMap({ name, nodes }: { name: string; nodes: MapNode[] }) {
@@ -30,9 +30,12 @@ export function SystemMap({ name, nodes }: { name: string; nodes: MapNode[] }) {
   const placed = SECTIONS.flatMap((sec) => {
     const all = nodes.filter((x) => sec.kinds.includes(x.kind)).sort((a, b) => sec.kinds.indexOf(a.kind) - sec.kinds.indexOf(b.kind));
     // Up to four points per section; past that, three and a "+ n more" that opens the full list.
-    const list: MapNode[] = all.length > 4
-      ? [...all.slice(0, 3), { id: `more-${sec.at}`, label: `+ ${all.length - 3} more`, kind: all[3].kind, href: sec.more }]
-      : all;
+    // An empty section shows an open seat: a dashed point that opens the place to add one.
+    const list: MapNode[] = all.length === 0
+      ? [{ id: `open-${sec.at}`, label: sec.open, kind: sec.kinds[0], href: sec.add }]
+      : all.length > 4
+        ? [...all.slice(0, 3), { id: `more-${sec.at}`, label: `+ ${all.length - 3} more`, kind: all[3].kind, href: sec.more }]
+        : all;
     const k = list.length;
     const spread = Math.min(72, 24 * Math.max(k - 1, 0));
     return list.map((node, i) => {
@@ -49,7 +52,7 @@ export function SystemMap({ name, nodes }: { name: string; nodes: MapNode[] }) {
       {/* The road through the middle: the center line runs from who guides you to who you develop, crossed by who walks with you and what you do. */}
       <line x1={cx} y1={28} x2={cx} y2={H - 26} stroke="rgb(var(--lane))" strokeWidth={4} strokeDasharray="14 9" />
       <line x1={36} y1={cy} x2={W - 36} y2={cy} stroke="rgb(var(--line))" strokeWidth={1.5} />
-      {placed.map((p) => (
+      {placed.filter((p) => !p.id.startsWith("open-")).map((p) => (
         <line key={`l${p.id}`} x1={cx} y1={cy} x2={p.x} y2={p.y} stroke={p.overdue ? "rgb(var(--alert))" : "rgb(var(--ink-mute) / 0.45)"} strokeWidth={p.overdue ? 2 : 1.25} strokeDasharray={p.overdue ? "4 4" : undefined} />
       ))}
       <circle cx={cx} cy={cy} r={34} fill="rgb(var(--ink))" />
@@ -57,12 +60,12 @@ export function SystemMap({ name, nodes }: { name: string; nodes: MapNode[] }) {
       {placed.map((p) => {
         const up = Math.sin(rad(p.deg)) < -0.3;
         return (
-          <a key={p.id} href={p.href} aria-label={`${p.label}, ${KIND_NAME[p.kind]}`}>
-            {p.id.startsWith("more-") ? <circle cx={p.x} cy={p.y} r={8} fill="rgb(var(--card))" stroke={COLOR[p.kind]} strokeWidth={2} /> : <circle cx={p.x} cy={p.y} r={8} fill={COLOR[p.kind]} />}
+          <a key={p.id} href={p.href} aria-label={p.id.startsWith("open-") ? p.label : `${p.label}, ${KIND_NAME[p.kind]}`}>
+            {p.id.startsWith("open-") ? <circle cx={p.x} cy={p.y} r={9} fill="rgb(var(--card))" stroke="rgb(var(--ink-mute))" strokeWidth={1.5} strokeDasharray="3 3" /> : p.id.startsWith("more-") ? <circle cx={p.x} cy={p.y} r={8} fill="rgb(var(--card))" stroke={COLOR[p.kind]} strokeWidth={2} /> : <circle cx={p.x} cy={p.y} r={8} fill={COLOR[p.kind]} />}
             {(() => {
               const lines = wrapLabel(p.label);
               const y0 = up ? p.y - 14 - (lines.length - 1) * 14 : p.y + 22;
-              return <text x={p.x} y={y0} textAnchor="middle" fontSize="12" fontWeight={600} fill="rgb(var(--ink))">{lines.map((l, i) => <tspan key={i} x={p.x} dy={i === 0 ? 0 : 14}>{l}</tspan>)}</text>;
+              return <text x={p.x} y={y0} textAnchor="middle" fontSize="12" fontWeight={600} fill={p.id.startsWith("open-") ? "rgb(var(--link))" : "rgb(var(--ink))"}>{lines.map((l, i) => <tspan key={i} x={p.x} dy={i === 0 ? 0 : 14}>{l}</tspan>)}</text>;
             })()}
           </a>
         );
@@ -73,7 +76,6 @@ export function SystemMap({ name, nodes }: { name: string; nodes: MapNode[] }) {
         <text transform={`translate(${W - 24} ${cy}) rotate(90)`} textAnchor="middle">Who walks with me</text>
         <text transform={`translate(24 ${cy}) rotate(-90)`} textAnchor="middle">What I do</text>
       </g>
-      {nodes.length === 0 && <text x={cx} y={cy + 66} textAnchor="middle" fontSize="12" fill="rgb(var(--ink-mute))">Add a routine or a person and it shows up here.</text>}
     </svg>
   );
 }

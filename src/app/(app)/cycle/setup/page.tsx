@@ -147,7 +147,7 @@ export default async function WeekOneSetup({ searchParams }: { searchParams: Pro
     );
   }
 
-  // Who knows your plan? At least one person from My people.
+  // Who knows your plan? At least one person from My council.
   const findsOut = people.filter((p) => (FINDS_OUT_ROLES as readonly string[]).includes(p.role));
   const mentees = people.filter((p) => (MENTEE_ROLES as readonly string[]).includes(p.role));
   return (
