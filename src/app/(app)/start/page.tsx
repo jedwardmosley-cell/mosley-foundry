@@ -102,7 +102,7 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
   const copy = STEP_COPY[step - 1];
   const next = `/start?step=${step + 1}`;
   const backHref = step === 1 ? (part > 1 ? `/start?step=1&part=${part - 1}` : null) : step === 2 ? "/start?step=1&part=3" : step === 4 && part > 1 ? `/start?step=4&part=${part - 1}` : `/start?step=${step - 1}`;
-  const skipHref = step === 1 ? (part < 3 ? `/start?step=1&part=${part + 1}` : next) : step === 2 ? next : null;
+  const skipHref = step === 1 ? (part < 3 ? `/start?step=1&part=${part + 1}` : next) : step === 2 && !journey.done.today ? next : null;
   const nextLabel = step < 4 ? `Next: ${STEP_COPY[step].title.toLowerCase()}` : "";
 
   return (
@@ -178,9 +178,15 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
       {step === 2 && (
         <Card>
           {/* Where I am: measured against their own five lines, one rule at a time. */}
-          <p className="mb-5 text-[15px]">This measures you against your own future self: the five lines you just wrote. For each rule, you&apos;ll say how often you were that person this week, and name a real moment from this week. It takes about ten minutes.</p>
-          <DistanceStart userId={u.id} from="start" />
-          {assessment && <Link href={next} className="btn-quiet mt-5 inline-flex">{nextLabel}</Link>}
+          {journey.done.today ? (
+            <>
+              <p role="status" className="text-[17px] font-medium text-heading">Done. You&apos;ve seen where you are today.</p>
+              <Link href={next} className="btn-primary mt-4 mb-6 inline-flex">{nextLabel}</Link>
+            </>
+          ) : (
+            <p className="mb-5 text-[15px]">This measures you against your own future self: the five lines you just wrote. For each rule, you&apos;ll say how often you were that person this week, and name a real moment from this week. It takes about ten minutes.</p>
+          )}
+          <DistanceStart userId={u.id} from="start" quiet={journey.done.today} />
         </Card>
       )}
 
