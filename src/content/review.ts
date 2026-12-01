@@ -43,7 +43,7 @@ export function reviewSets(): ReviewSet[] {
         { label: "Note under the kinds", items: [KIND_NOTE] },
         { label: "Page title and intro", items: [WHO_TITLE, WHO_INTRO] },
         { label: "Headings", items: Object.values(WHO_HEADINGS) },
-        { label: "FORGE opening", items: [FORGE_OPENING.line, ...FORGE_OPENING.about, FORGE_OPENING.why, FORGE_OPENING.checksIntro, FORGE_OPENING.checksExample, FORGE_OPENING.next] },
+        { label: "FORGE opening", items: [FORGE_OPENING.line, ...FORGE_OPENING.about, FORGE_OPENING.why, ...FORGE_OPENING.model, FORGE_OPENING.order.lead, ...FORGE_OPENING.order.steps.map((x) => `${x.name} ${x.text}`), FORGE_OPENING.research.lead, ...FORGE_OPENING.research.items.map((x) => `${x.name} ${x.text}`), FORGE_OPENING.checksIntro, FORGE_OPENING.checksExample, FORGE_OPENING.next] },
       ],
     },
     {

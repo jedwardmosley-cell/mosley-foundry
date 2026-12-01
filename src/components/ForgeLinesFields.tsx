@@ -39,12 +39,26 @@ export function FiveSides({ profile, pathway, role, level, ai, teach = {}, rules
         <p className="font-serif text-[22px] sm:text-[24px] leading-snug text-heading">{opening?.line || FORGE_OPENING.line}</p>
         {/* All the reading about FORGE sits behind one fold, so the five letters come first. */}
         <details className="mt-3 text-sm">
-          <summary className="cursor-pointer text-link font-medium">About FORGE</summary>
+          <summary className="cursor-pointer text-link font-medium">About FORGE <span className="ml-1 rounded-full bg-gold-soft px-2 py-0.5 text-[12px] font-bold text-heading">Please read</span></summary>
           <div className="mt-3 space-y-4">
             {FORGE_OPENING.about.map((t, i) => <p key={i} className={i === 0 ? "text-[16px] leading-relaxed text-ink" : "text-[15px] leading-relaxed text-ink-soft"}>{t}</p>)}
             <div>
               <p className="section-label">Why it&apos;s called FORGE</p>
               <p className="mt-1 font-book text-[17px] leading-[1.55] text-heading">{FORGE_OPENING.why}</p>
+            </div>
+            <div>
+              <p className="section-label">Why the order matters</p>
+              <p className="mt-1 text-ink-soft">{FORGE_OPENING.order.lead}</p>
+              <ol className="mt-2 list-decimal pl-5 space-y-2 text-ink-soft">{FORGE_OPENING.order.steps.map((x) => <li key={x.name}><span className="font-medium text-ink">{x.name}</span> {x.text}</li>)}</ol>
+            </div>
+            <div>
+              <p className="section-label">The research behind it</p>
+              <p className="mt-1 text-ink-soft">{FORGE_OPENING.research.lead}</p>
+              <ul className="mt-2 list-disc pl-5 space-y-2 text-ink-soft">{FORGE_OPENING.research.items.map((x) => <li key={x.name}><span className="font-medium text-ink">{x.name}</span> {x.text}</li>)}</ul>
+            </div>
+            <div>
+              <p className="section-label">FORGE as a model</p>
+              {FORGE_OPENING.model.map((t) => <p key={t} className="mt-1 text-ink-soft">{t}</p>)}
             </div>
             <div>
               <p className="section-label">Is it an identity?</p>
