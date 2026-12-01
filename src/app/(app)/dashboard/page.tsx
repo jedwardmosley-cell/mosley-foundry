@@ -65,6 +65,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   // Two development opportunities: each shows its own day below, so the headline belongs to neither.
   if (!kickoffStep && inProgress.length > 1) Object.assign(head, { title: "Today.", line: "Practice your plans, then check in. A few taps is enough." });
   if (kickoffStep) Object.assign(head, { mood: "start", label: `Getting started, step ${kickoffStep} of 4`, title: "Build your system first", line: kickoff?.key === "road" && journey.roadMissing.length ? `Still needed: ${journey.roadMissing.join(", ")}. Your daily check-in opens once your system is set up.` : "Your daily check-in opens once your system is set up." });
+  // Every opportunity in progress has an answer for today.
+  const doneToday = inProgress.length > 0 && inProgress.every((f) => f.status);
   const moodTone = { start: "text-ink-mute", ready: "text-ink-mute", decide: "text-ink-soft" }[head.mood];
   const overdue = d.relationships.filter((r) => r.nextCheckIn && daysBetween(new Date(), r.nextCheckIn) < 0).length;
 
@@ -121,7 +123,30 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                 {solo.title && solo.plan && <p className="mt-2 text-[13px] text-ink-mute">{weekLine}</p>}
               </div>
             )}
-            {inProgress.length > 0 && (
+            {/* Checked in: say so, say what's next, and keep the form one tap away. Otherwise the form is the page's one job. */}
+            {inProgress.length > 0 && doneToday && (
+              <div className="mt-6">
+                <div role="status" className="rounded-2xl bg-ink/[0.04] px-5 py-4">
+                  <p className="font-book text-[21px] leading-tight text-heading">Checked in for today.</p>
+                  <p className="mt-1 text-[15px] text-ink-soft">That&apos;s all Today asks. Come back tomorrow for day {numberWord(Math.min((pos?.day ?? 0) + 1, 30)).toLowerCase()}.</p>
+                  <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-[15px]">
+                    {!journey.lookedBack && <Link href="/reflect" className="btn-link">Look back on my week</Link>}
+                    <Link href="/plan" className="btn-link">Open My plan</Link>
+                  </div>
+                </div>
+                <details className="mt-3" id="today-checkin">
+                  <summary className="cursor-pointer text-sm text-link">Change today&apos;s check-in</summary>
+                  <div className="mt-4">
+                    <CheckInForm chapter existing={d.todayCheckIn} hasCoach={d.coaches.length > 0} identityLevel={d.identity?.level} focuses={inProgress}
+                  lines={inProgress.length > 1 ? Object.fromEntries(inProgress.map((f) => {
+                    const c = d.focuses.find((x) => x.id === f.id)!;
+                    return [f.id, <CenterLine key={f.id} compact start={c.startDate} day={f.day} cycleId={f.id} rows={d.checkIns} justSaved={!!checked} label={focusTitle(c)} />];
+                  })) : undefined} />
+                  </div>
+                </details>
+              </div>
+            )}
+            {inProgress.length > 0 && !doneToday && (
               <div className="mt-6">
                 <CheckInForm chapter existing={d.todayCheckIn} hasCoach={d.coaches.length > 0} identityLevel={d.identity?.level} focuses={inProgress}
                   lines={inProgress.length > 1 ? Object.fromEntries(inProgress.map((f) => {

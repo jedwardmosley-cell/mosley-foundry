@@ -602,6 +602,9 @@ const submitAndWait = async (page: Page, selector: string) => {
   await check("7f. who I am is asked every day; the weekly look back doesn't ask it again", async () => {
     const me = await db.user.findUniqueOrThrow({ where: { email } });
     await page.goto(`${BASE}/dashboard`);
+    // already checked in today: Today says so, and the form is one tap away
+    await page.waitForSelector("text=Checked in for today.");
+    await page.locator('summary:has-text("Change today\'s check-in")').click();
     await page.waitForSelector("text=Showed up as who I am?");
     await page.locator('label:has(input[name="identityActed"][value="PARTLY"])').click();
     await submitAndWait(page, 'button:has-text("Update my daily check-in")');
@@ -688,7 +691,7 @@ const submitAndWait = async (page: Page, selector: string) => {
     await logout(page);
     await login(page, email, "e2e-password-123");
     await page.goto(`${BASE}/dashboard`);
-    await page.waitForSelector('button:has-text("Update my daily check-in")');
+    await page.waitForSelector('button:has-text("Update my daily check-in")', { state: "attached" });
     await page.goto(`${BASE}/history`);
     await page.waitForSelector("text=E2E-REFLECTION-TEXT");
   });
