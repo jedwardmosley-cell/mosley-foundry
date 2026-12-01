@@ -75,13 +75,13 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
   return (
     <div>
-      {setup === "done" && <p role="status" className="notice mb-5">Your development opportunity is set up. Your plan is on its way to the person who finds out.</p>}
+      {setup === "done" && <p role="status" className="notice mb-5">Your development opportunity is set up. Your plan is on its way to the person who checks on you.</p>}
       {/* Mid-cycle and not set up yet: an invitation. During the kickoff the page below says it instead. */}
       {!kickoff && notSetUp && !cyclePosition(notSetUp.startDate).finished && (
         <Link href={`/cycle/setup?step=${setupStep(notSetUp)}`} className="mb-6 flex items-center gap-4 border-y border-line/70 py-3 transition hover:text-link">
           <span className="flex-1">
             <span className="block font-book text-[19px] text-heading">Finish setting up {d.focuses.length > 1 ? `"${focusTitle(notSetUp)}"` : "your development opportunity"}</span>
-            <span className="block text-sm text-ink-soft">A few short questions, your plan, and who finds out.</span>
+            <span className="block text-sm text-ink-soft">A few short questions, your plan, then share it with one person.</span>
           </span>
           <Icon name="arrow" className="h-4 w-4 shrink-0 text-ink-mute" />
         </Link>

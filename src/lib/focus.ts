@@ -1,7 +1,7 @@
 /**
  * My development opportunity: a client works on one or two development opportunities at a time, and that's it.
  * Each development opportunity is one 30-day cycle (DevelopmentCycle) in slot 1 or 2. Its plan, its five week 1 answers,
- * who finds out and its check-ins all live on the cycle, so nothing new has to be learned.
+ * who knows your plan and its check-ins all live on the cycle, so nothing new has to be learned.
  *
  * The self-assessment shows where the client is on each rule. The goal is a 5 on every one.
  */
@@ -39,7 +39,7 @@ export function freeSlot(active: { slot: number }[]): 1 | 2 | null {
   return !used.has(1) ? 1 : !used.has(2) ? 2 : null;
 }
 
-/** Where to pick week 1 setup back up: the first question without an answer, then the plan, then who finds out. */
+/** Where to pick week 1 setup back up: the first question without an answer, then the plan, then who knows your plan. */
 export function setupStep(c: { kind: string; plan: string; situation: string; feeling: string; oldResponse: string; newResponse: string; gap: string; ifThen: string }): number | "plan" | "share" {
   if (c.plan) return "share";
   const fields = stepsFor(c.kind).map((s) => s.field);

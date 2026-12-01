@@ -2,7 +2,7 @@
  * My focus: one or two development opportunities, and that's it.
  * The goal is a 5 on every rule. Two focuses share one check-in row a day.
  */
-import { buildPlan, shareMessage } from "../src/content/weekOne";
+import { buildPlan, shareMessage, aiPrompt } from "../src/content/weekOne";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { lowestRule, freeSlot, statusFor, focusTitle, setupStep, MAX_FOCUSES } from "../src/lib/focus";
@@ -42,4 +42,10 @@ test("two focuses share a day's check-in row", () => {
   assert.equal(statusFor(row, "c2"), "PARTIAL");
   assert.equal(statusFor(row, "c3"), "");
   assert.equal(focusTitle({ title: "", focus: "Pause before I answer", plan: "When..." }), "Pause before I answer", "older cycles fall back to their focus");
+});
+
+test("the prompt for their own AI tool uses their words and sends them back to the app", () => {
+  const t = aiPrompt({ app: "Both Hands on the Wheel", url: "https://example.test", role: "parent", statement: "I am a present father.", lines: ["I am headed home."], title: "Make time with my kids", day30: "Dinner at home four nights.", action: "Block four evenings.", obstacle: "Late calls.", ifThen: "Say I'll call tomorrow.", plan: "" });
+  for (const part of ["I am a present father.", "Make time with my kids", "At day 30: Dinner at home four nights.", "did you do it today?", "https://example.test", "Don't rewrite my statement"]) assert.ok(t.includes(part), part);
+  assert.ok(!/\u2014/.test(t));
 });

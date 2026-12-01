@@ -25,7 +25,7 @@ export const CLIENT_GUIDE: GuideSection[] = [
     steps: [
       "Who I am (FORGE). Name the seat you're in and how big a turn this is, work through the five rules of FORGE, and say it as My statement.",
       "Where I am (FORGE). It measures how close the driver you were this week is to the person in your own five lines.",
-      "My development opportunity (Discipline by Design). Choose the one thing you'll work on for 30 days, and turn it into a plan with four short questions and who finds out.",
+      "My development opportunity (Discipline by Design). Choose the one thing you'll work on for 30 days, and turn it into a plan with four short questions. Then share it with one person who checks on you.",
       "My system (Discipline by Design). Add one routine that builds your development opportunity into your week.",
     ],
     note: "Your daily check-in opens once all four steps are done. On day 30, you decide what comes next.",
@@ -38,7 +38,7 @@ export const CLIENT_GUIDE: GuideSection[] = [
     steps: [
       "Who I am, in three short parts: your seat and how big a turn, then the five rules of FORGE, then My statement. Start with F. You can finish the rest during your first week.",
       "Take Where I am to see how often you are the person in each of your lines.",
-      "Choose your development opportunity, answer four short questions about it, and say who finds out.",
+      "Choose your development opportunity, answer four short questions about it, and share the plan with one person.",
       "Add one routine that builds your development opportunity into your week.",
     ],
     note: "If you stop partway, Today and the bar at the top show the next step, so you can pick up where you left off.",

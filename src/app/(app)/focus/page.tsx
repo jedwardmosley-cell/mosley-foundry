@@ -55,7 +55,7 @@ export default async function FocusPage() {
               <p className="mt-2 flex items-start gap-2.5 text-[18px] font-medium leading-snug text-heading">
                 <PillarMark k={f.pillar as PillarKey} size="sm" />{focusTitle(f)}
               </p>
-              {f.plan ? <p className="mt-2 text-[15px] text-ink-soft">{f.plan}</p> : <p className="mt-2 text-[15px] text-link">Finish the plan: a few short questions and who finds out</p>}
+              {f.plan ? <p className="mt-2 text-[15px] text-ink-soft">{f.plan}</p> : <p className="mt-2 text-[15px] text-link">Finish the plan: a few short questions, then share it with one person</p>}
             </Link>
           );
         })}

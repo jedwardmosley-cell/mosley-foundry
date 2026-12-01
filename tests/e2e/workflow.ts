@@ -66,7 +66,7 @@ const saveThroughReveal = async (page: Page, url: string, button = "Save who I a
   await dialog.waitFor();
   await Promise.all([page.waitForURL(url), dialog.locator('button:has-text("Save")').click()]);
 };
-/** Week 1 setup: four answers that fit any development opportunity, the plan, then one person who finds out. Returns the plan text. */
+/** Week 1 setup: four answers that fit any development opportunity, the plan, then one person who knows your plan. Returns the plan text. */
 const DAY30 = "My team brings me pushback early and I ask a question first";
 const doSetup = async (page: Page, who: string, newResponse = "Pause and ask one question before I answer", landing = "**/dashboard?setup=done") => {
   await page.waitForURL(/\/cycle\/setup\?step=1$/);
@@ -416,7 +416,7 @@ const submitAndWait = async (page: Page, selector: string) => {
     assert.ok(!/waiting/i.test(shown), "nobody left to wait on");
   });
 
-  await check("6. start a 30-day development cycle: week 1 setup, then who finds out", async () => {
+  await check("6. start a 30-day development cycle: week 1 setup, then who knows your plan", async () => {
     // the phone's share sheet, stubbed: the message is what the client would send
     await page.addInitScript(() => { (navigator as unknown as { share: (d: { text: string }) => Promise<void> }).share = async () => {}; });
     await page.goto(`${BASE}/cycle/new`);
@@ -492,11 +492,11 @@ const submitAndWait = async (page: Page, selector: string) => {
     await page.locator('summary:has-text("Ideas")').first().click();
     await page.waitForSelector("text=For your seat");
     await page.waitForSelector("text=For Growth Oriented");
-    // My plan shows the opportunity, its plan, the four answers and who finds out
+    // My plan shows the opportunity, its plan, the four answers and who knows your plan
     await page.goto(`${BASE}/plan`);
     await page.waitForSelector("text=Stay curious when my decisions get challenged");
     await page.waitForSelector(`text=${DAY30}`);
-    await page.waitForSelector("text=Who finds out");
+    await page.waitForSelector("text=Who knows my plan");
     await page.waitForSelector("text=Jamie Cole");
     assert.equal(await db.developmentCycle.count({ where: { user: { email }, status: "ACTIVE" } }), 1);
     await page.screenshot({ path: `${shots}/06b-focus.png`, fullPage: true });
@@ -759,7 +759,7 @@ const submitAndWait = async (page: Page, selector: string) => {
     await g.locator("h1", { hasText: "How often you were this person" }).waitFor();
     assert.equal(await g.locator("text=/ 25").count(), 0, "no total");
     await Promise.all([g.waitForURL("**/start?step=3"), g.click('button:has-text("Make it my development opportunity")')]);
-    // 3. my focus: named right here (no seat, season or start date), then five questions, the plan, who finds out
+    // 3. my focus: named right here (no seat, season or start date), then five questions, the plan, who knows your plan
     assert.equal(await g.locator('input[name="season"][type="checkbox"]').count(), 0, "no season in the kickoff");
     // the phone's share sheet, stubbed, and loaded with a full page load so it is in place for week 1 setup
     await g.addInitScript(() => { (navigator as unknown as { share: () => Promise<void> }).share = async () => {}; });
@@ -780,7 +780,7 @@ const submitAndWait = async (page: Page, selector: string) => {
     await Promise.all([g.waitForURL(/\/start\?step=4&saved=routines$/), g.click('button:has-text("Add daily routine")')]);
     await g.waitForSelector("text=Getting started, step 4 of 4, part 2 of 3");
     await Promise.all([g.waitForURL(/\/start\?step=4&saved=weekly$/), g.click('button:has-text("Add weekly planning time")')]);
-    // Pat came in as the accountability partner who finds out, so the third piece is already in place
+    // Pat came in as the accountability partner who knows your plan, so the third piece is already in place
     await g.waitForSelector("text=Your system is set up.");
     await g.waitForSelector('a:has-text("An accountability partner")');
     await g.click('a:has-text("Finish and go to Today")');

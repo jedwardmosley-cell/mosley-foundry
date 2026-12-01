@@ -23,7 +23,7 @@ export const metadata = { title: "Plan setup" };
 
 /**
  * Week 1 setup: one question per screen (five to change how I respond, four to build or do something),
- * then the plan, then "Who finds out?".
+ * then the plan, then "Who knows your plan?".
  * Every answer is private. Sending the plan to someone completes setup.
  */
 export default async function WeekOneSetup({ searchParams }: { searchParams: Promise<{ step?: string }> }) {
@@ -42,12 +42,12 @@ export default async function WeekOneSetup({ searchParams }: { searchParams: Pro
   const ai = aiAvailable() && profile?.aiEnabled !== false;
   const steps = stepsFor(cycle.kind);
   const Q = steps.length;
-  const TOTAL = Q + 2; // the questions, the plan, and who finds out
+  const TOTAL = Q + 2; // the questions, the plan, and who knows your plan
   const n = step === "plan" ? Q + 1 : step === "share" ? Q + 2 : Math.min(Math.max(Number(step) || 1, 1), Q);
   // In the kickoff, setup is step 3 of 4 and shows the kickoff's own bar, so there is one progress bar, not two.
   const journey = await getJourney(u.id);
   const kickoff = journey.current !== null;
-  const where = n <= Q ? `question ${n} of ${Q}` : n === Q + 1 ? "your plan" : "who finds out";
+  const where = n <= Q ? `question ${n} of ${Q}` : n === Q + 1 ? "your plan" : "who knows your plan";
   const bar = kickoff ? (
     <>
       <ol className="mb-3 grid grid-cols-4 gap-1.5" aria-label="Setup steps">
@@ -147,7 +147,7 @@ export default async function WeekOneSetup({ searchParams }: { searchParams: Pro
     );
   }
 
-  // Who finds out? At least one person from My people.
+  // Who knows your plan? At least one person from My people.
   const findsOut = people.filter((p) => (FINDS_OUT_ROLES as readonly string[]).includes(p.role));
   const mentees = people.filter((p) => (MENTEE_ROLES as readonly string[]).includes(p.role));
   return (
