@@ -25,7 +25,7 @@ export const CLIENT_GUIDE: GuideSection[] = [
     steps: [
       "Who I am (FORGE). Name the seat you're in and how big a turn this is, work through the five rules of FORGE, and say it as My statement.",
       "Where I am (FORGE). It measures how close the driver you were this week is to the person in your own five lines.",
-      "My development opportunity (Discipline by Design). Choose the one thing you'll work on for 30 days, and turn it into a plan with four short questions. Then share it with one person who checks on you.",
+      "My development opportunity (Discipline by Design). Choose the one thing you'll work on for 30 days. Four short questions turn it into a behavior you practice and check in on every day. Then share it with one person who checks on you.",
       "My system (Discipline by Design). Add one routine that builds your development opportunity into your week.",
     ],
     note: "Your daily check-in opens once all four steps are done. On day 30, you decide what comes next.",

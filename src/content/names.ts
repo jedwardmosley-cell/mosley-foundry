@@ -7,7 +7,7 @@ export const NAMES = {
   dashboard: { name: "Today", book: "The Dashboard", plain: "Today's check-in" },
   seat: { name: "Who I am", book: "The Driver's Seat", plain: "My seat, my five lines and My statement" },
   rules: { name: "Where I am", book: "The Rules of the Road", plain: "Where I am today on the five rules" },
-  windshield: { name: "My development opportunity", book: "The Windshield", plain: "The one thing I'm working on for the next 30 days", label: "My development opportunity" },
+  windshield: { name: "My development opportunity", book: "The Windshield", plain: "The one thing I'm doing differently for the next 30 days", label: "My development opportunity" },
   controls: { name: "My system", book: "The Vehicle Controls", plain: "My routines, my planning time and my people" },
   mirrors: { name: "My week", book: "The Mirrors", plain: "Look back at the week and plan the next one" },
   alignment: { name: "Day 30", book: "Wheel Alignment", plain: "Decide what comes next" },
