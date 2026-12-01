@@ -5,7 +5,10 @@ import type { ReactNode } from "react";
 
 export function NavLink({ href, children, variant }: { href: string; children: ReactNode; variant: "side" | "tab" }) {
   const path = usePathname();
-  const active = path === href || (href !== "/coach" && href !== "/admin" && path.startsWith(href + "/"));
+  // A tab can point at a part of a page ("/road#people"). The tab lights up for that page.
+  // In the side list the page's own entry lights up instead, so two entries never light at once.
+  const page = variant === "tab" ? href.split("#")[0] : href;
+  const active = path === page || (page !== "/coach" && page !== "/admin" && path.startsWith(page + "/"));
   if (variant === "tab") {
     return (
       <Link href={href} aria-current={active ? "page" : undefined}
