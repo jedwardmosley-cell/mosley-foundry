@@ -112,7 +112,7 @@ export default async function CyclePage({ searchParams }: { searchParams: Promis
           <p className="eyebrow">This week</p>
           <h2 className="h2 mt-1">Week {w.week}: {w.phase}</h2>
           <p className="mt-2 text-[15px] leading-relaxed">{w.work}</p>
-          <WeekForm cycleId={cycle.id} week={w.week} status={wstat[w.week]} note={notes[w.week]} />
+          <WeekForm current cycleId={cycle.id} week={w.week} status={wstat[w.week]} note={notes[w.week]} />
         </Card>
       ))}
 
@@ -125,7 +125,7 @@ export default async function CyclePage({ searchParams }: { searchParams: Promis
               <li key={w.week}>
                 <details className="px-5 py-3.5">
                   <summary className={`cursor-pointer flex items-center justify-between gap-3 ${past ? "" : "text-ink-mute"}`}>
-                    <span className="text-[15px]">Week {w.week}: {w.phase}</span>
+                    <span className="flex-1 text-[15px]">Week {w.week}: {w.phase}</span>
                     <span className="text-xs text-ink-mute">{past ? (st ? CHECKIN_STATUS[st] : "Not logged") : "Coming up"}</span>
                   </summary>
                   <p className="mt-2 text-sm text-ink-soft">{w.work}</p>
@@ -172,7 +172,7 @@ export default async function CyclePage({ searchParams }: { searchParams: Promis
             ) : (
               <details className="px-5 py-3.5">
                 <summary className="cursor-pointer flex items-center justify-between gap-3 text-ink-mute">
-                  <span className="text-[15px]">Day 30</span><span className="text-xs">Opens on day 28</span>
+                  <span className="flex-1 text-[15px]">Day 30</span><span className="text-xs">Opens on day 28</span>
                 </summary>
                 {decide && <p className="mt-2 text-sm text-ink-soft">{decide}</p>}
               </details>
@@ -203,7 +203,7 @@ function PastCycles({ past }: { past: { id: string; pillar: string; title: strin
 
 const WEEK_NOTE = ["What I observed", "What shifted", "What the feedback revealed", "What changed in how I see the work"];
 
-function WeekForm({ cycleId, week, status, note }: { cycleId: string; week: number; status?: string; note?: string }) {
+function WeekForm({ cycleId, week, status, note, current = false }: { cycleId: string; week: number; status?: string; note?: string; /** This week's form is the page's main action; earlier weeks stay quiet. */ current?: boolean }) {
   return (
     <form action={saveWeek} className="mt-4 space-y-3">
       <input type="hidden" name="id" value={cycleId} />
@@ -218,7 +218,7 @@ function WeekForm({ cycleId, week, status, note }: { cycleId: string; week: numb
         <summary className="cursor-pointer text-sm text-link">{WEEK_NOTE[week - 1] ?? "Notes"}</summary>
         <textarea name="note" aria-label="Week notes" defaultValue={note} className="textarea mt-2" maxLength={4000} />
       </details>
-      <Submit className="btn-quiet">Save week {week}</Submit>
+      <Submit className={current ? "btn-primary" : "btn-quiet"}>Save week {week}</Submit>
     </form>
   );
 }

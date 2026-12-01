@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { getContent } from "@/content";
 import type { PillarKey } from "@/content/types";
 import { NAMES, TERMS } from "@/content/names";
+import { withArticle } from "@/content/whoIAm";
 import { FORGE_LINES } from "@/content/forgeLines";
 import { stepsFor, isPlan, aiPrompt } from "@/content/weekOne";
 import { appUrl } from "@/lib/email";
@@ -69,7 +70,7 @@ export default async function PlanPage() {
         <Part n={1} title={NAMES.seat.name} book={NAMES.seat.book} href="/identity" done={!!statement}>
           {statement ? (
             <>
-              {identity?.role && <p className="text-sm text-ink-mute">As {identity.role}</p>}
+              {identity?.role && <p className="text-sm text-ink-mute">As {withArticle(identity.role)}</p>}
               <p className="mt-1 font-serif text-[18px] leading-snug text-heading">{statement}</p>
               {lines.length > 0 && (
                 <ul className="mt-3 space-y-1.5">

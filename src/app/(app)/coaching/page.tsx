@@ -37,7 +37,7 @@ export default async function CoachingPage() {
             <form action={saveSessionPrep} className="mt-3 space-y-3">
               <input type="hidden" name="id" value={s.id} />
               <Field label="My prep note" hint="Your coach can read this once you save it."><textarea name="participantPrep" defaultValue={s.participantPrep} rows={3} className="textarea !min-h-[84px]" maxLength={4000} /></Field>
-              <Submit className="btn-quiet">Save prep</Submit>
+              <Submit className="btn-primary">Save prep</Submit>
             </form>
           </Card>
         ))}
@@ -90,7 +90,7 @@ function Exercise({ x }: { x: Ex }) {
           ))}
           <label className="flex items-center gap-1.5 text-sm"><input type="checkbox" name="responseShared" defaultChecked={x.responseShared} className="accent-navy" /> Share my response with my coach</label>
         </div>
-        <Submit className="btn-quiet">Save</Submit>
+        <Submit className="btn-primary">Save</Submit>
       </form>
     </Card>
   );

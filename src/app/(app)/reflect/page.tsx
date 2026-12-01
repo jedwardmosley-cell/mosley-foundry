@@ -200,7 +200,7 @@ export default async function ReflectPage() {
               </div>
             </fieldset>
           )}
-          <Field label="What does next week need?" hint="One line. It shows on your Dashboard all next week, and here when you look back."><input name="nextWeek" defaultValue={current?.nextWeek} className="input" maxLength={4000} /></Field>
+          <Field label="What does next week need?" hint="One line. It shows on Today all next week, and here when you look back."><input name="nextWeek" defaultValue={current?.nextWeek} className="input" maxLength={4000} /></Field>
           <details open={!!(current?.built || current?.avoided)}>
             <summary className="cursor-pointer text-sm text-link">What did I build? What did I avoid? <span className="text-ink-mute">(optional)</span></summary>
             <div className="mt-3 space-y-3">

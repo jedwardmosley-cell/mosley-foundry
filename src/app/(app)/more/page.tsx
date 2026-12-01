@@ -45,9 +45,9 @@ export default async function MorePage() {
           <ul className="card !p-0 divide-y divide-line">
             {links.map(([href, label, hint]) => (
               <li key={href}>
-                <Link href={href} className="flex items-baseline justify-between gap-3 px-5 py-3 hover:bg-paper">
-                  <span className="font-medium">{label}</span>
-                  {hint && <span className="truncate text-right text-[13px] text-ink-mute">{hint}</span>}
+                <Link href={href} className="block px-5 py-3 hover:bg-paper sm:flex sm:items-baseline sm:justify-between sm:gap-3">
+                  <span className="block font-medium sm:shrink-0">{label}</span>
+                  {hint && <span className="block text-[13px] text-ink-mute sm:truncate sm:text-right">{hint}</span>}
                 </Link>
               </li>
             ))}

@@ -70,9 +70,9 @@ export default async function AssessmentPage({ searchParams }: { searchParams: P
           <p className="section-label">Previous readings</p>
           <ul className="mt-2 divide-y divide-line">
             {past.map((a) => (
-              <li key={a.id} className="py-2 flex justify-between">
-                <Link href={`/assessment/${a.id}`} className="btn-link">{fmt(a.completedAt, { month: "short", day: "numeric", year: "numeric" })}</Link>
-                <span className="muted text-sm">{(() => { const sc = scoresFrom(a); return PILLAR_KEYS.map((k) => `${k}: ${positionWord(sc[k])}`).join(", "); })()}</span>
+              <li key={a.id} className="py-2.5 sm:flex sm:items-baseline sm:justify-between sm:gap-4">
+                <Link href={`/assessment/${a.id}`} className="btn-link whitespace-nowrap">{fmt(a.completedAt, { month: "short", day: "numeric", year: "numeric" })}</Link>
+                <span className="muted block text-sm sm:text-right">{(() => { const sc = scoresFrom(a); return PILLAR_KEYS.map((k) => `${k}: ${positionWord(sc[k])}`).join(", "); })()}</span>
               </li>
             ))}
           </ul>

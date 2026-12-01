@@ -163,7 +163,7 @@ export default async function CoachParticipant({ params, searchParams }: { param
 
       <Part id="wrapup" title="After-session wrap-up" answer={lastSession ? `Last session ${fmtIn(lastSession.scheduledAt, zone, { month: "short", day: "numeric" })}` : "No past session yet"} open={!!(wrap || sp.wrapped || sp.wrapnote || sp.open === "wrapup")}>
         <p className="mt-1 text-[15px] text-ink-soft">Right after you meet, put down your rough notes. The AI drafts your private notes, the commitments {first} will see, a follow-up message and the next exercise. You edit it before anything is saved.</p>
-        {sp.wrapped && <p role="status" className="notice mt-3">Saved to the session. {first} now sees the commitments on their Dashboard.</p>}
+        {sp.wrapped && <p role="status" className="notice mt-3">Saved to the session. {first} now sees the commitments on Today.</p>}
         {sp.wrapnote && <p role="status" className="notice mt-3">{sp.wrapnote === "ai_off" ? BRIEF_NOTE.ai_off : BRIEF_NOTE.failed}</p>}
         {!wrap && (aiAvailable() ? (
           <form action={draftSessionWrapUp} className="mt-3 space-y-3">
@@ -179,7 +179,7 @@ export default async function CoachParticipant({ params, searchParams }: { param
             <input type="hidden" name="draftId" value={wrap.id} />
             <p className="text-xs text-ink-mute">Draft from AI{wrap.draft.sessionAt ? `, for your session on ${fmt(new Date(wrap.draft.sessionAt), { month: "short", day: "numeric" })}` : ", saved as a session today"}. Check every line before you save.</p>
             <Field label="Your notes" hint="Private to you."><textarea name="coachNotes" defaultValue={wrap.draft.notes} rows={7} className="textarea" /></Field>
-            <Field label={`Commitments ${first} will see`} hint="Shown on their Dashboard. Leave empty if nothing was agreed."><textarea name="commitments" defaultValue={wrap.draft.commitments} rows={5} className="textarea" /></Field>
+            <Field label={`Commitments ${first} will see`} hint="Shown on their Today page. Leave empty if nothing was agreed."><textarea name="commitments" defaultValue={wrap.draft.commitments} rows={5} className="textarea" /></Field>
             {wrap.draft.followUp && (
               <div>
                 <p className="label">Follow-up message</p>

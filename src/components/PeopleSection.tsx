@@ -62,9 +62,9 @@ export async function PeopleSection({ userId, wantedRole }: { userId: string; wa
         {withState.map((r) => (
           // Each person is one line until opened, so a long list stays short on a phone.
           <details key={r.id} className="card group !py-4" data-person={r.name}>
-            <summary className="flex cursor-pointer list-none flex-wrap items-baseline justify-between gap-2 [&::-webkit-details-marker]:hidden">
-              <h3 className="h3">{r.name}<span className="muted font-normal">, {RELATIONSHIP_ROLES[r.role as keyof typeof RELATIONSHIP_ROLES]}</span></h3>
-              <span className={`text-sm ${r.overdue ? "text-alert" : "muted"}`}>{r.overdue ? "was due" : "next"} {fmt(r.nextCheckIn)} <span aria-hidden className="ml-1 inline-block transition group-open:rotate-90">›</span></span>
+            <summary className="flex cursor-pointer list-none items-baseline justify-between gap-3 [&::-webkit-details-marker]:hidden">
+              <h3 className="h3 min-w-0 flex-1">{r.name}<span className="muted font-normal">, {RELATIONSHIP_ROLES[r.role as keyof typeof RELATIONSHIP_ROLES]}</span></h3>
+              <span className={`shrink-0 whitespace-nowrap text-sm ${r.overdue ? "text-alert" : "muted"}`}>{r.overdue ? "was due" : "next"} {fmt(r.nextCheckIn)} <span aria-hidden className="ml-1 inline-block transition group-open:rotate-90">›</span></span>
             </summary>
             <p className="mt-1 text-sm muted">Every {r.cadenceDays} days</p>
             {r.purpose && <p className="mt-1 text-[15px] text-ink-soft">{r.purpose}</p>}

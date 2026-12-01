@@ -1415,7 +1415,7 @@ const submitAndWait = async (page: Page, selector: string) => {
     assert.ok(saved.coachNotes.includes("Coach-private note"), "earlier notes kept");
     assert.equal(saved.commitments, "E2E-WRAP: ask one question first on Thursday, edited", "the coach's edit wins");
     assert.equal(await db.assignedExercise.count({ where: { participantId: danaU.id, exerciseRef: "identity:0" } }), 0, "the exercise only if ticked");
-    // the client sees the commitments on their Dashboard
+    // the client sees the commitments on Today
     const dc = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const dp: Page = await dc.newPage();
     await login(dp, "dana@demo.bothhands.app");
