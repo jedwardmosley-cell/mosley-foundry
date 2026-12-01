@@ -16,7 +16,7 @@ test("the identity coach's answer is read safely", () => {
 test("identity examples read as identities: I am, no schedules, no tasks, all five letters", () => {
   for (const l of FORGE_LINES) assert.equal(l.prefix, "I am", `${l.pillar} starts with I am`);
   for (const p of EXAMPLE_PEOPLE) {
-    assert.ok(p.statement.startsWith("I am ") && p.statement.split(/\s+/).length <= 45, `${p.who}: a crafted statement, one or two sentences`);
+    assert.ok(p.statement.startsWith("I am ") && p.statement.split(/\s+/).length >= 50 && p.statement.split(/\s+/).length <= 140, `${p.who}: a vision paragraph, four to six sentences`);
     for (const v of Object.values(p.lines)) assert.ok(v.split(/\s+/).length >= 20, `${p.who}: each line is two or three sentences: ${v}`);
     for (const s of [p.claim, ...Object.values(p.lines)]) {
       assert.ok(s.startsWith("I am "), `${p.who}: starts with I am: ${s}`);

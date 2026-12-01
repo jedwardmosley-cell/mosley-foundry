@@ -1,6 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  // The wallpaper image reads the Alegreya font files at runtime, so they ship with that route.
+  outputFileTracingIncludes: { "/statement/wallpaper": ["./src/app/statement/fonts/**"] },
   // My feedback accepts a file of up to 4 MB, sent through a server action.
   experimental: { serverActions: { bodySizeLimit: "5mb" } },
   async headers() {

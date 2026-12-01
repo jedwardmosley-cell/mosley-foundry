@@ -53,7 +53,8 @@ export function StatementReveal({ label = "Save who I am", saved = {} }: { label
       {text !== null && createPortal(
         <div role="dialog" aria-modal="true" aria-labelledby="reveal-line" className="reveal fixed inset-0 z-[60] flex flex-col overflow-y-auto bg-paper px-6 sm:px-10">
           <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center py-10">
-            <p className="font-serif text-[28px] sm:text-[36px] leading-[1.3] tracking-[-0.01em] text-heading">{text}</p>
+            {/* A short statement is set large; a full vision paragraph a little smaller, so it all fits on the screen. */}
+            <p className={`font-serif ${text.length > 420 ? "text-[20px] sm:text-[26px]" : text.length > 220 ? "text-[23px] sm:text-[30px]" : "text-[28px] sm:text-[36px]"} leading-[1.35] tracking-[-0.01em] text-heading`}>{text}</p>
             <p id="reveal-line" className="mt-8 text-[17px] text-ink-soft">This is who&apos;s behind the wheel.</p>
           </div>
           <div className="mx-auto flex w-full max-w-2xl items-center gap-5 pb-10">

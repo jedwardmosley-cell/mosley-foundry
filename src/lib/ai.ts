@@ -253,7 +253,7 @@ function draftAsk(kind: DraftKind): { query: string; ask: string } {
   if (kind === "forgeStatement") {
     return {
       query: "My statement one paragraph leader destination discipline committing",
-      ask: "Draft the participant's statement (My statement): their five FORGE identity lines said as one, in the role their records name. One or two sentences, under 45 words, starting with \"I am\", present tense. Find the thread that runs through the five and say it with care, the way someone would say it out loud. Never list the five lines or glue them together. Keep their own strongest words where you can. It describes the person. It does not list habits, schedules or tasks. Say it as true today, an affirmation: \"I am\", \"I do\". Never a wish (\"want to\", \"will\", \"someday\", \"becoming\"), even if they wrote one. If some lines are missing, use their identity statement and what else they have recorded.",
+      ask: "Draft the participant's statement (My statement): their five FORGE identity lines said as one, their vision for the next 30 days and beyond, in the role their records name. One paragraph, four to six sentences (about 70 to 120 words), starting with \"I am\", present tense. Find the thread that runs through the five and say it with care, the way someone would say it out loud. Never list the five lines or glue them together. Keep their own strongest words where you can. It describes the person. It does not list habits, schedules or tasks. Say it as true today, an affirmation: \"I am\", \"I do\". Never a wish (\"want to\", \"will\", \"someday\", \"becoming\"), even if they wrote one. If some lines are missing, use their identity statement and what else they have recorded.",
     };
   }
   const l = LINE_BY_FIELD[kind];
@@ -1002,7 +1002,7 @@ Each line:
 
 Also write:
 - claim: one sentence that starts with "I am", the person claiming the seat.
-- statement: the five lines said as one. One or two sentences, under 45 words, starting with "I am", in the present tense as true today. Crafted, the kind of line someone would say out loud. Never a list of the five lines glued together.
+- statement: the five lines said as one: their vision for the next 30 days and beyond. One paragraph, four to six sentences (about 70 to 120 words), starting with "I am", in the present tense as true today. It touches all five (where they're headed, what they notice, who it's for, how they grow, who they are when the day gets hard). Never a list of the five lines glued together.
 
 Rules:
 - Plain, direct words. Short sentences. No em dashes. No semicolons in the lines.
