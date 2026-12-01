@@ -612,6 +612,7 @@ export async function startOver(_prev: StartOverState, fd: FormData): Promise<St
     db.relationship.deleteMany({ where: { ownerId: userId } }),
     db.developmentGoal.deleteMany({ where: { userId } }),
     db.assessment.deleteMany({ where: { userId } }),
+    db.distanceRun.deleteMany({ where: { userId } }), // Where I am checks go too: they were measured against the old five lines
     db.eqiPriority.deleteMany({ where: { userId } }),
     db.feedback.deleteMany({ where: { userId } }),
     db.identityHistory.deleteMany({ where: { userId } }),

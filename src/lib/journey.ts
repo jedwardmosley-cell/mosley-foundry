@@ -61,7 +61,11 @@ export async function getJourney(userId: string): Promise<Journey> {
   const [identity, profile, assessment, system, cycle, weekly] = await Promise.all([
     db.identityProfile.findUnique({ where: { userId }, select: { role: true, level: true, becoming: true } }),
     db.profile.findUnique({ where: { userId }, select: { forgeStatement: true, priorityPillar: true } }),
-    db.assessment.findFirst({ where: { userId, isSecondOpinion: false }, select: { id: true } }),
+    // Where I am is done once a check is finished. Either record counts, so a finished check is never asked for again.
+    Promise.all([
+      db.assessment.findFirst({ where: { userId, isSecondOpinion: false }, select: { id: true } }),
+      db.distanceRun.findFirst({ where: { userId, completedAt: { not: null } }, select: { id: true } }),
+    ]).then(([a, r]) => a ?? r),
     systemPieces(userId),
     db.developmentCycle.findFirst({ where: { userId, status: "ACTIVE" }, orderBy: [{ slot: "asc" }, { startDate: "desc" }], select: { startDate: true, template: true, seasonMonth: true, setupDoneAt: true } }),
     db.weeklyReflection.findUnique({ where: { userId_weekOf: { userId, weekOf: mondayOf() } }, select: { id: true } }),
