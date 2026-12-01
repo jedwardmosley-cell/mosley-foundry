@@ -69,7 +69,7 @@ export default async function IdentityPage({ searchParams }: { searchParams: Pro
           . This step is done when your seat, how big a turn and My statement are all saved.
         </p>
       )}
-      {needLines.length > 0 && <p role="status" className="mb-4 notice">Where I am measures you against your own lines. Write your {needLines.join(", ")} {needLines.length === 1 ? "line" : "lines"} first, then come back.</p>}
+      {needLines.length > 0 && <p role="status" className="mb-4 notice">Where I am measures you against your own FORGE statements. Write your {needLines.join(", ")} {needLines.length === 1 ? "line" : "lines"} first, then come back.</p>}
       {saved && <p role="status" className="mb-4 notice">Saved. Next, <Link href="/assessment" className="btn-link">see where you are</Link>.</p>}
 
       <form action={saveWhoIAm} className="space-y-5">

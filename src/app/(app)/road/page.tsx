@@ -65,7 +65,7 @@ export default async function MyRoadPage({ searchParams }: { searchParams: Promi
     <>
       <ChapterOpening image="/chapters/vehicle-controls.jpg" alt="The wheel, the pedals, the shifter and the dials" book={NAMES.controls.book} title={NAMES.controls.name} plain={NAMES.controls.plain} />
 
-      {/* One line back to who you are: the whole system serves the person in your five lines. */}
+      {/* One line back to who you are: the whole system serves the person in your five FORGE statements. */}
       <Link href="/identity" className="group mb-8 block border-y border-line/70 py-4" aria-label="Built around who I am">
         <span className="flex items-center justify-between font-book italic text-[15px] text-ink-soft">Built around who I am{identity?.role ? `, as ${withArticle(identity.role)}` : ""}<Icon name="arrow" className="h-4 w-4 text-ink-mute" /></span>
         {(identity?.becoming || profile?.forgeStatement)

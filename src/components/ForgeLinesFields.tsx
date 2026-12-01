@@ -152,8 +152,8 @@ export function FiveSides({ profile, pathway, role, level, ai, teach = {}, rules
 }
 
 /**
- * My statement: the five lines said as one, a vision paragraph for the next 30 days and beyond. It doesn't start from the five
- * glued together: the client writes it, with their five lines folded above and examples below.
+ * My statement: the five FORGE statements said as one, a vision paragraph for the next 30 days and beyond. It doesn't start from the five
+ * glued together: the client writes it, with their five FORGE statements folded above and examples below.
  */
 export function MyStatement({ statement, earlier, ai, hint, saved, n, bare = false, pathway = "PERSONAL", role = "", level = "", own }: {
   statement: string; earlier?: string; ai: boolean; hint?: string; saved?: Saved; n?: number;
@@ -169,7 +169,7 @@ export function MyStatement({ statement, earlier, ai, hint, saved, n, bare = fal
       </p>
       {lines.length > 0 && (
         <details className="mb-3 rounded-2xl bg-field px-4 py-3 text-sm" open={!statement}>
-          <summary className="cursor-pointer font-medium text-heading">Your five lines</summary>
+          <summary className="cursor-pointer font-medium text-heading">Your five FORGE statements</summary>
           <ul className="mt-2 space-y-2">
             {lines.map(({ l, text }) => (
               <li key={l.field} className="flex gap-2.5"><PillarMark k={l.pillar} size="sm" /><span className="text-ink-soft">{text}</span></li>

@@ -9,7 +9,7 @@ export const WHO_I_AM_STATUS: "draft" | "approved" = "draft";
 
 /** The page's name, from the book. The menu, the journey bar and Today all use it. */
 export const WHO_TITLE = "Who I am";
-export const WHO_INTRO = "This is the seat of full ownership and responsibility. FORGE shapes the essential elements of identity, and here you name yours: the seat you're in, how big a turn you're making, your five lines and My statement. Everything after this page is built on what you claim here.";
+export const WHO_INTRO = "This is the seat of full ownership and responsibility. FORGE shapes the essential elements of identity, and here you name yours: the seat you're in, how big a turn you're making, your five FORGE statements and My statement. Everything after this page is built on what you claim here.";
 export const WHO_HEADINGS = { role: "Which seat are you in?", kind: "How big a turn is this?", forge: "The Rules of the Road", statement: "My statement" };
 
 /** The FORGE opening above the five letters, and the About FORGE fold. All in the author's words. */

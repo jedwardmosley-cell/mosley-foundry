@@ -29,7 +29,7 @@ const Label = ({ children, gold = false }: { children: React.ReactNode; gold?: b
 /**
  * Set the Tone: language with power. With myself, it catches limited language in what the client tells
  * themselves and gives a new way to say it. With someone else ("How do I say it?"), it helps them set the
- * tone before a conversation that matters. Read against their own five FORGE lines. Private.
+ * tone before a conversation that matters. Read against their own five FORGE statements. Private.
  */
 export default async function TonePage({ searchParams }: { searchParams: Promise<{ entry?: string; care?: string; ai?: string; kept?: string; mode?: string }> }) {
   const sp = await searchParams;
@@ -119,7 +119,7 @@ export default async function TonePage({ searchParams }: { searchParams: Promise
             <DictationHint />
             <div className="flex flex-wrap items-center gap-3">
               <Submit>Rewrite it</Submit>
-              <span className="text-sm text-ink-soft">{hasLines ? "Read against your five FORGE lines." : <>Works best once you&apos;ve written your five lines in <Link href="/identity" className="btn-link">Who&apos;s behind the wheel</Link>.</>}</span>
+              <span className="text-sm text-ink-soft">{hasLines ? "Read against your five FORGE statements." : <>Works best once you&apos;ve written your five FORGE statements in <Link href="/identity" className="btn-link">Who&apos;s behind the wheel</Link>.</>}</span>
             </div>
           </form>
         ) : (
@@ -157,7 +157,7 @@ export default async function TonePage({ searchParams }: { searchParams: Promise
             <p className="text-xs text-ink-mute">You told yourself, {fmt(current.createdAt, { weekday: "short", hour: "numeric", minute: "2-digit" })}</p>
             <p className="mt-1 font-serif text-[18px] leading-snug text-heading">&ldquo;{current.text}&rdquo;</p>
             {self?.summary && <p className="mt-3 text-[15px]">{self.summary}</p>}
-            {sp.ai === "off" && <p className="mt-3 text-sm text-ink-soft">Help me with this is off, so this covers the phrases the app knows. Turn it on in Settings to read every word against your FORGE lines.</p>}
+            {sp.ai === "off" && <p className="mt-3 text-sm text-ink-soft">Help me with this is off, so this covers the phrases the app knows. Turn it on in Settings to read every word against your FORGE statements.</p>}
             {(sp.ai === "busy" || sp.ai === "none") && <p className="mt-3 text-sm text-ink-soft">The full reading didn&apos;t come through this time. The phrases the app knows are below. Try again in a minute.</p>}
           </Card>
 

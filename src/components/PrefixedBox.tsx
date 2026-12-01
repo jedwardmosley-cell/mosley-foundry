@@ -11,12 +11,14 @@ export function PrefixedBox({ name, prefix, saved, placeholder, maxLength = 1500
   const fixed = !!prefix && rest !== null;
   const shown = fixed ? rest : saved;
   const rows = Math.min(8, Math.max(minRows, Math.ceil((shown?.length ?? 0) / 34)));
+  // A short starter ("I am") sits beside the box. A longer one sits on its own statement above it, so the box keeps its width on a phone.
+  const long = prefix.length > 8;
   return (
-    <div className="flex items-start inputbox">
-      {fixed && <span className="pl-4 pr-1.5 py-3 font-serif text-[17px] leading-6 text-heading select-none whitespace-nowrap">{prefix}</span>}
+    <div className={`inputbox ${long ? "!flex-col" : "items-start"}`}>
+      {fixed && <span className={`block font-serif text-[17px] leading-6 text-heading select-none ${long ? "px-4 pt-3" : "pl-4 pr-1.5 py-3 whitespace-nowrap"}`}>{prefix}</span>}
       {fixed && <input type="hidden" name={`${name}__p`} value="1" />}
       <textarea id={id ?? name} name={name} rows={rows} maxLength={maxLength} defaultValue={shown} placeholder={placeholder}
-        className={`flex-1 min-w-0 resize-none bg-transparent py-3 pr-4 text-[15px] leading-6 focus:outline-none ${fixed ? "" : "pl-3.5"}`} />
+        className={`resize-none bg-transparent pr-4 text-[15px] leading-6 focus:outline-none ${long && fixed ? "block w-full pl-4 pt-1 pb-3" : `flex-1 min-w-0 py-3 ${fixed ? "" : "pl-3.5"}`}`} />
     </div>
   );
 }

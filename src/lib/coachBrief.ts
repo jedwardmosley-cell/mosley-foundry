@@ -40,7 +40,7 @@ export function briefContext(v: View, work: Work, pack: Awaited<ReturnType<typeo
   const since = last?.scheduledAt;
 
   if (v.profile) {
-    for (const l of FORGE_LINES) if (v.profile[l.field]) L.push(`FORGE line ${l.pillar}, ${l.label} (their words): ${v.profile[l.field]}`);
+    for (const l of FORGE_LINES) if (v.profile[l.field]) L.push(`FORGE statement ${l.pillar}, ${l.label} (their words): ${v.profile[l.field]}`);
     if (v.profile.forgeStatement) L.push(`My statement (their words): ${v.profile.forgeStatement}`);
   }
   for (const g of v.goals) L.push(`Goal ${g.pillar}${g.isPriority ? " (priority)" : ""}: now "${g.whereNow}", want "${g.whereWant}"${g.oneMove ? `, one move "${g.oneMove}"` : ""}`);
@@ -51,7 +51,7 @@ export function briefContext(v: View, work: Work, pack: Awaited<ReturnType<typeo
   }
   if (v.assessment) {
     const s = scoresFrom(v.assessment);
-    L.push(`Latest Where I am check, their own answers against their own lines (${day(v.assessment.completedAt)}): F ${positionWord(s.F)}, O ${positionWord(s.O)}, R ${positionWord(s.R)}, G ${positionWord(s.G)}, E ${positionWord(s.E)}`);
+    L.push(`Latest Where I am check, their own answers against their own FORGE statements (${day(v.assessment.completedAt)}): F ${positionWord(s.F)}, O ${positionWord(s.O)}, R ${positionWord(s.R)}, G ${positionWord(s.G)}, E ${positionWord(s.E)}`);
   }
   if (v.cycle) {
     const pos = cyclePosition(v.cycle.startDate);

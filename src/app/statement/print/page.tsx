@@ -8,7 +8,7 @@ export const metadata = { title: "My statement" };
 
 const RULE_COLORS: Record<string, string> = { F: "#1e2f4a", O: "#5e7a64", R: "#a8792e", G: "#6c6b95", E: "#b05a44" };
 
-/** My statement on one printable page: the statement large, the five lines under it, and a Print button that doesn't print. */
+/** My statement on one printable page: the statement large, the five FORGE statements under it, and a Print button that doesn't print. */
 export default async function PrintStatement() {
   const u = await requireUser("PARTICIPANT");
   const [profile, identity] = await Promise.all([
@@ -39,7 +39,7 @@ export default async function PrintStatement() {
           : <p className="mt-3 text-[17px]">Write My statement in Who I am first, then come back to print it.</p>}
         {lines.length > 0 && (
           <section className="mt-12 border-t border-[#e6dfd3] pt-8">
-            <p className="font-book italic text-[17px] text-[#5f6571]">My five lines</p>
+            <p className="font-book italic text-[17px] text-[#5f6571]">My five FORGE statements</p>
             <ul className="mt-4 space-y-4">
               {lines.map(({ l, text }) => (
                 <li key={l.field} className="flex gap-3">

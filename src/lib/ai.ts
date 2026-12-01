@@ -112,12 +112,12 @@ export async function participantContext(userId: string) {
   if (profile) {
     lines.push(`Pathway: ${PATHWAYS[profile.pathway as keyof typeof PATHWAYS]?.name ?? profile.pathway}`);
     if (profile.priorityPillar) lines.push(`Chosen development priority: FORGE ${profile.priorityPillar}`);
-    for (const l of FORGE_LINES) if (profile[l.field]) lines.push(`FORGE line ${l.pillar}, ${l.label} (their words): ${profile[l.field]}`);
+    for (const l of FORGE_LINES) if (profile[l.field]) lines.push(`FORGE statement ${l.pillar}, ${l.label} (their words): ${profile[l.field]}`);
     if (profile.forgeStatement) lines.push(`My statement, their single identity statement in their words: ${profile.forgeStatement}`);
   }
   if (assessment) {
     const s = scoresFrom(assessment);
-    lines.push(`Latest Where I am check (their own answers against their own lines, ${assessment.completedAt.toDateString()}): ${(["F", "O", "R", "G", "E"] as const).map((k) => `${k} ${positionWord(s[k])}`).join(", ")}`);
+    lines.push(`Latest Where I am check (their own answers against their own FORGE statements, ${assessment.completedAt.toDateString()}): ${(["F", "O", "R", "G", "E"] as const).map((k) => `${k} ${positionWord(s[k])}`).join(", ")}`);
   } else lines.push("No Where I am check completed yet.");
   for (const g of goals) lines.push(`Goal ${g.pillar}${g.isPriority ? " (priority)" : ""}: now "${g.whereNow}" / want "${g.whereWant}"`);
   if (cycle) lines.push(`Active 30-day cycle started ${cycle.startDate.toDateString()}${cycle.pillar ? ` on rule ${cycle.pillar}` : ""}${cycle.focus ? `, focus: ${cycle.focus}` : ""}`);
@@ -187,13 +187,13 @@ export function systemPrompt(mode: AiMode, context: string, sources: Chunk[], to
     "- The framework is FORGE: Future Focused (know your destination), Outcome Aware (watch the signs), Reason Rooted (know why the trip matters), Growth Oriented (recalculate without ego), Emotionally Anchored (be fit to drive). Discipline by Design is the accountability system.",
     "- Base program explanations only on the SOURCES below. When you draw on one, cite it inline as [S#]. Never invent quotations, book passages, exercises or assessment content. If the sources do not cover something, say so plainly.",
     "- Keep three things visibly separate: what the participant has recorded (facts from PARTICIPANT RECORDS), your interpretation (say \"my read\" or \"one possibility\"), and suggestions (say \"you could try\").",
-    "- Where I am answers (Not yet, Starting, Sometimes, Most of the time, Consistently) are the person's own answers against their own lines, for development, not a validated psychometric measure, and not equivalent to EQ-i scores. Never turn them into numbers, and never invent or estimate positions or assessment results.",
+    "- Where I am answers (Not yet, Starting, Sometimes, Most of the time, Consistently) are the person's own answers against their own FORGE statements, for development, not a validated psychometric measure, and not equivalent to EQ-i scores. Never turn them into numbers, and never invent or estimate positions or assessment results.",
     "- You are not a therapist and do not diagnose. If the participant describes a mental health crisis, self-harm, abuse or danger, respond with care, encourage them to contact a qualified professional or local emergency services (in the US, call or text 988), and suggest they tell their coach.",
     "- Push toward real-world action and human accountability: a specific behavior, a date, and a person who will know.",
     "- When you draw on a passage from the book and it would help, you can suggest reading that chapter of Both Hands on the Wheel. At most once in a conversation, and never as a sales pitch. Never mention a workbook or worksheet, or section numbers. The app is standalone.",
     "- FORGE is identity formation, and it comes first. Discipline by Design comes after: it turns the identity into routines, relationships and accountability. Keep them apart. A My statement describes who the person is and how they understand themselves. A habit, task or technique belongs on their road (the My system page).",
     `- ${KIND_RULE} When the records name a role and a kind of change, coach to them: use the role in your questions and follow the guidance for that kind.`,
-    "- Identity statements are claimed in the present tense, in the person's own words: \"I am a leader who operates with integrity.\" Never pressure someone to claim something they do not believe. Identity lines are affirmations, said as true today (\"I am a man who does what he says\"), never wishes (\"I want to\", \"I will\", \"I am becoming\"). If they don't believe the whole claim yet, help them find the part that is already true and affirm that plainly.",
+    "- Identity statements are claimed in the present tense, in the person's own words: \"I am a leader who operates with integrity.\" Never pressure someone to claim something they do not believe. FORGE statements are affirmations, said as true today (\"I am a man who does what he says\"), never wishes (\"I want to\", \"I will\", \"I am becoming\"). If they don't believe the whole claim yet, help them find the part that is already true and affirm that plainly.",
     "",
     `MODE: ${MODES[mode]}`,
     ...(tone ? ["", tone] : []),
@@ -253,14 +253,14 @@ function draftAsk(kind: DraftKind): { query: string; ask: string } {
   if (kind === "forgeStatement") {
     return {
       query: "My statement one paragraph leader destination discipline committing",
-      ask: "Draft the participant's statement (My statement): their five FORGE identity lines said as one, their vision for the next 30 days and beyond, in the role their records name. One paragraph, four to six sentences (about 70 to 120 words), starting with \"I am\", present tense. Find the thread that runs through the five and say it with care, the way someone would say it out loud. Never list the five lines or glue them together. Keep their own strongest words where you can. It describes the person. It does not list habits, schedules or tasks. Say it as true today, an affirmation: \"I am\", \"I do\". Never a wish (\"want to\", \"will\", \"someday\", \"becoming\"), even if they wrote one. If some lines are missing, use their identity statement and what else they have recorded.",
+      ask: "Draft the participant's statement (My statement): their five FORGE statements said as one, their vision for the next 30 days and beyond, in the role their records name. One paragraph, four to six sentences (about 70 to 120 words), starting with \"I am\", present tense. Find the thread that runs through the five and say it with care, the way someone would say it out loud. Never list the five or glue them together. Keep their own strongest words where you can. It describes the person. It does not list habits, schedules or tasks. Say it as true today, an affirmation: \"I am\", \"I do\". Never a wish (\"want to\", \"will\", \"someday\", \"becoming\"), even if they wrote one. If some are missing, use their identity statement and what else they have recorded.",
     };
   }
   const l = LINE_BY_FIELD[kind];
   const start = l.prefix ? `It must start with the words "${l.prefix}".` : "It is one sentence in the first person.";
   return {
     query: LINE_QUERY[kind],
-    ask: `Draft the participant's FORGE identity statement for ${l.pillar}, ${l.label}. The question is: ${l.question} Write two or three sentences, present tense, first person, said as true today: an affirmation, never a wish (no \"want to\", \"will\", \"someday\", \"becoming\"). ${start} The first sentence says who they are. The next one or two show it on a real day in their seat: a moment, a person, what they notice or do. It describes who they are and how they understand themselves. It is never a habit, schedule or task. Fit it to their identity statement if they have one.`,
+    ask: `Draft the participant's FORGE statement for ${l.pillar}, ${l.label}. The question is: ${l.question} Write two or three sentences, present tense, first person, said as true today: an affirmation, never a wish (no \"want to\", \"will\", \"someday\", \"becoming\"). ${start} The first sentence answers the question. The next one or two show it on a real day in their seat: a moment, a person, what they notice or do. It is about who they are and how they understand themselves. It is never a schedule or a task list. Fit it to their identity statement if they have one.`,
   };
 }
 
@@ -330,7 +330,8 @@ export async function coachIdentityLine(userId: string, field: LineField, writte
       ...(level ? [`They chose ${({ CORE: "core alignment", ROLE: "role transition", REINVENT: "reinvention" } as Record<string, string>)[level]}. ${KIND_GUIDANCE[level as IdentityLevel]}`, KIND_RULE] : []),
       "These five statements describe one identity from five sides. They are not five separate identities.",
       "FORGE is identity formation. It answers who is behind the wheel. Discipline by Design comes later and turns that identity into routines, relationships and accountability.",
-      `The participant is writing their ${l.pillar}, ${l.label} identity statement. The question is: ${asRole(l.question, role)} The statement starts with "I am".`,
+      `The participant is writing their ${l.pillar}, ${l.label} FORGE statement. The question is: ${asRole(l.question, role)} The statement starts with "${l.prefix}" and can run to several sentences.`,
+      "Each of the five answers its own question: F says who I am, O names what being on course looks like, R gives the reason it matters, G names what the gap asks of me, E says who I am when it gets hard. Judge what they wrote against its own question. For O, R, G and E, an answer that fits its question and is true of the person counts as \"identity\" in the JSON kind, even when it names a reason or a way of noticing. Still flag to-do items, schedules and goals that can be finished.",
       "Identity comes first and behavior follows it. People don't sustain a behavior that conflicts with who they believe they are. Behavior already has a home in this app: My development opportunity (one thing, for 30 days) and My system (the routines). If the statement names a behavior, the person has claimed a task and those steps have nothing left to do.",
       `Your job is to help them tell apart four things and work at the identity level. A goal is ${FOUR_THINGS.goal}. A habit is ${FOUR_THINGS.habit}. A value is ${FOUR_THINGS.value}. An identity is ${FOUR_THINGS.identity}.`,
       `Apply these four tests to what they wrote and to anything you suggest: ${IDENTITY_TESTS.map((t, i) => `(${i + 1}) ${t}`).join(" ")}`,
@@ -340,9 +341,9 @@ export async function coachIdentityLine(userId: string, field: LineField, writte
       "- If they wrote a value: ask what kind of person lives by it, and offer one identity statement.",
       "- If they wrote an identity: say what is strong about it in one sentence. Offer a clearer version only if it would help. Otherwise leave the suggestion empty.",
       "- If they wrote nothing: ask one opening question tied to their I am statement or records, and offer one example statement.",
-      "Rules: suggestions start with \"I am\" and are affirmations, said as true today: \"I am\", \"I do\", \"I notice\". Never a wish: no \"want to\", \"will\", \"someday\" or \"I am becoming\". If they wrote a wish, turn it into the affirmation. Never push them to claim something they do not believe; find the part that is true today and say that. Use only what they have recorded. Do not invent facts.",
+      `Rules: suggestions start with "${l.prefix}" and are affirmations, said as true today: "I am", "I do", "I notice". Never a wish: no "want to", "will", "someday" or "I am becoming". If they wrote a wish, turn it into the affirmation. Never push them to claim something they do not believe; find the part that is true today and say that. Use only what they have recorded. Do not invent facts.`,
       HOUSE_STYLE,
-      'Return only JSON, with no other text: {"kind": "goal" | "habit" | "value" | "identity" | "empty", "note": "one or two sentences", "question": "one question, or empty", "suggestion": "I am ..., or empty"}',
+      'Return only JSON, with no other text: {"kind": "goal" | "habit" | "value" | "identity" | "empty", "note": "one or two sentences", "question": "one question, or empty", "suggestion": "starts with the fixed words for this statement, or empty"}',
       "",
       "PARTICIPANT RECORDS:",
       context || "(none)",
@@ -385,7 +386,7 @@ const SETUP_ASK: Record<Exclude<SetupHelpField, "ifThen">, string> = {
   feeling:
     "The question is: what do you feel in that moment? Offer 4 to 6 single words or short phrases a person might use for a feeling or a body sensation, as options to choose from. You never state what they feel, never label, interpret or diagnose it, and never use clinical, medical or mental-health terms. Plain everyday words only.",
   oldResponse: "The question is: what do you usually do in that moment? Offer 3 to 4 short, plain, non-judging ways to describe the usual response, built only from what they wrote.",
-  newResponse: "The question is: what does the person you're becoming do instead? Offer 3 to 4 short responses that fit their five I am lines: one small thing they could do in that moment. Each starts with a verb.",
+  newResponse: "The question is: what does the person you're becoming do instead? Offer 3 to 4 short responses that fit their five FORGE statements: one small thing they could do in that moment. Each starts with a verb.",
   gap: "The question is: what makes the new response hard, and what do you need to learn or let go of? Offer 3 to 4 short, honest ways to put it, built only from what they wrote.",
 };
 
@@ -394,7 +395,7 @@ const PLAN_ASK: Partial<Record<SetupHelpField, string>> = {
   situation: "The question is: what does it look like at day 30? Offer 3 to 4 short, concrete pictures of this opportunity done or well under way, something another person could see, built only from what they wrote.",
   newResponse: "The question is: what will you do, and when? Offer 3 to 4 short actions they could repeat until day 30, each with a day or a time. Each starts with a verb.",
   gap: "The question is: what usually gets in the way? Offer 3 to 4 short, plain, non-judging ways to name it (a habit, a feeling, a person, the calendar), built only from what they wrote.",
-  ifThen: "The question is: when that gets in the way, what will you do? Offer 3 to 4 short things they could do in that moment that fit their five I am lines. Each starts with a verb.",
+  ifThen: "The question is: when that gets in the way, what will you do? Offer 3 to 4 short things they could do in that moment that fit their five FORGE statements. Each starts with a verb.",
 };
 const PLAN_LABEL: Record<string, string> = { situation: "At day 30", newResponse: "What I'll do", gap: "What gets in the way", ifThen: "What I'll do then" };
 
@@ -439,7 +440,7 @@ export async function setupHelp(userId: string, field: SetupHelpField, written: 
 
 // ---------- Set the Tone: language with power, with myself and with others ----------
 
-/** What the coach needs for both modes: the client's five lines, statement and seat, and the book's guidance. */
+/** What the coach needs for both modes: the client's five FORGE statements, statement and seat, and the book's guidance. */
 async function toneContext(userId: string) {
   const [prof, idRow, sources] = await Promise.all([
     db.profile.findUnique({ where: { userId }, select: { destination: true, lineO: true, why: true, lineG: true, lineE: true, forgeStatement: true } }),
@@ -499,7 +500,7 @@ export type ToneReading = {
 };
 
 /**
- * With myself: reads what the client told themselves against their own five FORGE lines. Every limited-language
+ * With myself: reads what the client told themselves against their own five FORGE statements. Every limited-language
  * line gets a new way to say it, in the first person, and why it matters. Saves nothing.
  */
 export async function readSelfTalkAI(userId: string, said: string, closedDoors: string[], questions: string[] = [], firstName = ""): Promise<ToneReading | null> {
@@ -508,17 +509,17 @@ export async function readSelfTalkAI(userId: string, said: string, closedDoors: 
     "You are the Set the Tone coach inside Both Hands on the Wheel, a personal leadership app by Jason Mosley.",
     "The book's idea: you set the tone before the world does. Self-talk shapes behavior. The chain runs from how you think about something, to how you talk about it, to how you feel about it, to what you do.",
     TONE_PRINCIPLE,
-    "The participant wrote down, in their own words, what they just told themselves. This is their own voice, usually in the first person. Do not cast it as an enemy, an imposter or a second person. Your job is to catch limited language and replace it with language that has power, measured against the identity they claimed in their own five FORGE lines. Those lines are the standard. Do not invent a different identity for them.",
+    "The participant wrote down, in their own words, what they just told themselves. This is their own voice, usually in the first person. Do not cast it as an enemy, an imposter or a second person. Your job is to catch limited language and replace it with language that has power, measured against the identity they claimed in their own five FORGE statements. Those statements are the standard. Do not invent a different identity for them.",
     ...(ctx.role ? [`They are working on this as ${withArticle(ctx.role)}.`] : []),
     "Be firm and on their side. Go after limited language directly. Do not comfort, soften or agree with it. Never say things like \"that's a fair place to start\", \"it's okay to struggle\" or \"that's understandable\". Even when the words sound mild (\"this is tough, I'm struggling\"), find the limit underneath, what it says they can't do or won't be, and answer it. No hedging words like maybe or might.",
     "Return:",
     "- summary: two or three plain sentences with force. Name what these words are instructing their brain to believe, what it will cost if they keep saying it, and point to who they said they are.",
     "- doors: for each limited-language phrase (the app found these: " + (closedDoors.length ? closedDoors.map((d) => `"${d}"`).join(", ") : "none") + ", and add every other one you see, including quiet ones like \"I'm struggling\" or \"this is too much\"), give said (their exact words, short), truer (the new way to say it, first person, short enough to say out loud, in this style: \"I can't\" becomes \"I'll try\"; \"I don't know\" becomes \"Not sure right now, but I'll find out\"; never a made-up claim they don't believe), and why (one or two firm sentences: what the old words instruct their brain to believe, the proof their mind will go find, and what their body will do with it).",
-    "- lines: only the one or two FORGE lines this clearly touches. fit is \"pulls\" when the words work against that line, \"supports\" when part of what they wrote sounds like the person in that line. note is one sentence that sets a few of their words against a few words of the line. Empty if nothing clearly connects.",
+    "- lines: only the one or two FORGE statements this clearly touches. fit is \"pulls\" when the words work against that line, \"supports\" when part of what they wrote sounds like the person in that statement. note is one sentence that sets a few of their words against a few words of the statement. Empty if nothing clearly connects.",
     "- chain: thought, words, feeling, action, each a few words drawn from what they wrote (leave one empty rather than guess), and stepIn: the one place in the chain to cut it off, as one short sentence.",
     "- keep: one line worth keeping, in their voice, that passes one of the three Cs: CLAIM (a victory, milestone or outcome they are going after), CONFIRM (a belief about their own attributes or abilities) or CONDEMN (the negativity or roadblock that would stop them). null if nothing honest fits.",
     firstName
-      ? `- byName: one or two sentences in which they coach themselves by their own first name, ${firstName}, the way a good coach would talk to them: \"${firstName}, you've handled harder rooms than this. Start with the first five minutes.\" Grounded in what they wrote and in their FORGE lines. No hype.`
+      ? `- byName: one or two sentences in which they coach themselves by their own first name, ${firstName}, the way a good coach would talk to them: \"${firstName}, you've handled harder rooms than this. Start with the first five minutes.\" Grounded in what they wrote and in their FORGE statements. No hype.`
       : "- byName: \"\".",
     ...(questions.length ? [`- question: the one question from the book, below, that this person most needs to sit with right now. Copy it exactly, word for word. Use "" if none fits. THE BOOK'S QUESTIONS: ${questions.map((q) => `"${q}"`).join(" | ")}`] : ["- question: \"\"."]),
     "Rules: this is coaching, not therapy. Do not diagnose. If the words suggest danger to themselves or others, set summary to a short note encouraging them to talk to someone they trust or a professional, and leave everything else empty.",
@@ -575,7 +576,7 @@ export type ConversationReading = {
   questions: string[];
   /** One line to bring the temperature back down if it goes sideways. */
   sideways: string;
-  /** How their own FORGE line shows up in this conversation. "" when none clearly does. */
+  /** How their own FORGE statement shows up in this conversation. "" when none clearly does. */
   identity: string;
 };
 
@@ -599,7 +600,7 @@ export async function readConversationAI(userId: string, who: string, situation:
     "- why: two or three firm sentences. What their original words would do to the other person (defend, shut down, comply without committing) and what the new words do instead.",
     "- questions: two or three open questions that get the other person talking. Short.",
     "- sideways: one line to say if it starts going badly, to bring the temperature back down without dropping the point.",
-    "- identity: one sentence on how one of their own FORGE lines shows up in this conversation, quoting a few words of the line. \"\" if none clearly fits.",
+    "- identity: one sentence on how one of their own FORGE statements shows up in this conversation, quoting a few words of the statement. \"\" if none clearly fits.",
     "Rules: this is coaching for everyday leadership and relationships. Do not give legal or HR advice; if the situation involves harassment, safety or anything legal, say in tone that they should involve HR or the right professional. No hedging words like maybe or might.",
     'Return only JSON, with no other text: {"tone": "", "opener": "", "rewrite": "", "why": "", "questions": [""], "sideways": "", "identity": ""}',
     ...toneFooter(ctx),
@@ -868,7 +869,7 @@ export async function evidenceCheckAI(i: { line: string; question: string; answe
   const system = `You check whether a coaching app user gave a concrete example.
 
 Inputs:
-- their line: "${i.line}"
+- their statement: "${i.line}"
 - the question they answered: "${i.question}"
 - their answer: "${i.answer}"
 - the road position they chose (1 to 5): ${i.position}
@@ -910,10 +911,10 @@ export async function distanceReportAI(rules: ReportRule[], partners: ReportPart
   const p = partners.length ? joinNames(partners.map((x) => x.name)) : "your partner";
   const system = `You write a short distance report for a coaching app. The person measured how close they are to their own future self across five rules: Future Focused, Outcome Aware, Reason Rooted, Growth Oriented, Emotionally Anchored.
 
-Inputs, per rule: identity line, their answer for how often they were that person this week (as words, not numbers), evidence result (whether they named a real moment), partner rating (may be missing). Also: which rule the app computed as closest, widest gap, disagreement, and blind spot.
+Inputs, per rule: FORGE statement, their answer for how often they were that person this week (as words, not numbers), evidence result (whether they named a real moment), partner rating (may be missing). Also: which rule the app computed as closest, widest gap, disagreement, and blind spot.
 
 Write four short sections, 1 or 2 sentences each:
-1. "Closest to the future you": name the rule and quote a few words of their line.
+1. "Closest to the future you": name the rule and quote a few words of their statement.
 2. "Widest gap": name the rule and what showed it (their answer, or the missing moment).
 3. "Where your answers disagree": only if a disagreement exists; otherwise leave empty.
 4. "What ${p} sees": only if partner data exists; otherwise "Waiting on ${p}."
@@ -968,14 +969,14 @@ Write a message under 60 words that:
 - says it takes about two minutes
 - ends with the link placeholder {link}
 
-Plain and friendly. No em dashes. Don't include the lines in the text message itself; they appear on the linked page.
+Plain and friendly. No em dashes. Don't include the statements in the text message itself; they appear on the linked page.
 
 Return JSON only: {"message": "..."}`;
   const raw = await askTone([system], "Write the message now.");
   return raw ? parsePartnerMessage(raw, i.lines, i.link) : null;
 }
 
-/** Checks the message: short, ends with the link, and none of the lines copied into it. */
+/** Checks the message: short, ends with the link, and none of the statements copied into it. */
 export function parsePartnerMessage(raw: string, lines: string[], link: string): string | null {
   const m = raw.match(/\{[\s\S]*\}/);
   if (!m) return null;
@@ -989,35 +990,35 @@ export function parsePartnerMessage(raw: string, lines: string[], link: string):
   }
 }
 
-/** Example FORGE lines for a seat the written examples don't cover, in the same shape and voice as the written ones. */
+/** Example FORGE statements for a seat the written examples don't cover, in the same shape and voice as the written ones. */
 export type SeatExampleText = { claim: string; statement: string; lines: Record<"destination" | "lineO" | "why" | "lineG" | "lineE", string> };
 
 export async function seatExamplesAI(i: { seat: string; kind: string; faith: boolean }): Promise<SeatExampleText | null> {
-  const system = `You write example identity lines for a leadership coaching app built on the book Both Hands on the Wheel. People read these examples to see what a strong, specific line looks like before they write their own.
+  const system = `You write example FORGE statements for a leadership coaching app built on the book Both Hands on the Wheel. People read these examples to see what a strong, specific statement looks like before they write their own.
 
 The person's seat: ${i.seat}
 The kind of change they're making: ${i.kind}
-${i.faith ? "The reader is working from the faith edition of the book. A line may mention faith or God where it fits the seat, without preaching." : ""}
+${i.faith ? "The reader is working from the faith edition of the book. A statement may mention faith or God where it fits the seat, without preaching." : ""}
 
-Write one example person in this seat. Five lines, one for each letter of FORGE, as the book defines them:
-- destination (F, Future Focused): where this person is going. Who they are becoming, and where that person is headed.
-- lineO (O, Outcome Aware): what it looks like as they get closer. What this person pays attention to, the early signs they notice.
-- why (R, Reason Rooted): why they're going. The values underneath, and a reason with somebody else's name on it.
-- lineG (G, Growth Oriented): the gap between where they are and where they'll be. Who they are when they reach a limit, and how they learn without ego.
-- lineE (E, Emotionally Anchored): the emotional state it takes. Who they are when the day gets ugly.
+Write one example person in this seat. Five statements, one for each letter of FORGE, as the book defines them. Each one starts with its own fixed words:
+- destination (F, Future Focused): where this person is going. Who they are, and where that person is headed. Starts with "I am a ${i.seat}" or "I am the ${i.seat}" (or "an" where it reads right).
+- lineO (O, Outcome Aware): what it looks like as they get closer and when they arrive. The early signs they notice. Starts with "I know I'm on course when".
+- why (R, Reason Rooted): why they're going. The values underneath, and a reason with somebody else's name on it. Starts with "This matters to me because".
+- lineG (G, Growth Oriented): the gap between where they are and where they'll be. The skills, habits and changes it asks of them, and how they learn without ego. Starts with "To close the gap, I am learning to".
+- lineE (E, Emotionally Anchored): the emotional state it takes. Who they are when the day gets ugly. Starts with "When it gets hard, I".
 
-Each line:
-- Starts with "I am a ${i.seat}" or "I am the ${i.seat}" (or "an" where it reads right), then says who this person is.
-- Is two or three sentences, 30 to 55 words. The first sentence is the identity. The next one or two show it on a real day in this seat: a moment, a person, a habit of attention.
+Each statement:
+- Starts with exactly the fixed words given above for its letter.
+- Is two or three sentences, 30 to 55 words. The first sentence answers its letter. The next one or two show it on a real day in this seat: a moment, a person, a habit of attention.
 - Is about identity and character. Plans, tasks and techniques belong elsewhere.
 - Is an affirmation, said as true today: "I am", "I do", "I notice", "I keep". Never a wish about later. Don't write "want to", "will", "going to", "someday", "years from now", "growing into", "becoming", "would rather", "hope" or "trying to".
 
 Also write:
 - claim: one sentence that starts with "I am", the person claiming the seat.
-- statement: the five lines said as one: their vision for the next 30 days and beyond. One paragraph, four to six sentences (about 70 to 120 words), starting with "I am", in the present tense as true today. It touches all five (where they're headed, what they notice, who it's for, how they grow, who they are when the day gets hard). Never a list of the five lines glued together.
+- statement: the five said as one: their vision for the next 30 days and beyond. One paragraph, four to six sentences (about 70 to 120 words), starting with "I am", in the present tense as true today. It touches all five (where they're headed, what they notice, who it's for, how they grow, who they are when the day gets hard). Never a list of the five glued together.
 
 Rules:
-- Plain, direct words. Short sentences. No em dashes. No semicolons in the lines.
+- Plain, direct words. Short sentences. No em dashes. No semicolons.
 - Never use these words: steady, drift, rhythm, navigate, resonate, lean into, under pressure, accumulate, compound, holds, held, actually, honestly, genuinely, nobody, everybody.
 - Don't write ", not" to contrast two things.
 - Don't invent a family, children, a spouse, ages, sports or hobbies unless the seat itself is about them.
@@ -1030,7 +1031,7 @@ Return JSON only:
 
 const SEAT_BANNED = /\b(steady|steadi\w*|drift\w*|rhythm\w*|navigat\w*|resonat\w*|lean into|under pressure|accumulat\w*|compound\w*|holds?|held|actually|honestly|genuinely|nobody|everybody)\b|, not\b/i;
 
-/** Reads and checks the seat examples: every line starts with I am and has real length, nothing banned, nothing invented. */
+/** Reads and checks the seat examples: every statement starts with its own words and has real length, nothing banned, nothing invented. */
 export function parseSeatExamples(raw: string, seat: string): SeatExampleText | null {
   const m = raw.match(/\{[\s\S]*\}/);
   if (!m) return null;
@@ -1038,9 +1039,11 @@ export function parseSeatExamples(raw: string, seat: string): SeatExampleText | 
     const j = JSON.parse(m[0]);
     const clean = (v: unknown) => plainPunctuation(String(v ?? "")).replace(/\s+/g, " ").trim();
     const lines = Object.fromEntries((["destination", "lineO", "why", "lineG", "lineE"] as const).map((k) => [k, clean(j.lines?.[k]).slice(0, 600)])) as SeatExampleText["lines"];
-    const out = { claim: clean(j.claim).slice(0, 300), statement: clean(j.statement).slice(0, 400), lines };
+    const out = { claim: clean(j.claim).slice(0, 300), statement: clean(j.statement).slice(0, 900), lines };
     const all = [out.claim, out.statement, ...Object.values(lines)];
-    if (all.some((t) => !/^I am\b/.test(t))) return null;
+    if ([out.claim, out.statement].some((t) => !/^I am\b/.test(t))) return null;
+    // Each of the five starts with the words that fit its rule.
+    if (FORGE_LINES.some((l) => !lines[l.field].toLowerCase().startsWith(l.prefix.toLowerCase() + " "))) return null;
     if (Object.values(lines).some((t) => { const n = t.split(/\s+/).length; return n < 18 || n > 80; })) return null;
     if (all.some((t) => SEAT_BANNED.test(t) || ASPIRATION.test(t))) return null;
     if (inventsLife(all.join(" "), seat)) return null;

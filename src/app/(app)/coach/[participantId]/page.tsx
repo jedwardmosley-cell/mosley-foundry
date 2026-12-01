@@ -354,7 +354,7 @@ export default async function CoachParticipant({ params, searchParams }: { param
           {s.has("ASSESSMENT") ? (scores ? (
             <ul className="mt-3 space-y-2">
               {PILLAR_KEYS.map((k) => <li key={k} className="flex items-center gap-3"><PillarMark k={k} size="sm" /><span className="flex-1 text-sm">{pack.pillars.find((p) => p.key === k)?.name}</span><span className="text-sm font-medium text-heading">{positionWord(scores[k])}</span></li>)}
-              <li className="text-sm muted pt-1">Self-placed against their own lines, {fmt(v.assessment!.completedAt)}</li>
+              <li className="text-sm muted pt-1">Self-placed against their own FORGE statements, {fmt(v.assessment!.completedAt)}</li>
             </ul>
           ) : <p className="mt-2 muted text-sm">No assessment yet.</p>) : <div className="mt-3"><NotShared scope="ASSESSMENT" /></div>}
         </Card>

@@ -103,7 +103,7 @@ test("the message to the partner: short, ends with the link, no lines copied in"
   const written = partnerMessageWritten("Dana", "Sam", link);
   assert.ok(written.endsWith(link));
   assert.ok(!/[—–]/.test(written) && !STYLE.test(written));
-  assert.equal(partnerQuestion("Dana"), "How often does Dana look like this person?");
+  assert.equal(partnerQuestion("Dana"), "How often is this true of Dana?");
   assert.deepEqual(PARTNER_WORDS, ["Rarely", "Sometimes", "Often", "Almost always"]);
 });
 

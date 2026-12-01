@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/ui";
 const GROUPS: [string, [string, string, string][]][] = [
   ["My plan", [
     ["/plan", "My plan", "Everything on one page"],
-    ["/identity", "Who I am", "Your seat, five lines, My statement"],
+    ["/identity", "Who I am", "Your seat, five FORGE statements, My statement"],
     ["/assessment", "Where I am", "Today, on the five rules"],
     ["/focus", "My development opportunity", "What you're working on for 30 days"],
     ["/road", "My system", "Routines, planning time, people"],
