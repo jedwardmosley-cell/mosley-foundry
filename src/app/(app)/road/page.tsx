@@ -18,6 +18,7 @@ import { Picks } from "@/components/Picks";
 import { Icon, IconBadge, type IconName } from "@/components/Icon";
 import { SystemMap, type MapNode, type MapKind } from "@/components/SystemMap";
 import { PRACTICE_STARTERS, PRACTICE_STARTERS_STATUS } from "@/content/forgeLines";
+import { PEOPLE_KINDS } from "@/content/peopleKinds";
 import type { PathwayKey } from "@/content/program";
 import type { PillarKey } from "@/content/types";
 
@@ -51,14 +52,8 @@ export default async function MyRoadPage({ searchParams }: { searchParams: Promi
   // The four people areas (accountability partners, mentors and coaches, mentees, groups) show as one card.
   const PEOPLE_AREAS = ["ACCOUNTABILITY", "MENTORING", "MENTEES", "GROUPS"];
   const first = (label: string) => (inv(label) ?? "").split(/(?<=[.?!])\s/)[0];
-  const peopleRows = [
-    { label: "Accountability partner", roles: ["ACCOUNTABILITY_PARTNER"], add: "ACCOUNTABILITY_PARTNER", line: "When you don't do what you said, who finds out?" },
-    { label: "Mentor", roles: ["MENTOR"], add: "MENTOR", line: first("Your mentor") },
-    { label: "Coach", roles: ["COACH"], add: "COACH", line: "Somebody who works with you on the road you're on right now." },
-    { label: "Mentee", roles: ["MENTEE", "DIRECT_REPORT"], add: "MENTEE", line: first("Your mentee") },
-    { label: "Group", roles: ["GROUP"], add: "GROUP", line: first("Your groups") },
-  ];
-  const peopleNamed = peopleRows.filter((r) => rels.some((x) => r.roles.includes(x.role))).length;
+  // People have one home, the People page. Here, one line: how many of the five kinds are named.
+  const peopleNamed = PEOPLE_KINDS.filter((k) => rels.some((x) => (k.roles as readonly string[]).includes(x.role))).length;
   // The map: everything the client has built, around them. Only what is really there shows.
   const today = new Date();
   const ROLE_KIND: Record<string, MapKind> = { ACCOUNTABILITY_PARTNER: "partner", MENTOR: "guide", COACH: "guide", GROUP: "group", MENTEE: "develop", DIRECT_REPORT: "develop" };
@@ -152,37 +147,13 @@ export default async function MyRoadPage({ searchParams }: { searchParams: Promi
         })}
       </div>
       <p className="mt-3 text-sm text-ink-soft">Want these on your phone? <Link href="/settings" className="btn-link">Put them on your calendar</Link>.</p>
-      <section className="mt-10">
-        <SectionHead title="My people" meta={<span className="chip">{peopleNamed} of {peopleRows.length} named</span>} />
-        <Card>
-                <ul className="-my-2 divide-y divide-line/60">
-                  {peopleRows.map((row) => {
-                    const named = rels.filter((x) => row.roles.includes(x.role));
-                    return (
-                      <li key={row.label} className="py-3 flex items-center justify-between gap-4">
-                        <div>
-                          <p className="text-[13px] text-ink-mute">{row.label}</p>
-                          {named.length > 0
-                            ? <p className="text-[15px]">{named.map((x) => x.name).join(", ")}</p>
-                            : <p className="text-[15px] text-ink-mute/80">Not named yet</p>}
-                        </div>
-                        {named.length > 0
-                          ? <Link href="/network" className="text-sm btn-link shrink-0">Check-ins</Link>
-                          : <Link href={`/network?role=${row.add}#add`} className="btn-quiet !px-3.5 !py-1.5 text-sm shrink-0"><Icon name="plus" className="h-3.5 w-3.5" />Add</Link>}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </Card>
-      </section>
-      {d.inventory.length > 0 && (
-        <FromBook label="From the book: your coach, your feed, your engine" className="mt-6">
-          {d.inventory.filter((i) => ["Your coach", "Your feed", "Your engine"].includes(i.label)).map((i) => (
-            <p key={i.label} className="mt-2"><span className="font-medium text-ink">{i.label}. </span>{i.text}</p>
-          ))}
-          <Source>Both Hands on the Wheel, Your Design Inventory</Source>
-        </FromBook>
-      )}
+      <Link href="/network" className="card mt-10 flex items-center justify-between gap-4 transition hover:-translate-y-0.5">
+        <span className="min-w-0">
+          <span className="block font-book text-[20px] text-heading">My people</span>
+          <span className="block text-sm text-ink-soft">{peopleNamed} of {PEOPLE_KINDS.length} named{rels.length ? `: ${rels.slice(0, 3).map((x) => x.name).join(", ")}${rels.length > 3 ? ` and ${rels.length - 3} more` : ""}` : ". Add them on People."}</span>
+        </span>
+        <Icon name="arrow" className="h-4 w-4 shrink-0 text-ink-mute" />
+      </Link>
       {/* The whole picture, for when you want it: the map of your system, and the book on why it works. */}
       <details className="mt-10 border-t border-line/70 pt-5">
         <summary className="cursor-pointer font-book text-[18px] text-heading">See the whole system</summary>
@@ -197,6 +168,14 @@ export default async function MyRoadPage({ searchParams }: { searchParams: Promi
               <blockquote className="font-serif text-[21px] sm:text-[24px] leading-[1.3] tracking-[-0.01em] text-heading">{d.whosChecking[0]}</blockquote>
               <FromBook label="So who's checking?" className="mt-3 !mb-0">{d.whosChecking[2]}</FromBook>
             </figure>
+          )}
+          {d.inventory.length > 0 && (
+            <FromBook label="From the book: your coach, your feed, your engine" className="mt-6">
+              {d.inventory.filter((i) => ["Your coach", "Your feed", "Your engine"].includes(i.label)).map((i) => (
+                <p key={i.label} className="mt-2"><span className="font-medium text-ink">{i.label}. </span>{i.text}</p>
+              ))}
+              <Source>Both Hands on the Wheel, Your Design Inventory</Source>
+            </FromBook>
           )}
         </div>
       </details>
