@@ -102,7 +102,7 @@ export async function coachLine(field: string, written: string): Promise<CoachRe
   }
 }
 
-const SETUP_FIELDS = ["situation", "feeling", "oldResponse", "newResponse", "gap"] as const;
+const SETUP_FIELDS = ["situation", "feeling", "oldResponse", "newResponse", "gap", "ifThen"] as const;
 
 /** Help finding words on a week 1 setup screen. Returns options to choose from. Saves nothing. */
 export async function setupWords(field: string, written: string): Promise<{ options: string[] } | { error: string }> {
@@ -111,9 +111,10 @@ export async function setupWords(field: string, written: string): Promise<{ opti
   if (!aiAvailable()) return { error: "Help me with this is not turned on for this site yet." };
   const profile = await db.profile.findUnique({ where: { userId: u.id } });
   if (profile && !profile.aiEnabled) return { error: "You turned Help me with this off in Settings." };
-  const c = await db.developmentCycle.findFirst({ where: { userId: u.id, status: "ACTIVE" }, select: { situation: true, feeling: true, oldResponse: true, newResponse: true, gap: true } });
+  const c = await db.developmentCycle.findFirst({ where: { userId: u.id, status: "ACTIVE" }, select: { situation: true, feeling: true, oldResponse: true, newResponse: true, gap: true, ifThen: true, kind: true, title: true } });
   try {
-    const options = await setupHelp(u.id, field as (typeof SETUP_FIELDS)[number], String(written ?? "").slice(0, 1500), c ?? {});
+    const { kind, title, ...answers } = c ?? { kind: "BUILD", title: "" };
+    const options = await setupHelp(u.id, field as (typeof SETUP_FIELDS)[number], String(written ?? "").slice(0, 1500), answers, kind === "BUILD" ? { title } : undefined);
     return options?.length ? { options } : { error: "No options this time. Try writing a few words first." };
   } catch (err) {
     if (err instanceof Anthropic.RateLimitError) return { error: "The AI is busy right now. Try again in a minute." };

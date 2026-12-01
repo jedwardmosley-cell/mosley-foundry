@@ -14,7 +14,7 @@ export async function setupCycle(userId: string) {
   );
 }
 
-/** The check-ins that belong to one focus, with each day's status for that focus. */
+/** The check-ins that belong to one development opportunity, with each day's status for that focus. */
 export async function checkInsFor(cycle: { id: string; slot: number; userId: string }) {
   if (cycle.slot !== 2) return db.dailyCheckIn.findMany({ where: { cycleId: cycle.id }, orderBy: { date: "asc" } });
   const rows = await db.dailyCheckIn.findMany({ where: { cycle2Id: cycle.id }, orderBy: { date: "asc" } });

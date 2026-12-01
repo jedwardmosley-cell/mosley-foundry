@@ -28,7 +28,7 @@ export async function GET(req: Request) {
     db.identityProfile.findUnique({ where: { userId: u.id }, select: { becoming: true } }),
   ]);
   const statement = (profile?.forgeStatement || identity?.becoming || "").trim();
-  if (!statement) return new Response("Write My statement first, in the Driver's Seat.", { status: 404 });
+  if (!statement) return new Response("Write My statement first, in Who I am.", { status: 404 });
   const book = u.edition === "RENEWAL" ? "RENEWAL" : "BOTH_HANDS";
   const c = PALETTE[book][theme];
   const [W, H] = desktop ? [2560, 1440] : [1170, 2532];

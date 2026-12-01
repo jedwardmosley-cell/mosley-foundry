@@ -6,20 +6,21 @@ import { BrandMark } from "./BrandMark";
 import { signOut } from "@/app/actions/auth";
 import { editionOf } from "@/lib/edition";
 
-// Client menu, in journey order. On the phone, the journey bar up top covers the four steps and the Mirrors,
-// so the tab bar holds what it does not: the Dashboard, People, Coach, Set the Tone and More (in `tabOrder`).
+// Client menu. The plan and its five parts come first, in order; the tools sit together below.
+// On the phone, the bar up top covers the setup steps, so the tab bar holds Today, My plan, People, Coach and More.
 const PARTICIPANT_NAV: NavItem[] = [
-  { href: "/dashboard", label: "The Dashboard", tab: "Dashboard", mobile: true, tabOrder: 1 },
-  { href: "/identity", label: "The Driver's Seat", group: "FORGE" },
-  { href: "/assessment", label: "The Rules of the Road", group: "FORGE" },
-  { href: "/tone", label: "Set the Tone", mobile: true, tabOrder: 4, group: "FORGE" },
-  { href: "/glovebox", label: "The Glove Box", group: "FORGE" },
-  { href: "/focus", label: "The Windshield: 30-day focus", group: "Discipline by Design" },
-  { href: "/road", label: "The Vehicle Controls", group: "Discipline by Design" },
-  { href: "/road#people", label: "My people", tab: "People", mobile: true, tabOrder: 2, group: "Discipline by Design" },
-  { href: "/reflect", label: "The Mirrors", group: "Discipline by Design" },
-  { href: "/coaching", label: "Coaching", tab: "Coach", mobile: true, tabOrder: 3, group: "Support" },
-  { href: "/companion", label: "Help me with this", group: "Support" },
+  { href: "/dashboard", label: "Today", mobile: true, tabOrder: 1 },
+  { href: "/plan", label: "My plan", mobile: true, tabOrder: 2, group: "My plan" },
+  { href: "/identity", label: "Who I am", group: "My plan" },
+  { href: "/assessment", label: "Where I am", group: "My plan" },
+  { href: "/focus", label: "My development opportunity", group: "My plan" },
+  { href: "/road", label: "My system", group: "My plan" },
+  { href: "/road#people", label: "My people", tab: "People", mobile: true, tabOrder: 3, group: "My plan" },
+  { href: "/reflect", label: "My week", group: "My plan" },
+  { href: "/tone", label: "Set the Tone", group: "Tools" },
+  { href: "/glovebox", label: "The Glove Box", group: "Tools" },
+  { href: "/companion", label: "Help me with this", group: "Tools" },
+  { href: "/coaching", label: "Coaching", tab: "Coach", mobile: true, tabOrder: 4, group: "Support" },
   { href: "/more", label: "More", mobile: true, tabOrder: 5, desktop: false },
   { href: "/more", label: "More", group: "Support" },
 ];
@@ -49,7 +50,7 @@ export function Shell({ user, children, journey }: { user: CurrentUser; children
         <nav className="mt-8 flex-1 space-y-0.5 overflow-y-auto" aria-label="Main">
           {(nav as NavItem[]).filter((n) => n.desktop !== false).map((n, i, all) => (
             <div key={n.href + n.label}>
-              {n.group && n.group !== all[i - 1]?.group && <p className={`mt-6 mb-1.5 px-3 text-[10.5px] font-bold ${n.group === "Support" ? "text-ink-mute" : "text-gold"}`}>{n.group}</p>}
+              {n.group && n.group !== all[i - 1]?.group && <p className={`mt-6 mb-1.5 px-3 text-[10.5px] font-bold ${n.group === "My plan" ? "text-gold" : "text-ink-mute"}`}>{n.group}</p>}
               <NavLink href={n.href} variant="side">{n.label}</NavLink>
             </div>
           ))}

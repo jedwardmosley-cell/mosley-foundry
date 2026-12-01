@@ -30,13 +30,13 @@ import { PRACTICE_STARTERS, PRACTICE_STARTERS_STATUS } from "@/content/forgeLine
 import { PATHWAYS, BLUEPRINT_AREAS, RELATIONSHIP_ROLES, type PathwayKey } from "@/content/program";
 import type { PillarKey } from "@/content/types";
 
-export const metadata = { title: "Getting in the Driver's Seat" };
+export const metadata = { title: "Getting started" };
 
 const STEP_COPY = [
   { title: WHO_TITLE, intro: "The seat of full ownership. Three parts." },
-  { title: "The Rules of the Road", intro: "Rate yourself on the five rules as the person you just described. This is the work to sit with." },
-  { title: "Choose your focus", intro: "One or two things to work on, and that's it. Five short questions turn each one into a plan for 30 days, and one person finds out." },
-  { title: "Build your system", intro: "Discipline by Design is the structure around your focus. Three pieces, one screen each: a daily routine, a weekly planning time and an accountability partner. Your daily check-in opens once they're in place." },
+  { title: "Where I am", intro: "Rate yourself on the five rules as the person you just described. This is the work to sit with." },
+  { title: "Choose your development opportunity", intro: "The one thing you'll work on for the next 30 days to live out My statement. Four short questions turn it into a plan, and one person finds out." },
+  { title: "Build your system", intro: "Discipline by Design is the structure around your development opportunity. Three pieces, one screen each: a daily routine, a weekly planning time and an accountability partner. Your daily check-in opens once they're in place." },
 ];
 
 /**
@@ -56,10 +56,10 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
   if (step === 0) {
     return (
       <>
-        <PageHeader eyebrow="Getting in the Driver's Seat" title="You are set up" />
+        <PageHeader eyebrow="Getting started" title="You are set up" />
         <Card>
-          <p className="text-[15px]">Your focus is set and your road is in place. Each day, open the Dashboard and check in. On Saturday, look back on the week.</p>
-          <Link href="/dashboard" className="btn-primary mt-4 inline-flex">Go to the Dashboard</Link>
+          <p className="text-[15px]">Your development opportunity is set and your road is in place. Each day, open Today and check in. On Saturday, look back on the week.</p>
+          <Link href="/dashboard" className="btn-primary mt-4 inline-flex">Go to Today</Link>
         </Card>
         <ReadTheBook className="mt-5" />
       </>
@@ -95,7 +95,7 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
   const instrument = pack.assessmentStatus === "draft" ? "FORGE_DRAFT" : useEntre ? "FORGE_ENTREPRENEUR" : "FORGE_PERSONAL";
   const scores = assessment ? pillarScores(assessment) : ({ F: 0, O: 0, R: 0, G: 0, E: 0 } as Record<PillarKey, number>);
   // Focus ideas start from the lowest score. Nothing is labeled a weakness.
-  // From the distance check: the rule they tapped "Make it my focus" on, otherwise its widest gap.
+  // From the distance check: the rule they tapped "Make it my development opportunity" on, otherwise its widest gap.
   const picked = ["F", "O", "R", "G", "E"].includes(sp.pillar ?? "") ? (sp.pillar as PillarKey) : null;
   const lowest = picked ?? (await widestGapFor(assessment?.id)) ?? (assessment ? (["F", "O", "R", "G", "E"] as PillarKey[]).reduce((a, k) => (scores[k] < scores[a] ? k : a), "F" as PillarKey) : (priority?.key as PillarKey | undefined)) ?? "F";
   const template = pack.thirtyDayPlan.length ? PATHWAYS[pathway].cycleTemplate : "NIRS_30";
@@ -117,7 +117,7 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
           </li>
         ))}
       </ol>
-      <PageHeader eyebrow={`Getting in the Driver's Seat, step ${step} of 4${step === 1 || (step === 4 && part < 4) ? `, part ${part} of 3` : ""}`} title={copy.title}>{step === 4 && part === 4 ? "Your system is set up." : step === 4 && (daily.length || weekly.length) ? "Three pieces, one screen each. Your daily check-in opens once they're in place." : copy.intro}</PageHeader>
+      <PageHeader eyebrow={`Getting started, step ${step} of 4${step === 1 || (step === 4 && part < 4) ? `, part ${part} of 3` : ""}`} title={copy.title}>{step === 4 && part === 4 ? "Your system is set up." : step === 4 && (daily.length || weekly.length) ? "Three pieces, one screen each. Your daily check-in opens once they're in place." : copy.intro}</PageHeader>
 
       {step === 1 && part === 1 && (
         <Card>
@@ -203,7 +203,7 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
           {part === 1 && (
             <Card>
               <h2 className="h3">A daily routine</h2>
-              <p className="mt-1 text-sm text-ink-soft">{BLUEPRINT_AREAS.find((x) => x.key === "ROUTINES")!.hint} Something small you do every day that builds your focus into your week.</p>
+              <p className="mt-1 text-sm text-ink-soft">{BLUEPRINT_AREAS.find((x) => x.key === "ROUTINES")!.hint} Something small you do every day that builds your development opportunity into your week.</p>
               {daily.length > 0 && <p className="mt-3 text-[15px]">✓ {daily.map((c) => c.title).join(", ")}</p>}
               <form action={addCommitment} className="mt-4 space-y-3">
                 <input type="hidden" name="next" value="/start" />
@@ -286,7 +286,7 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
                     <option value="30">Every month</option>
                   </select>
                 </Field>
-                <input type="hidden" name="purpose" value="Checks on my focus" />
+                <input type="hidden" name="purpose" value="Checks on my development opportunity" />
                 <Submit className={partners.length ? "btn-quiet" : "btn-primary"}>Add accountability partner</Submit>
               </form>
               {partners.length > 0 && firstMissing === 4 && <Link href="/start?step=4" className="btn-primary mt-4 inline-flex">Next: finish</Link>}
@@ -295,9 +295,9 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
 
           {part === 4 && (
             <Card>
-              <p className="text-[15px]">Your system is in place. Each day, open the Dashboard and check in. On Saturday, look back on the week. The rest of the Vehicle Controls (mentors, learning, groups and more) is there when you&apos;re ready.</p>
+              <p className="text-[15px]">Your system is in place. Each day, open Today and check in. On Saturday, look back on the week. The rest of My system (mentors, learning, groups and more) is there when you&apos;re ready.</p>
               <div className="mt-4 flex flex-wrap items-center gap-4">
-                <Link href="/dashboard" className="btn-primary inline-flex">Finish and go to the Dashboard</Link>
+                <Link href="/dashboard" className="btn-primary inline-flex">Finish and go to Today</Link>
                 <Link href="/settings" className="text-sm btn-link">Put it on my calendar</Link>
               </div>
             </Card>
@@ -313,12 +313,12 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
               <input type="hidden" name="role" value={role} />
               <input type="hidden" name="template" value={template} />
               <input type="hidden" name="season" value="" />
-              <CycleFocusFields pillars={pack.pillars.map((p) => ({ key: p.key, name: p.name }))} initial={picked ?? (["F", "O", "R", "G", "E"].includes(profile?.priorityPillar ?? "") ? (profile!.priorityPillar as PillarKey) : "")} statement={profile?.forgeStatement || identity?.becoming || ""} ideas={FOCUS_IDEAS[seatKey(role) ?? "general"]} />
+              <CycleFocusFields pillars={pack.pillars.map((p) => ({ key: p.key, name: p.name }))} initial={picked ?? ((["F", "O", "R", "G", "E"].includes(profile?.priorityPillar ?? "") ? profile!.priorityPillar : "") as PillarKey | "")} gap={(["F", "O", "R", "G", "E"].includes(profile?.priorityPillar ?? "") ? profile!.priorityPillar : "") as PillarKey | ""} statement={profile?.forgeStatement || identity?.becoming || ""} ideas={FOCUS_IDEAS[seatKey(role) ?? "general"]} />
               <Submit>Next</Submit>
             </form>
           ) : (
             <>
-              <p className="eyebrow">The Windshield: 30-day focus</p>
+              <p className="eyebrow">My development opportunity</p>
               <ul className="mt-3 space-y-3">
                 {focuses.map((f) => (
                   <li key={f.id} className="flex items-start gap-3">
@@ -335,7 +335,7 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
               ) : (
                 <Link href={next} className="btn-primary mt-5 inline-flex">{nextLabel}</Link>
               )}
-              {focuses.length === 1 && <p className="mt-3 text-sm text-ink-mute">One is plenty. You can add a second later, under the Windshield.</p>}
+              
             </>
           )}
         </Card>

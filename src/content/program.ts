@@ -147,10 +147,10 @@ export type CycleWeek = { week: number; phase: string; work: string; status: Con
  *          weekly work below is the brief's description and is marked "brief".
  */
 export const NIRS_WEEKS: CycleWeek[] = [
-  { week: 1, phase: "Name It", work: "Recognize patterns, triggers, behaviors, and consequences.", status: "brief" },
-  { week: 2, phase: "Interrupt It", work: "Identify moments when habitual responses can be interrupted.", status: "brief" },
-  { week: 3, phase: "Replace It", work: "Practice new behaviors and seek feedback.", status: "brief" },
-  { week: 4, phase: "Sustain It", work: "Establish routines, relationships, and structures that reinforce the desired behavior.", status: "brief" },
+  { week: 1, phase: "Set it up", work: "Name the opportunity, write the plan, and tell the person who finds out.", status: "brief" },
+  { week: 2, phase: "Get it going", work: "Do what you said. Notice whether it is happening.", status: "brief" },
+  { week: 3, phase: "Clear the way", work: "Work on what gets in the way. Ask for feedback.", status: "brief" },
+  { week: 4, phase: "Make it last", work: "Set the routines, relationships and structures that keep it going after day 30.", status: "brief" },
 ];
 
 export const CHECKIN_STATUS = {

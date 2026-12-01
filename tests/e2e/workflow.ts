@@ -66,17 +66,19 @@ const saveThroughReveal = async (page: Page, url: string, button = "Save who I a
   await dialog.waitFor();
   await Promise.all([page.waitForURL(url), dialog.locator('button:has-text("Save")').click()]);
 };
-/** Week 1 setup: five answers, the plan, then one person who finds out. Returns the plan text. */
+/** Week 1 setup: four answers that fit any development opportunity, the plan, then one person who finds out. Returns the plan text. */
+const DAY30 = "My team brings me pushback early and I ask a question first";
 const doSetup = async (page: Page, who: string, newResponse = "Pause and ask one question before I answer", landing = "**/dashboard?setup=done") => {
   await page.waitForURL(/\/cycle\/setup\?step=1$/);
-  const answers = ["When someone pushes back on my decision in a meeting", "Heat in my chest", "I defend the decision right away", newResponse, "Letting go of needing to look like I have the answer"];
-  for (let i = 0; i < 5; i++) {
+  await page.waitForSelector("text=What does it look like at day 30?");
+  const answers = [DAY30, newResponse, "Needing to look like I have the answer", "Take one breath and ask what they see"];
+  for (let i = 0; i < 4; i++) {
     await page.fill('textarea[name="value"]', answers[i]);
     assert.ok(await page.locator("text=First guess").count(), "every answer is a first guess");
-    await Promise.all([page.waitForURL(i < 4 ? new RegExp(`step=${i + 2}$`) : /step=plan$/), page.click('button:has-text("Next")')]);
+    await Promise.all([page.waitForURL(i < 3 ? new RegExp(`step=${i + 2}$`) : /step=plan$/), page.click('button:has-text("Next")')]);
   }
   const plan = await page.inputValue('textarea[name="plan"]');
-  assert.equal(plan, `When someone pushes back on my decision in a meeting and I feel heat in my chest, I will ${newResponse[0].toLowerCase()}${newResponse.slice(1)}.`);
+  assert.equal(plan, `By day 30: my team brings me pushback early and I ask a question first. I will ${newResponse[0].toLowerCase()}${newResponse.slice(1)}. What gets in the way: needing to look like I have the answer. When that happens, I will take one breath and ask what they see.`);
   await Promise.all([page.waitForURL(/step=share$/), page.click('button:has-text("Looks right")')]);
   // No one in My people yet (the first session no longer asks earlier): add them right here.
   if (await page.locator('button:has-text("Add and continue")').count()) {
@@ -85,7 +87,7 @@ const doSetup = async (page: Page, who: string, newResponse = "Pause and ask one
   }
   await page.locator("label", { hasText: who }).first().click();
   const msg = await page.inputValue("textarea");
-  assert.ok(msg.endsWith("Check on me.") && !/heat|defend|letting go/i.test(msg), "only the situation and the new response by default");
+  assert.ok(msg.endsWith("Check on me.") && !/needing to look|one breath/i.test(msg), "what gets in the way stays private by default");
   await Promise.all([page.waitForURL(landing), page.click('button:has-text("Send by text or email")')]);
   return plan;
 };
@@ -215,9 +217,13 @@ const submitAndWait = async (page: Page, selector: string) => {
 
   await check("3. identify a development priority", async () => {
     // "Make it my focus" carries the widest gap into choosing a focus.
-    await Promise.all([page.waitForURL(/\/cycle\/new\?pillar=E$/), page.click('button:has-text("Make it my focus")')]);
-    // the old plan address now opens Who I am: one activity
-    await Promise.all([page.waitForURL("**/identity"), page.goto(`${BASE}/plan`)]);
+    await Promise.all([page.waitForURL(/\/cycle\/new\?pillar=E$/), page.click('button:has-text("Make it my development opportunity")')]);
+    // My plan: the whole app on one page, each part linking to where it is written
+    await page.goto(`${BASE}/plan`);
+    await page.locator("h1", { hasText: "My plan" }).waitFor();
+    for (const t of ["1. Who I am", "2. Where I am", "3. My development opportunity", "4. My system", "5. My progress"]) await page.locator("h2", { hasText: t }).waitFor();
+    await page.waitForSelector("text=Widest gap:");
+    await page.goto(`${BASE}/identity`);
     const p = await db.profile.findFirst({ where: { user: { email } } });
     assert.equal(p?.priorityPillar, "E");
     await page.locator('button:has-text("manager")').first().click();
@@ -258,7 +264,7 @@ const submitAndWait = async (page: Page, selector: string) => {
     await page.waitForSelector("text=As a manager, who is the person I'm driving toward?");
     // FORGE is taught on the page: the opening, each rule from the book, and what this means with the research
     await page.waitForSelector("text=You only ever rise to the level of who you believe you are.");
-    assert.equal(await page.locator("h1", { hasText: "The Driver's Seat" }).count(), 1);
+    assert.equal(await page.locator("h1", { hasText: "Who I am" }).count(), 1);
     await page.waitForSelector("text=Know your destination.");
     assert.equal(await page.locator('summary:has-text("What this means")').count(), 5, "every letter teaches before it asks");
     const f = page.locator("details#f");
@@ -298,8 +304,8 @@ const submitAndWait = async (page: Page, selector: string) => {
     await page.waitForSelector("text=Plan the week ahead");
     // the map: folded under "See the whole system", the client in the middle and only what they have added around them
     await page.locator("summary", { hasText: "See the whole system" }).click();
-    await page.waitForSelector('svg[aria-label="The Vehicle Controls: 2 things around you"]');
-    assert.equal(await page.locator('svg[aria-label^="The Vehicle Controls"] a').count(), 2, "no empty category slots");
+    await page.waitForSelector('svg[aria-label="My system: 2 things around you"]');
+    assert.equal(await page.locator('svg[aria-label^="My system"] a').count(), 2, "no empty category slots");
     assert.equal(await page.locator("text=Chapter 10").count(), 0, "no chapter numbers");
     await page.screenshot({ path: `${shots}/04-my-road.png`, fullPage: false });
   });
@@ -418,17 +424,19 @@ const submitAndWait = async (page: Page, selector: string) => {
     // the focus starts from My statement; a line is optional, so none is picked for you
     await page.locator("form >> text=My statement").first().waitFor();
     assert.ok(await page.locator('input[name="pillar"][value=""]').isChecked(), "no line is picked for you");
-    await page.locator("label", { hasText: "Change how I respond" }).click();
+    assert.equal(await page.locator("text=Change how I respond").count(), 0, "no kind of focus to pick: the same four questions fit any opportunity");
     assert.equal(await page.locator("text=watch area").count(), 0, "no watch area");
     await page.fill('input[name="title"]', "Stay curious when my decisions get challenged");
     await page.click('button:has-text("Start my 30 days")');
     const plan = await doSetup(page, "Jamie Cole");
-    await page.waitForSelector("text=Your focus is set up");
+    await page.waitForSelector("text=Your development opportunity is set up");
     const c = await db.developmentCycle.findFirstOrThrow({ where: { user: { email }, status: "ACTIVE" } });
     assert.equal(c.plan, plan);
     assert.equal(c.focus, "Pause and ask one question before I answer", "the coach's Practice view sees the new response, never the feeling");
     assert.ok(c.setupDoneAt && c.partnerId, "setup is done once someone finds out");
-    assert.equal(JSON.parse(c.firstGuess).feeling, "Heat in my chest");
+    assert.equal(JSON.parse(c.firstGuess).gap, "Needing to look like I have the answer");
+    assert.equal(c.kind, "BUILD");
+    assert.equal(c.ifThen, "Take one breath and ask what they see");
     assert.equal(c.shareFeeling || c.shareOld || c.shareGap, false);
     await page.waitForSelector(`text=${plan}`);
     await page.goto(`${BASE}/cycle`);
@@ -465,58 +473,33 @@ const submitAndWait = async (page: Page, selector: string) => {
     assert.deepEqual(JSON.parse(c.tags), ["In a meeting"]);
   });
 
-  await check("7b. My focus: one or two, and that's it; My road holds it", async () => {
+  await check("7b. One development opportunity at a time; My system and My plan show it", async () => {
     await page.goto(`${BASE}/focus`);
     await page.waitForSelector("text=Stay curious when my decisions get challenged");
-    await page.waitForSelector("text=Add a second focus");
+    await page.waitForSelector("text=One at a time.");
+    assert.equal(await page.locator("text=Add a second").count(), 0);
     await page.goto(`${BASE}/road`);
-    // the design is built around the whole identity; the focus is one part of it
+    // the design is built around the whole identity; the opportunity is one part of it
     await page.waitForSelector("text=Built around who I am");
-    await page.waitForSelector("text=Your focus right now:");
-    assert.equal(await page.locator("text=One move this week").count(), 0, "one move is folded into My focus");
-    // a second focus fills slot 2; a third has to replace one
+    await page.waitForSelector("text=Your development opportunity right now:");
+    // a new one can only come in by replacing the one in progress
     await page.goto(`${BASE}/cycle/new`);
-    // a focus driven by My statement: build or do something, with its line as an optional tag and ideas for the seat
+    await page.waitForSelector("text=already working on one");
+    assert.equal(await page.locator('input[name="replace"]').count(), 1);
+    await page.waitForSelector('button:has-text("Replace and start")');
+    // ideas come from the seat, and from a line once one is picked
     await page.locator('label:has(input[name="pillar"][value="G"])').click();
     await page.locator('summary:has-text("Ideas")').first().click();
     await page.waitForSelector("text=For your seat");
     await page.waitForSelector("text=For Growth Oriented");
-    assert.ok(await page.locator('input[name="kind"][value="BUILD"]').isChecked(), "build or do something is the default");
-    await page.fill('input[name="title"]', "Revamp how we run our team meetings");
-    await Promise.all([page.waitForURL(/\/cycle\/setup\?step=1$/), page.click('button:has-text("Start my 30 days")')]);
-    // four questions for a build focus: day 30, this week, each week, what could get in the way
-    await page.waitForSelector("text=question 1 of 4");
-    await page.waitForSelector("text=What does it look like at day 30?");
-    const build = ["Thirty-minute meetings with a decision log", "Send the team a new agenda template", "Run one meeting the new way", "Old habits of side conversations"];
-    for (let i = 0; i < 4; i++) {
-      await page.fill('textarea[name="value"]', build[i]);
-      await Promise.all([page.waitForURL(i < 3 ? new RegExp(`step=${i + 2}$`) : /step=plan$/), page.click('button:has-text("Next")')]);
-    }
-    assert.equal(await page.inputValue('textarea[name="plan"]'), "By day 30: thirty-minute meetings with a decision log. Each week I will run one meeting the new way, starting with this: send the team a new agenda template.");
-    const buildFocus = await db.developmentCycle.findFirstOrThrow({ where: { user: { email }, status: "ACTIVE", slot: 2 } });
-    assert.equal(buildFocus.kind, "BUILD");
-    assert.equal(buildFocus.pillar, "G");
-    const two = await db.developmentCycle.findMany({ where: { user: { email }, status: "ACTIVE" }, orderBy: { slot: "asc" } });
-    assert.deepEqual(two.map((c) => c.slot), [1, 2]);
-    await page.goto(`${BASE}/cycle/new`);
-    await page.waitForSelector("text=You already have two focuses");
-    assert.equal(await page.locator('input[name="replace"]').count(), 2);
-    // check in on each focus: the second one's status shares the day's row
-    await page.goto(`${BASE}/dashboard`);
-    // one check-in for the day: both focuses with equal weight, the identity question once, one save
-    await page.waitForSelector('input[name="status2"]', { state: "attached" });
-    assert.equal(await page.locator('form:has(input[name="status2"]) button[type="submit"]').count(), 1, "one save for the day");
-    assert.equal(await page.locator('input[name="identityActed"][value="YES"]').count(), 1, "the identity question is asked once");
-    assert.ok(await page.locator('input[name="status"][value="DONE"]').isChecked(), "focus 1's answer from earlier is kept");
-    await page.locator('label:has(input[name="status2"][value="PARTIAL"])').click();
-    await Promise.all([page.waitForLoadState("networkidle"), page.click('button:has-text("Update my daily check-in")')]);
-    let row = await db.dailyCheckIn.findFirst({ where: { user: { email }, cycle2Id: two[1].id } });
-    for (let i = 0; i < 25 && !row; i++) { await page.waitForTimeout(200); row = await db.dailyCheckIn.findFirst({ where: { user: { email }, cycle2Id: two[1].id } }); }
-    assert.equal(row?.status2, "PARTIAL");
-    assert.equal(row?.status, "DONE", "focus 1's check-in from earlier today is untouched");
+    // My plan shows the opportunity, its plan, the four answers and who finds out
+    await page.goto(`${BASE}/plan`);
+    await page.waitForSelector("text=Stay curious when my decisions get challenged");
+    await page.waitForSelector(`text=${DAY30}`);
+    await page.waitForSelector("text=Who finds out");
+    await page.waitForSelector("text=Jamie Cole");
+    assert.equal(await db.developmentCycle.count({ where: { user: { email }, status: "ACTIVE" } }), 1);
     await page.screenshot({ path: `${shots}/06b-focus.png`, fullPage: true });
-    // leave one focus, as later steps expect
-    await db.developmentCycle.update({ where: { id: two[1].id }, data: { status: "STOPPED" } });
   });
 
   await check("7c. My feedback: own summary and file, private, tagged to a pillar, put to work", async () => {
@@ -543,22 +526,22 @@ const submitAndWait = async (page: Page, selector: string) => {
     await add.locator('select[name="pillar"]').selectOption("E");
     await add.locator('input[name="practice"]').fill("One breath before I answer");
     await Promise.all([page.waitForLoadState("networkidle"), add.locator('button:has-text("Add")').click()]);
-    await page.waitForSelector("text=Make this a focus");
+    await page.waitForSelector("text=Make this a development opportunity");
     assert.equal(await page.locator('button:has-text("Share with")').count(), 0, "no share button without a coach");
-    await Promise.all([page.waitForURL(/\/road\?open=ROUTINES/), page.click('button:has-text("Add to the Vehicle Controls")')]);
+    await Promise.all([page.waitForURL(/\/road\?open=ROUTINES/), page.click('button:has-text("Add to My system")')]);
     await page.waitForSelector("text=One breath before I answer");
     // the AI switch turns on for this entry only
     await page.goto(`${BASE}/feedback/${fb.id}`);
     await Promise.all([page.waitForLoadState("networkidle"), page.click('button[aria-label="Let Help me with this use my summary"]')]);
     await page.waitForSelector('button[aria-label="Let Help me with this use my summary"][aria-checked="true"]');
     // practicing it for 30 days warns that the current 30 days would end
-    await Promise.all([page.waitForURL(/\/cycle\/new\?pillar=E/), page.click('a:has-text("Make this a focus")')]);
+    await Promise.all([page.waitForURL(/\/cycle\/new\?pillar=E/), page.click('a:has-text("Make this a development opportunity")')]);
     assert.equal(await page.inputValue('input[name="focus"]'), "One breath before I answer");
     assert.ok(await page.locator('input[name="pillar"][value="E"]').isChecked());
     assert.equal(await page.inputValue('input[name="source"]'), "FEEDBACK");
-    // one focus is in progress, so this one can be a second focus: nothing ends
-    await page.waitForSelector('button:has-text("Start my 30 days")');
-    assert.equal(await page.locator('input[name="replace"]').count(), 0);
+    // one is in progress, so this one would replace it, and the page says so before anything ends
+    await page.waitForSelector('button:has-text("Replace and start")');
+    assert.equal(await page.locator('input[name="replace"]').count(), 1);
     // the results page says where the feedback points, and that it is a different measure
     const a = await db.assessment.findFirstOrThrow({ where: { user: { email } }, orderBy: { completedAt: "desc" } });
     await page.goto(`${BASE}/assessment/${a.id}`);
@@ -569,7 +552,7 @@ const submitAndWait = async (page: Page, selector: string) => {
   await check("7e. Who I am: three equal kinds, one statement on Today, behavior on My road, history kept", async () => {
     const me = await db.user.findUniqueOrThrow({ where: { email } });
     await page.goto(`${BASE}/dashboard`);
-    await page.waitForSelector(`main a:has-text("In the driver's seat, as a manager") >> text=I am a leader my team trusts with bad news, because I see what they need`);
+    await page.waitForSelector(`main a:has-text("Who I am, as a manager") >> text=I am a leader my team trusts with bad news, because I see what they need`);
     await page.goto(`${BASE}/identity`);
     await openAll(page);
     assert.ok(!(await page.content()).includes("Identity shift"), "one activity, one name");
@@ -582,7 +565,7 @@ const submitAndWait = async (page: Page, selector: string) => {
     assert.equal(id.becoming, "I am someone who follows through on what I say.");
     assert.equal((await db.profile.findUniqueOrThrow({ where: { userId: me.id } })).forgeStatement, id.becoming);
     await page.goto(`${BASE}/dashboard`);
-    await page.waitForSelector(`main a:has-text("The Driver's Seat") >> text=I am someone who follows through on what I say.`);
+    await page.waitForSelector(`main a:has-text("Who I am") >> text=I am someone who follows through on what I say.`);
     // keep it close: a phone wallpaper of My statement, and a page to print
     const wall = await page.request.get(`${BASE}/statement/wallpaper?size=phone&theme=dark&download=1`);
     assert.equal(wall.status(), 200);
@@ -670,7 +653,7 @@ const submitAndWait = async (page: Page, selector: string) => {
     // counting check-ins too is the client's choice, off until they turn it on
     assert.equal((await db.profile.findFirstOrThrow({ where: { user: { email } } })).toneReadsWriting, false);
     await page.locator("summary", { hasText: "Three-day language audit" }).click();
-    await Promise.all([page.waitForLoadState("networkidle"), page.click('button:has-text("Also count my check-ins and the Mirrors")')]);
+    await Promise.all([page.waitForLoadState("networkidle"), page.click('button:has-text("Also count my check-ins and My week")')]);
     await page.waitForSelector("text=Also counting your daily check-in notes");
     // distress stops the coaching and points to support
     await page.fill('textarea[name="said"]', "E2E-TONE: some days I want to die");
@@ -775,7 +758,7 @@ const submitAndWait = async (page: Page, selector: string) => {
     await runDistance(g, { F: 4, O: 3, R: 4, G: 3, E: 2 }, /\/done\?from=start/);
     await g.locator("h1", { hasText: "How often you were this person" }).waitFor();
     assert.equal(await g.locator("text=/ 25").count(), 0, "no total");
-    await Promise.all([g.waitForURL("**/start?step=3"), g.click('button:has-text("Make it my focus")')]);
+    await Promise.all([g.waitForURL("**/start?step=3"), g.click('button:has-text("Make it my development opportunity")')]);
     // 3. my focus: named right here (no seat, season or start date), then five questions, the plan, who finds out
     assert.equal(await g.locator('input[name="season"][type="checkbox"]').count(), 0, "no season in the kickoff");
     // the phone's share sheet, stubbed, and loaded with a full page load so it is in place for week 1 setup
@@ -783,12 +766,11 @@ const submitAndWait = async (page: Page, selector: string) => {
     await g.reload();
     await g.fill('input[name="title"]', "Stay curious when my decisions get challenged");
     assert.ok(await g.locator('input[name="pillar"][value="E"]').isChecked(), "Make it my focus carries its line in, as an optional tag");
-    await g.locator("label", { hasText: "Change how I respond" }).click();
     await Promise.all([g.waitForURL(/\/cycle\/setup\?step=1$/), g.click('button:has-text("Next")')]);
-    await g.waitForSelector("text=Step 3 of 4, question 1 of 5");
+    await g.waitForSelector("text=Step 3 of 4, question 1 of 4");
     await doSetup(g, "Pat Partner", "Pause before I answer", "**/start?step=4");
     // 4. build the system, one screen each: a daily routine, a weekly planning time, an accountability partner
-    await g.waitForSelector("text=Getting in the Driver's Seat, step 4 of 4, part 1 of 3");
+    await g.waitForSelector("text=Getting started, step 4 of 4, part 1 of 3");
     await g.goto(`${BASE}/dashboard`);
     await g.waitForSelector("text=Build your system first");
     assert.equal(await g.locator('button:has-text("Save my daily check-in")').count(), 0, "no check-in until the system is built");
@@ -796,12 +778,12 @@ const submitAndWait = async (page: Page, selector: string) => {
     await g.locator('summary:has-text("Ideas")').click();
     await g.locator('button:has-text("Journaling")').click();
     await Promise.all([g.waitForURL(/\/start\?step=4&saved=routines$/), g.click('button:has-text("Add daily routine")')]);
-    await g.waitForSelector("text=Getting in the Driver's Seat, step 4 of 4, part 2 of 3");
+    await g.waitForSelector("text=Getting started, step 4 of 4, part 2 of 3");
     await Promise.all([g.waitForURL(/\/start\?step=4&saved=weekly$/), g.click('button:has-text("Add weekly planning time")')]);
     // Pat came in as the accountability partner who finds out, so the third piece is already in place
     await g.waitForSelector("text=Your system is set up.");
     await g.waitForSelector('a:has-text("An accountability partner")');
-    await g.click('a:has-text("Finish and go to the Dashboard")');
+    await g.click('a:has-text("Finish and go to Today")');
     await g.waitForSelector('button:has-text("Save my daily check-in")');
     // for the season checks below: make this month 1 of a season, started 29 days ago, so today is day 30
     {
@@ -849,7 +831,7 @@ const submitAndWait = async (page: Page, selector: string) => {
     assert.equal(await g.inputValue('input[name="focus"]'), "Pause before I answer", "same pillar carries the behavior over");
     await Promise.all([g.waitForURL(/\/cycle\/setup\?step=1$/), g.click('button:has-text("Start my 30 days")')]);
     // month 2 starts from month 1's week 1 answers, to review and send again
-    assert.equal(await g.inputValue('textarea[name="value"]'), "When someone pushes back on my decision in a meeting");
+    assert.equal(await g.inputValue('textarea[name="value"]'), DAY30);
     await g.waitForSelector("text=From last month. Change it if it's different now.");
     const m2 = await db.developmentCycle.findFirstOrThrow({ where: { userId: guided.id, seasonMonth: 2 } });
     assert.ok(m2.plan && m2.partnerId && !m2.setupDoneAt, "the plan and the person carry over; setup is done when it is sent again");
@@ -1139,8 +1121,8 @@ const submitAndWait = async (page: Page, selector: string) => {
     await openParts(page);
     assert.ok(!(await page.content()).includes("E2E-ROLE"), "the role is not visible before the client shares Who I am");
     await dp.goto(`${BASE}/sharing`);
-    await Promise.all([dp.waitForLoadState("networkidle"), dp.click(`button[aria-label^="Share: The Driver's Seat"]`)]);
-    await dp.waitForSelector(`button[aria-label^="Stop sharing: The Driver's Seat"]`);
+    await Promise.all([dp.waitForLoadState("networkidle"), dp.click(`button[aria-label^="Share: Who I am"]`)]);
+    await dp.waitForSelector(`button[aria-label^="Stop sharing: Who I am"]`);
     await page.goto(`${BASE}/coach/${dana.id}`);
     await openParts(page);
     await page.waitForSelector("text=E2E-ROLE");

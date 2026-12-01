@@ -12,7 +12,7 @@ import { RelationshipFields } from "./RelationshipFields";
 
 /**
  * My people, part of Discipline by Design: the five kinds and who's named, the check-ins for each person,
- * and adding someone. It sits in the Vehicle Controls with the routines; /network opens it there.
+ * and adding someone. It sits in My system with the routines; /network opens it there.
  */
 export async function PeopleSection({ userId, wantedRole }: { userId: string; wantedRole?: string }) {
   const { pack } = await getContent();

@@ -6,14 +6,14 @@ import { mondayOf } from "./dates";
 
 /**
  * The client's path through the app, in one order:
- * FORGE: who I am, where I am today. Discipline by Design: my focus (one or two, each for 30 days), then my road.
+ * FORGE: who I am, where I am today. Discipline by Design: my development opportunity (one or two, each for 30 days), then my road.
  * The daily check-in opens once all four are done, so the system is built before the first check-in. The bar shows what is done and what comes next.
  */
 export const JOURNEY_STEPS = [
-  { key: "identity", label: "The Driver's Seat", next: "Claim who you are", href: "/identity" },
-  { key: "today", label: "The Rules of the Road", next: "See where you are on the five rules", href: "/assessment" },
-  { key: "drive", label: "The Windshield: 30-day focus", next: "Choose one or two things to practice for 30 days", href: "/focus" },
-  { key: "road", label: "The Vehicle Controls", next: "Build your system", href: "/road" },
+  { key: "identity", label: "Who I am", next: "Claim who you are", href: "/identity" },
+  { key: "today", label: "Where I am", next: "See where you are on the five rules", href: "/assessment" },
+  { key: "drive", label: "My development opportunity", next: "Choose the one thing you'll work on for 30 days", href: "/focus" },
+  { key: "road", label: "My system", next: "Build your system", href: "/road" },
 ] as const;
 export type JourneyKey = (typeof JOURNEY_STEPS)[number]["key"];
 
@@ -22,15 +22,15 @@ export type Journey = {
   /** The first step not done, or null once all four are. */
   current: JourneyKey | null;
   cycle: { day: number; week: number; phase: string; finished: boolean; seasonMonth: number | null } | null;
-  /** What the Driver's Seat still needs, in the client's words: "your seat", "how big a turn", "your statement". */
+  /** What Who I am still needs, in the client's words: "your seat", "how big a turn", "your statement". */
   identityMissing: string[];
-  /** What the system (the Vehicle Controls) still needs: "a daily routine", "a weekly planning time", "an accountability partner". */
+  /** What the system (My system) still needs: "a daily routine", "a weekly planning time", "an accountability partner". */
   roadMissing: string[];
-  /** The Mirrors: this week's look back is saved. A weekly habit, not a setup step, so it never gates the check-in. */
+  /** My week: this week's look back is saved. A weekly habit, not a setup step, so it never gates the check-in. */
   lookedBack: boolean;
 };
 
-/** The core of Discipline by Design, built before the first check-in. The other areas of the Vehicle Controls come after. */
+/** The core of Discipline by Design, built before the first check-in. The other areas of My system come after. */
 export const SYSTEM_PIECES = [
   { key: "daily", label: "A daily routine", missing: "a daily routine" },
   { key: "weekly", label: "A weekly planning time", missing: "a weekly planning time" },
@@ -48,7 +48,7 @@ export async function systemPieces(userId: string): Promise<Record<SystemPiece, 
   return { daily: daily > 0, weekly: weekly > 0, partner: partner > 0 };
 }
 
-/** The three things the Driver's Seat needs to count as done. */
+/** The three things Who I am needs to count as done. */
 export function identityGaps(identity: { role: string; level: string; becoming: string } | null, statement: string) {
   return [
     !identity?.role.trim() && "your seat",
@@ -70,7 +70,7 @@ export async function getJourney(userId: string): Promise<Journey> {
     // Who I am is done with a role, a kind of change and a statement. The five help build the statement.
     identity: identityGaps(identity, profile?.forgeStatement ?? "").length === 0,
     today: !!assessment,
-    // The Vehicle Controls are the system: a daily routine, a weekly planning time and an accountability partner.
+    // My system are the system: a daily routine, a weekly planning time and an accountability partner.
     road: system.daily && system.weekly && system.partner,
     drive: !!cycle?.setupDoneAt,
   };

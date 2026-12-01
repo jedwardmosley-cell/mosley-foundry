@@ -7,7 +7,7 @@ import Link from "next/link";
 import type { PillarKey } from "@/content/types";
 import { PillarMark } from "./ui";
 
-/** One focus in today's check-in. With two focuses, each gets its own Done / Partial / Not yet, with equal weight. */
+/** One development opportunity in today's check-in. With two development opportunities, each gets its own Done / Partial / Not yet, with equal weight. */
 export type CheckInFocus = { slot: 1 | 2; id: string; title: string; plan: string; day: number; pillar: string; status: string };
 
 type Existing = { status: string; note: string; reflection: string; shared: boolean; tags: string; identityActed: string; identityNote: string } | null;
@@ -19,7 +19,7 @@ const OPTIONS = [
 ];
 
 /**
- * The daily check-in: a few taps, one save for the day. Each focus gets its own answer; the identity question
+ * The daily check-in: a few taps, one save for the day. Each development opportunity gets its own answer; the identity question
  * and the detail are asked once, for the day. Works without JavaScript.
  */
 /** `chapter`: set like a page of the book. The answers are words on the page, underlined when chosen. */
@@ -42,7 +42,7 @@ export function CheckInForm({ existing, hasCoach, identityLevel, dark = false, c
                   {lines?.[f.id] && <span className="mt-2 block">{lines[f.id]}</span>}
                 </span>
               </>
-            ) : "Did you practice today?"}
+            ) : "Did you do it today?"}
           </legend>
           <div className={chapter ? "flex justify-between gap-3" : "seg grid-cols-3"}>
             {OPTIONS.map((o) => (

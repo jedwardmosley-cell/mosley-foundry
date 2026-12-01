@@ -8,16 +8,16 @@ type Props = {
   done: Record<string, boolean>;
   current: string | null;
   cycle: { day: number; week: number; phase: string; finished: boolean; seasonMonth?: number | null } | null;
-  /** What the Driver's Seat still needs, so "still open" says why. */
+  /** What Who I am still needs, so "still open" says why. */
   identityMissing?: string[];
   /** What the system still needs. */
   roadMissing?: string[];
-  /** This week's look back in the Mirrors is saved. */
+  /** This week's look back in My week is saved. */
   lookedBack?: boolean;
 };
 
-/** The Mirrors sit at the end of the bar under Discipline by Design. A weekly look back, not a setup step: it fills in for the week once saved. */
-const MIRRORS = { href: "/reflect", label: "The Mirrors" };
+/** My week sit at the end of the bar under Discipline by Design. A weekly look back, not a setup step: it fills in for the week once saved. */
+const MIRRORS = { href: "/reflect", label: "My week" };
 
 /** While setting up: the four steps at the top of every client screen, what is done and what comes next. After setup: one quiet line. */
 export function JourneyBar({ steps, done, current, cycle, identityMissing = [], roadMissing = [], lookedBack = false }: Props) {
@@ -79,7 +79,7 @@ export function JourneyBar({ steps, done, current, cycle, identityMissing = [], 
   if (!next) return line ? <p className="mb-4 text-[13px] text-ink-soft">{line}</p> : null;
 
   // While setting up, the bar shows only the four setup steps, so "Step 1 of 4" matches what's on screen.
-  // The Mirrors join once setup is done: a weekly look back, not a setup step.
+  // My week join once setup is done: a weekly look back, not a setup step.
   const settingUp = !!next && (!cycle || !cycle.finished);
   return (
     <nav aria-label="Your journey" className="mb-5 sm:mb-8">

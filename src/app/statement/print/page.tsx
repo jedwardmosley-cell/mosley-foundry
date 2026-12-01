@@ -25,7 +25,7 @@ export default async function PrintStatement() {
       <style>{`@page { size: letter; margin: 0.75in; } @media print { body { background: #fff !important; } }`}</style>
       <div className="mx-auto max-w-2xl">
         <div className="mb-8 flex items-center justify-between print:hidden">
-          <a href="/identity" className="text-sm underline">Back to the Driver&apos;s Seat</a>
+          <a href="/identity" className="text-sm underline">Back to Who I am</a>
           <PrintButton />
         </div>
         <div className="flex gap-2">
@@ -36,7 +36,7 @@ export default async function PrintStatement() {
         <p className="mt-6 font-book italic text-[20px] text-[#9b5208]">My statement</p>
         {statement
           ? <p className="mt-3 font-book text-[26px] leading-[1.45]">{statement}</p>
-          : <p className="mt-3 text-[17px]">Write My statement in the Driver&apos;s Seat first, then come back to print it.</p>}
+          : <p className="mt-3 text-[17px]">Write My statement in Who I am first, then come back to print it.</p>}
         {lines.length > 0 && (
           <section className="mt-12 border-t border-[#e6dfd3] pt-8">
             <p className="font-book italic text-[17px] text-[#5f6571]">My five lines</p>

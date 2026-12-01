@@ -10,7 +10,7 @@ import { getJourney, JOURNEY_STEPS } from "@/lib/journey";
 import { db } from "@/lib/db";
 import { aiAvailable } from "@/lib/ai";
 import { FORGE_LINES } from "@/content/forgeLines";
-import { stepsFor, FIRST_GUESS, AI_FEELING_NOTE, WHO_FINDS_OUT, FINDS_OUT_ROLES, MENTEE_ROLES, buildPlan } from "@/content/weekOne";
+import { stepsFor, isPlan, FIRST_GUESS, AI_FEELING_NOTE, WHO_FINDS_OUT, FINDS_OUT_ROLES, MENTEE_ROLES, buildPlan } from "@/content/weekOne";
 import { RELATIONSHIP_ROLES } from "@/content/program";
 import { saveSetupStep, savePlan, addFindsOutPerson } from "@/app/actions/weekOne";
 import { PillarMark, PILLAR_FILL } from "@/components/ui";
@@ -18,7 +18,7 @@ import { Submit } from "@/components/Submit";
 import { SetupWords } from "@/components/SetupWords";
 import { SetupShare } from "@/components/SetupShare";
 
-export const metadata = { title: "Focus setup" };
+export const metadata = { title: "Plan setup" };
 
 
 /**
@@ -61,7 +61,7 @@ export default async function WeekOneSetup({ searchParams }: { searchParams: Pro
   ) : (
     <>
       <div className="flex items-center justify-between text-sm text-ink-mute">
-        <span>Focus setup{n <= Q ? `, question ${n} of ${Q}` : ""}</span>
+        <span>Plan setup{n <= Q ? `, question ${n} of ${Q}` : ""}</span>
         <Link href="/dashboard" className="hover:text-ink">Finish later</Link>
       </div>
       <div className="mt-2 mb-8 flex gap-1" aria-hidden>{Array.from({ length: TOTAL }, (_, i) => <span key={i} className={`h-1 flex-1 rounded-full ${i < n ? "bg-navy" : "bg-ink/[0.08]"}`} />)}</div>
@@ -86,7 +86,7 @@ export default async function WeekOneSetup({ searchParams }: { searchParams: Pro
             <div className="mb-8 rounded-2xl bg-ink/[0.04] px-4 py-4">
               <p className="text-sm text-ink-mute">You said you want to work on</p>
               <p className="mt-1.5 flex items-start gap-2.5 font-serif text-[20px] leading-snug text-heading"><PillarMark k={cycle.pillar as PillarKey} size="sm" />&ldquo;{focusTitle(cycle)}&rdquo;</p>
-              <p className="mt-3 text-[15px] text-ink-soft">{cycle.kind === "BUILD" ? "Four short questions turn that into a plan. Start with what day 30 looks like." : "Five short questions turn that into a plan. Start with the moment it matters."}</p>
+              <p className="mt-3 text-[15px] text-ink-soft">{isPlan(cycle.kind) ? "Four short questions turn that into a plan. Start with what day 30 looks like." : "Five short questions turn that into a plan. Start with the moment it matters."}</p>
             </div>
           ) : (
             <p className="mb-6 flex items-center gap-2 text-sm text-ink-mute"><PillarMark k={cycle.pillar as PillarKey} size="sm" /><span className="line-clamp-1">You said: &ldquo;{focusTitle(cycle)}&rdquo;</span></p>
@@ -136,7 +136,7 @@ export default async function WeekOneSetup({ searchParams }: { searchParams: Pro
               <span className="chip mt-2">{FIRST_GUESS}</span>
             </>
           ) : (
-            <p className="mt-3 text-[15px] text-ink-soft">{cycle.kind === "BUILD" ? "Answer what day 30 looks like and what you'll do each week first." : "Answer when it happens and what you'll do instead first."} <Link href="/cycle/setup?step=1" className="btn-link">Go to the first question</Link></p>
+            <p className="mt-3 text-[15px] text-ink-soft">{isPlan(cycle.kind) ? "Answer what day 30 looks like and what you'll do first." : "Answer when it happens and what you'll do instead first."} <Link href="/cycle/setup?step=1" className="btn-link">Go to the first question</Link></p>
           )}
           <div className="mt-10 flex items-center justify-between">
             <Link href={back} className="text-[15px] btn-link">Back</Link>

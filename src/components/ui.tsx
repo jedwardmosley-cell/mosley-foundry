@@ -19,13 +19,14 @@ export function PageHeader({ eyebrow, title, plain, children }: { eyebrow?: stri
  * the photo (a day or a week), the chapter's photograph, the title in capitals, its plain line in italics, then
  * the intro. No chapter numbers on screen.
  */
-export function ChapterOpening({ title, plain, image, alt, kicker, children }: { title: string; plain?: string; image: string; alt: string; kicker?: string; children?: ReactNode }) {
+export function ChapterOpening({ title, book, plain, image, alt, kicker, children }: { title: string; /** The book's chapter name, shown small under the plain title. */ book?: string; plain?: string; image: string; alt: string; kicker?: string; children?: ReactNode }) {
   return (
     <header className="mb-6 sm:mb-8">
       {kicker && <p className="font-book text-[24px] leading-none text-heading">{kicker}</p>}
       {/* A short banner: enough to set the scene, so the page's own content starts on the first screen. */}
       <div className={`${kicker ? "mt-4" : ""} -mx-4 sm:mx-0 aspect-[3/1] sm:aspect-[4/1] sm:rounded-2xl bg-ink/10 bg-cover bg-center`} style={{ backgroundImage: `url(${image})` }} role="img" aria-label={alt} />
       <h1 className="mt-4 font-book text-[28px] sm:text-[32px] leading-[1.1] text-heading text-balance">{title}</h1>
+      {book && <p className="mt-1 text-[12px] font-bold text-gold">{book}</p>}
       {plain && <p className="mt-1 font-book italic text-[17px] text-ink-soft">{plain}</p>}
       {children && <div className="mt-3 text-[15px] leading-relaxed text-ink-soft max-w-xl">{children}</div>}
     </header>
@@ -55,7 +56,7 @@ export const PILLAR_FILL: Record<PillarKey, { full: string; part: string; cssVar
 
 export function PillarMark({ k, size = "md" }: { k: PillarKey | "" | string; size?: "sm" | "md" | "lg" }) {
   const s = size === "sm" ? "h-6 w-6 text-xs" : size === "lg" ? "h-11 w-11 text-lg" : "h-8 w-8 text-sm";
-  // A focus that serves no one line in particular gets a plain mark in the app's navy.
+  // A development opportunity that serves no one line in particular gets a plain mark in the app's navy.
   const known = k in PILLAR_TONE;
   return (
     <span aria-hidden className={`inline-flex shrink-0 items-center justify-center rounded-full font-sans font-extrabold ${s} ${known ? PILLAR_TONE[k as PillarKey] : "bg-navy text-white"}`}>
@@ -64,7 +65,7 @@ export function PillarMark({ k, size = "md" }: { k: PillarKey | "" | string; siz
   );
 }
 
-/** A rule's fill, or the app's navy for a focus with no rule. */
+/** A rule's fill, or the app's navy for a development opportunity with no rule. */
 export function fillFor(k: string | null | undefined) {
   return (k && k in PILLAR_FILL ? PILLAR_FILL[k as PillarKey] : { full: "bg-navy", part: "bg-navy/40", cssVar: "--navy" });
 }

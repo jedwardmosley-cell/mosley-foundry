@@ -67,7 +67,7 @@ export async function cohortPulse(cohortId: string, now = new Date()) {
     db.assessment.findMany({ where: { userId: { in: ids }, isSecondOpinion: false }, orderBy: { completedAt: "desc" }, select: { userId: true, f: true, o: true, r: true, g: true, e: true, revisedF: true, revisedO: true, revisedR: true, revisedG: true, revisedE: true, completedAt: true } }),
   ]);
   const count = (xs: string[]) => [...xs.reduce((m, x) => m.set(x, (m.get(x) ?? 0) + 1), new Map<string, number>())].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(", ");
-  if (cycles.length) lines.push(`Active 30-day focuses by FORGE rule (when people tagged one): ${count(cycles.map((c) => c.pillar || "none"))}`);
+  if (cycles.length) lines.push(`Active development opportunities by FORGE rule (when people tagged one): ${count(cycles.map((c) => c.pillar || "none"))}`);
   const prio = profiles.map((p) => p.priorityPillar).filter(Boolean) as string[];
   if (prio.length) lines.push(`Chosen priority rule: ${count(prio)}`);
   const active = new Set(checkIns.map((c) => c.userId)).size;

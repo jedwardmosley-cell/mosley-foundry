@@ -220,6 +220,7 @@ model DevelopmentCycle {
   template     String // key into CYCLE_TEMPLATES (src/content/program.ts)
   pillar       String // enum: F | O | R | G | E, or "" when the focus serves no one line in particular
   kind         String         @default("RESPOND") // enum: RESPOND (change how I respond in a moment) | BUILD (build or do something)
+  ifThen String @default("") // what I will do when the thing that gets in the way happens
   focus        String         @default("") // the behavior being worked
   startDate    DateTime
   status       String         @default("ACTIVE") // enum: ACTIVE | COMPLETED | STOPPED

@@ -2,27 +2,28 @@
 import { useState } from "react";
 import type { PillarKey } from "@/content/types";
 import { CYCLE_FOCUS } from "@/content/options";
-import { FOCUS_KINDS, type FocusKind } from "@/content/weekOne";
+import { PLAN_KIND } from "@/content/weekOne";
+import { TERMS } from "@/content/names";
 import { PillarMark } from "./ui";
 import { Picks } from "./Picks";
 
 /**
- * Choosing a focus, driven by My statement: what you'll work on for 30 days to live it out, in your words.
- * Then the kind of focus (change how I respond, or build or do something), which decides the setup questions.
- * Which of the five lines it serves is optional: a focus doesn't have to belong to one rule.
+ * Choosing a development opportunity, driven by My statement: what you'll work on for 30 days to live it out,
+ * in your words. Four questions then turn it into a plan, the same four for any opportunity.
+ * Which of the five lines it serves is optional: an opportunity doesn't have to belong to one rule.
  */
-export function CycleFocusFields({ pillars, initial = "", initialTitle = "", initialFocus = "", identityBehavior = "", statement = "", ideas = [], initialKind = "BUILD" }: {
-  pillars: { key: PillarKey; name: string }[]; initial?: PillarKey | ""; initialTitle?: string; initialFocus?: string; identityBehavior?: string;
-  /** My statement: the focus starts from it. */ statement?: string;
-  /** Focus ideas for the person's seat. */ ideas?: string[];
-  initialKind?: FocusKind;
+export function CycleFocusFields({ pillars, initial = "", initialTitle = "", initialFocus = "", statement = "", ideas = [], gap = "" }: {
+  pillars: { key: PillarKey; name: string }[]; initial?: PillarKey | ""; initialTitle?: string;
+  /** What I'll do, carried in from feedback, a coach or last month. It starts the second question. */ initialFocus?: string;
+  /** My statement: the opportunity starts from it. */ statement?: string;
+  /** Ideas for the person's seat. */ ideas?: string[];
+  /** The widest gap in Where I am, when the person has asked to work on it. */ gap?: PillarKey | "";
 }) {
   const [pillar, setPillar] = useState<PillarKey | "">(initial);
-  const [kind, setKind] = useState<FocusKind>(initialKind);
-  const name = pillars.find((p) => p.key === pillar)?.name ?? "";
+  const nameOf = (k: string) => pillars.find((p) => p.key === k)?.name ?? "";
   const groups = [
     ...(ideas.length ? [{ label: "For your seat", options: ideas }] : []),
-    ...(pillar ? [{ label: `For ${name}`, options: CYCLE_FOCUS[pillar].options }] : []),
+    ...(pillar ? [{ label: `For ${nameOf(pillar)}`, options: CYCLE_FOCUS[pillar].options }] : []),
   ];
   return (
     <>
@@ -35,23 +36,11 @@ export function CycleFocusFields({ pillars, initial = "", initialTitle = "", ini
       <div>
         <label htmlFor="title" className="label">What will you work on for the next 30 days to live this out?</label>
         <input id="title" name="title" required maxLength={160} defaultValue={initialTitle} placeholder="Make time with my kids four evenings a week" className="input" />
+        {gap && pillar !== gap && (
+          <button type="button" onClick={() => setPillar(gap)} className="mt-2 block text-left text-sm btn-link">Your widest gap in Where I am is {nameOf(gap)}. See ideas for it</button>
+        )}
         {groups.length > 0 && <div className="mt-2" key={pillar}><Picks list={{ status: "draft", options: [] }} groups={groups} target="title" folded="Ideas" /></div>}
       </div>
-
-      <fieldset>
-        <legend className="label">What kind of focus is it?</legend>
-        <div className="grid gap-2 sm:grid-cols-2">
-          {(Object.keys(FOCUS_KINDS) as FocusKind[]).map((k) => (
-            <label key={k} className="cursor-pointer">
-              <input type="radio" name="kind" value={k} checked={kind === k} onChange={() => setKind(k)} className="peer sr-only" />
-              <span className="option !block !px-4 !py-3 text-left">
-                <span className="block text-[15px] font-medium text-heading">{FOCUS_KINDS[k].label}</span>
-                <span className="mt-0.5 block text-[13px] leading-snug text-ink-soft">{FOCUS_KINDS[k].line}</span>
-              </span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
 
       <fieldset>
         <legend className="label">Which of your lines does this serve? <span className="font-sans text-[14px] text-ink-mute">(optional)</span></legend>
@@ -71,13 +60,11 @@ export function CycleFocusFields({ pillars, initial = "", initialTitle = "", ini
         </div>
       </fieldset>
 
-      {/* The behavior comes from the setup questions. One carried in (from EQ-i, the Vehicle Controls or last month) starts the new response. */}
-      <input type="hidden" name="focus" value={initialFocus || identityBehavior} />
+      <input type="hidden" name="kind" value={PLAN_KIND} />
+      <input type="hidden" name="focus" value={initialFocus} />
       <p className="text-sm text-ink-soft">
-        {kind === "BUILD"
-          ? "Next, four short questions: what day 30 looks like, the first step this week, what you'll do each week, and what could get in the way."
-          : "Next, five short questions name the moment you want to change and what you'll do instead."}
-        {kind === "RESPOND" && (initialFocus || identityBehavior) && <> You&apos;ll start from: <span className="text-ink">{initialFocus || identityBehavior}</span></>}
+        Next, four short questions turn your {TERMS.opportunity} into a plan: what day 30 looks like, what you&apos;ll do, what gets in the way, and what you&apos;ll do then.
+        {initialFocus && <> You&apos;ll start from: <span className="text-ink">{initialFocus}</span></>}
       </p>
     </>
   );

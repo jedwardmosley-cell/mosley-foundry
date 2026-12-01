@@ -22,7 +22,7 @@ export async function loadParticipant(userId: string) {
     db.eqiPriority.findMany({ where: { userId }, orderBy: { createdAt: "asc" }, select: { id: true, label: true, pillar: true } }),
     db.identityProfile.findUnique({ where: { userId } }),
   ]);
-  // My focus: one or two 30-day cycles. The first is also `cycle`, as before.
+  // My development opportunity: one or two 30-day cycles. The first is also `cycle`, as before.
   const focuses = await db.developmentCycle.findMany({ where: { userId, status: "ACTIVE" }, orderBy: [{ slot: "asc" }, { startDate: "asc" }] });
   return { focuses, profile, assessment, assessments, goals, cycle, checkIns, todayCheckIn, relationships, commitments, weekly, coaches, exercises, sessions, eqi, identity };
 }

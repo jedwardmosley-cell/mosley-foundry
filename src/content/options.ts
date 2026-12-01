@@ -51,21 +51,21 @@ export const CHECKIN_TAGS: OptionList = { status: "draft", options: [
 export const BLUEPRINT_PICKS: Record<string, OptionList> = {
   ROUTINES: { status: "approved", basis: "ch10", options: ["Fifteen minutes before the day starts", "Reading", "Journaling", "Prayer or quiet reflection", "Moving my body", "Reading My statement"] },
   WEEKLY: { status: "approved", basis: "ch10", options: ["Plan the week ahead", "Look back: did I do what I said?", "Check my three signals"] },
-  ACCOUNTABILITY: { status: "approved", options: ["Share My statement with my partner", "Every-other-week check-in call", "Text my partner my focus each Monday"] },
+  ACCOUNTABILITY: { status: "approved", options: ["Share My statement with my partner", "Every-other-week check-in call", "Text my partner my development opportunity each Monday"] },
   MENTORING: { status: "approved", basis: "ch10", options: ["Monthly call with my mentor", "Regular session with my coach", "Bring one crossroads decision to my mentor"] },
   MENTEES: { status: "approved", basis: "ch10", options: ["Weekly time with someone I am developing", "Teach one thing I am practicing", "Name the potential I see in someone, out loud"] },
   GROUPS: { status: "approved", basis: "ch10", options: ["Weekly peer group", "Mastermind", "A class or cohort", "Community of practice"] },
   RELATIONSHIPS: { status: "approved", options: ["Reach out to one person in my circle each week", "Coffee conversation, nothing to ask for", "Thank-you note to someone who helped me"] },
   LEARNING: { status: "approved", basis: "ch10", options: ["A book I am working through right now", "A course or certification", "A podcast worth becoming like", "Audit my feed"] },
   LEADERSHIP: { status: "approved", options: ["Every commitment gets an owner, a date, and a follow-up", "Follow up on what my team said they would do", "Delegate one task I am still doing myself"] },
-  REVIEW: { status: "approved", options: ["Quarterly destination check", "Monthly look at the Vehicle Controls", "Take Where I am again every 90 days"] },
+  REVIEW: { status: "approved", options: ["Quarterly destination check", "Monthly look at My system", "Take Where I am again every 90 days"] },
 };
 
 /** Purpose quick picks per relationship role. */
 export const RELATIONSHIP_PURPOSE: Record<string, OptionList> = {
   MENTOR: { status: "draft", basis: "ch10", options: ["Perspective from further up the road", "Tells me the truth at a crossroads"] },
   COACH: { status: "draft", basis: "ch10", options: ["Watches my blind spots", "Checks that I do what I said I would do"] },
-  ACCOUNTABILITY_PARTNER: { status: "draft", options: ["Checks on My statement", "Checks on my focus each week", "Won't let me manage around my blind spots"] },
+  ACCOUNTABILITY_PARTNER: { status: "draft", options: ["Checks on My statement", "Checks on my development opportunity each week", "Won't let me manage around my blind spots"] },
   MENTEE: { status: "draft", basis: "ch10", options: ["Someone I am pouring into", "Developing them for a bigger role"] },
   GROUP: { status: "draft", basis: "ch10", options: ["Peers pointed toward growth", "Study and accountability"] },
   DIRECT_REPORT: { status: "draft", options: ["Developing them into a leader", "Weekly one-on-one", "Clear expectations and follow-up"] },
@@ -80,7 +80,7 @@ export const CADENCES = [
 ];
 
 /**
- * 30-day focus ideas by seat (the keys from seatKey in identityExamples.ts), driven by My statement rather than one rule.
+ * Development opportunity ideas by seat (the keys from seatKey in identityExamples.ts), driven by My statement rather than one rule.
  * A mix of "build or do something" and "change how I respond". Shown under the focus box. Build-team draft, for author review.
  */
 export const FOCUS_IDEAS_STATUS: "draft" | "approved" = "draft";

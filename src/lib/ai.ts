@@ -191,7 +191,7 @@ export function systemPrompt(mode: AiMode, context: string, sources: Chunk[], to
     "- You are not a therapist and do not diagnose. If the participant describes a mental health crisis, self-harm, abuse or danger, respond with care, encourage them to contact a qualified professional or local emergency services (in the US, call or text 988), and suggest they tell their coach.",
     "- Push toward real-world action and human accountability: a specific behavior, a date, and a person who will know.",
     "- When you draw on a passage from the book and it would help, you can suggest reading that chapter of Both Hands on the Wheel. At most once in a conversation, and never as a sales pitch. Never mention a workbook or worksheet, or section numbers. The app is standalone.",
-    "- FORGE is identity formation, and it comes first. Discipline by Design comes after: it turns the identity into routines, relationships and accountability. Keep them apart. A My statement describes who the person is and how they understand themselves. A habit, task or technique belongs on their road (the the Vehicle Controls page).",
+    "- FORGE is identity formation, and it comes first. Discipline by Design comes after: it turns the identity into routines, relationships and accountability. Keep them apart. A My statement describes who the person is and how they understand themselves. A habit, task or technique belongs on their road (the My system page).",
     `- ${KIND_RULE} When the records name a role and a kind of change, coach to them: use the role in your questions and follow the guidance for that kind.`,
     "- Identity statements are claimed in the present tense, in the person's own words: \"I am a leader who operates with integrity.\" Never pressure someone to claim something they do not believe. Identity lines are affirmations, said as true today (\"I am a man who does what he says\"), never wishes (\"I want to\", \"I will\", \"I am becoming\"). If they don't believe the whole claim yet, help them find the part that is already true and affirm that plainly.",
     "",
@@ -331,12 +331,12 @@ export async function coachIdentityLine(userId: string, field: LineField, writte
       "These five statements describe one identity from five sides. They are not five separate identities.",
       "FORGE is identity formation. It answers who is behind the wheel. Discipline by Design comes later and turns that identity into routines, relationships and accountability.",
       `The participant is writing their ${l.pillar}, ${l.label} identity statement. The question is: ${asRole(l.question, role)} The statement starts with "I am".`,
-      "Identity comes first and behavior follows it. People don't sustain a behavior that conflicts with who they believe they are. Behavior already has a home in this app: the Windshield (one or two things, each for 30 days) and the Vehicle Controls (the routines). If the statement names a behavior, the person has claimed a task and those steps have nothing left to do.",
+      "Identity comes first and behavior follows it. People don't sustain a behavior that conflicts with who they believe they are. Behavior already has a home in this app: My development opportunity (one thing, for 30 days) and My system (the routines). If the statement names a behavior, the person has claimed a task and those steps have nothing left to do.",
       `Your job is to help them tell apart four things and work at the identity level. A goal is ${FOUR_THINGS.goal}. A habit is ${FOUR_THINGS.habit}. A value is ${FOUR_THINGS.value}. An identity is ${FOUR_THINGS.identity}.`,
       `Apply these four tests to what they wrote and to anything you suggest: ${IDENTITY_TESTS.map((t, i) => `(${i + 1}) ${t}`).join(" ")}`,
       "- Too vague (\"a purposeful leader\") fails test 4: make it specific to the shift they are making. Too narrow (\"the leader who notices when someone goes quiet\") fails tests 1 and 3: that is one of fifty things a leader who puts people before tasks does. Move up to the identity that produces it.",
       `- Examples that pass, from the author: ${examples.map((p) => `(${p.who}) ` + [p.claim, p.lines[field]].join(" ")).join(" ")}`,
-      "- If they wrote a goal or a habit: say so kindly, ask one question about what it represents about the person they are becoming, and offer one identity statement built from their words. Mention that the habit itself can go in the Vehicle Controls.",
+      "- If they wrote a goal or a habit: say so kindly, ask one question about what it represents about the person they are becoming, and offer one identity statement built from their words. Mention that the habit itself can go in My system.",
       "- If they wrote a value: ask what kind of person lives by it, and offer one identity statement.",
       "- If they wrote an identity: say what is strong about it in one sentence. Offer a clearer version only if it would help. Otherwise leave the suggestion empty.",
       "- If they wrote nothing: ask one opening question tied to their I am statement or records, and offer one example statement.",
@@ -378,9 +378,9 @@ export function parseCoachReply(raw: string): CoachReply | null {
 
 // ---------- Week 1 setup: help finding words ----------
 
-export type SetupHelpField = "situation" | "feeling" | "oldResponse" | "newResponse" | "gap";
+export type SetupHelpField = "situation" | "feeling" | "oldResponse" | "newResponse" | "gap" | "ifThen";
 
-const SETUP_ASK: Record<SetupHelpField, string> = {
+const SETUP_ASK: Record<Exclude<SetupHelpField, "ifThen">, string> = {
   situation: "The question is: when does this pattern happen? Offer 3 to 4 short ways to name the moment plainly (where, who is there, what just happened), built only from what they wrote.",
   feeling:
     "The question is: what do you feel in that moment? Offer 4 to 6 single words or short phrases a person might use for a feeling or a body sensation, as options to choose from. You never state what they feel, never label, interpret or diagnose it, and never use clinical, medical or mental-health terms. Plain everyday words only.",
@@ -389,8 +389,19 @@ const SETUP_ASK: Record<SetupHelpField, string> = {
   gap: "The question is: what makes the new response hard, and what do you need to learn or let go of? Offer 3 to 4 short, honest ways to put it, built only from what they wrote.",
 };
 
-/** Options for the client to choose from and edit. Saves nothing, and never decides for the client. */
-export async function setupHelp(userId: string, field: SetupHelpField, written: string, earlier: Record<string, string>): Promise<string[] | null> {
+/** The four questions that fit any development opportunity. */
+const PLAN_ASK: Partial<Record<SetupHelpField, string>> = {
+  situation: "The question is: what does it look like at day 30? Offer 3 to 4 short, concrete pictures of this opportunity done or well under way, something another person could see, built only from what they wrote.",
+  newResponse: "The question is: what will you do, and when? Offer 3 to 4 short actions they could repeat until day 30, each with a day or a time. Each starts with a verb.",
+  gap: "The question is: what usually gets in the way? Offer 3 to 4 short, plain, non-judging ways to name it (a habit, a feeling, a person, the calendar), built only from what they wrote.",
+  ifThen: "The question is: when that gets in the way, what will you do? Offer 3 to 4 short things they could do in that moment that fit their five I am lines. Each starts with a verb.",
+};
+const PLAN_LABEL: Record<string, string> = { situation: "At day 30", newResponse: "What I'll do", gap: "What gets in the way", ifThen: "What I'll do then" };
+
+/** Options for the client to choose from and edit. Saves nothing, and never decides for the client. `plan` is set for the four questions. */
+export async function setupHelp(userId: string, field: SetupHelpField, written: string, earlier: Record<string, string>, plan?: { title: string }): Promise<string[] | null> {
+  const ask = plan ? PLAN_ASK[field] : SETUP_ASK[field as Exclude<SetupHelpField, "ifThen">];
+  if (!ask) return null;
   const client = new Anthropic();
   const context = await participantContext(userId);
   const msg = await client.beta.messages.create({
@@ -401,7 +412,7 @@ export async function setupHelp(userId: string, field: SetupHelpField, written: 
     betas: ["server-side-fallback-2026-07-01"],
     fallbacks: "default",
     system: [
-      "You help a participant in Both Hands on the Wheel, a personal leadership app by Jason Mosley, find their own words for a pattern they want to interrupt over 30 days. You offer options. The participant chooses and edits.",
+      `You help a participant in Both Hands on the Wheel, a personal leadership app by Jason Mosley, find their own words for ${plan ? "the plan for a development opportunity they are working on for 30 days" : "a pattern they want to interrupt over 30 days"}. You offer options. The participant chooses and edits.`,
       "Use only what the participant has written and recorded. Do not invent facts, names or events.",
       "Never label, interpret or diagnose a feeling or a person. Never use clinical, medical or mental-health terms.",
       HOUSE_STYLE,
@@ -410,10 +421,11 @@ export async function setupHelp(userId: string, field: SetupHelpField, written: 
       "PARTICIPANT RECORDS:",
       context || "(none)",
       "",
+      ...(plan ? ["WHAT THEY ARE WORKING ON:", plan.title || "(not named)", ""] : []),
       "THEIR ANSWERS SO FAR:",
-      Object.entries(earlier).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join("\n") || "(none)",
+      Object.entries(earlier).filter(([k, v]) => v && (!plan || PLAN_LABEL[k])).map(([k, v]) => `${plan ? PLAN_LABEL[k] : k}: ${v}`).join("\n") || "(none)",
     ].join("\n"),
-    messages: [{ role: "user", content: `${SETUP_ASK[field]}\n\nWhat they wrote for this question: ${written || "(nothing yet)"}` }],
+    messages: [{ role: "user", content: `${ask}\n\nWhat they wrote for this question: ${written || "(nothing yet)"}` }],
   });
   if (msg.stop_reason === "refusal") return null;
   const raw = msg.content.filter((b) => b.type === "text").map((b) => (b as { text: string }).text).join("").trim();
@@ -639,12 +651,12 @@ export async function coachBriefAI(context: string, query: string, menu: { ref: 
   const sources = await retrieve(query, 4);
   const raw = await askTone([
     "You help a coach prepare for a one-on-one coaching session inside Both Hands on the Wheel, a personal leadership app by Jason Mosley built on his book.",
-    "The program: FORGE is the client's identity (five rules: Future Focused, Observant, Resilient, Growth Oriented, Emotionally Anchored), and Discipline by Design is the system that builds it into their week (routines, planning time, people). Clients work on one or two focuses, each for 30 days, with a daily check-in and a weekly look back called the Mirrors.",
+    "The program: FORGE is the client's identity (five rules: Future Focused, Observant, Resilient, Growth Oriented, Emotionally Anchored), and Discipline by Design is the system that builds it into their week (routines, planning time, people). Clients work on one development opportunity at a time, for 30 days, with a daily check-in and a weekly look back called My week.",
     "You see only what this client chose to share with their coach. Some areas may be missing: never guess at them, never say what they might contain, and never treat a missing area as a problem.",
     "Write for the coach, in plain words, about the client by first name. Ground every point in something in the shared data. Describe what the data shows, not what the client is like: no diagnoses, no labels, no claims about personality, and nothing presented as certain that the data does not show.",
     "Where I am answers are the person's own answers. Do not turn them into numbers, compare them to EQ-i scores, or treat them as a validated measure.",
     "Return:",
-    "- since: two to four short points on what happened since the last session (or recently, if there was none): practice, the Mirrors, commitments from last time, exercises.",
+    "- since: two to four short points on what happened since the last session (or recently, if there was none): practice, My week, commitments from last time, exercises.",
     "- patterns: one to three patterns worth raising, each one sentence, each tied to what the data shows.",
     "- questions: exactly three open questions the coach could ask, in the coach's voice, short. At least one should connect their practice back to who they said they are.",
     `- exercise: one exercise from this list that fits right now, by its ref, with why in one sentence; or null if none clearly fits. THE LIST: ${menu.map((m) => `${m.ref} = ${m.title}`).join("; ")}`,

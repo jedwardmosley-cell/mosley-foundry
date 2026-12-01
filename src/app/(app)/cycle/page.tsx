@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ReadTheBook } from "@/components/ReadTheBook";
 import { requireUser } from "@/lib/auth";
 import { checkInsFor } from "@/lib/focusData";
+import { setupStep } from "@/lib/focus";
 import { getJourney, JOURNEY_STEPS } from "@/lib/journey";
 import { db } from "@/lib/db";
 import { getContent } from "@/content";
@@ -22,7 +23,7 @@ export default async function CyclePage({ searchParams }: { searchParams: Promis
   const u = await requireUser("PARTICIPANT");
   const { id } = await searchParams;
   const { pack } = await getContent();
-  // One focus at a time: the one asked for, else the first focus in progress.
+  // One development opportunity at a time: the one asked for, else the first development opportunity in progress.
   const cycle =
     (id ? await db.developmentCycle.findFirst({ where: { id, userId: u.id, status: "ACTIVE" } }) : null) ??
     (await db.developmentCycle.findFirst({ where: { userId: u.id, status: "ACTIVE" }, orderBy: [{ slot: "asc" }, { startDate: "desc" }] }));
@@ -34,8 +35,8 @@ export default async function CyclePage({ searchParams }: { searchParams: Promis
       <>
         <PageHeader eyebrow="Discipline by Design, 30 days" title={season ? (month ? `Month ${month} of my season` : "My season is done") : "No active cycle"} />
         {season && month && <Empty title={`Start month ${month}`} href="/cycle/new" cta="Start">Pick the rule and the behavior for the next 30 days.</Empty>}
-        {season && !month && <Empty title="Review your season" href="/season" cta="Open Wheel Alignment">Three months are done. Look back, then decide what comes next.</Empty>}
-        {!season && <Empty title="Choose your focus" href="/focus" cta="Open the Windshield">One or two things to work on, each for 30 days. That's it.</Empty>}
+        {season && !month && <Empty title="Review your season" href="/season" cta="Open day 30">Three months are done. Look back, then decide what comes next.</Empty>}
+        {!season && <Empty title="Choose your development opportunity" href="/focus" cta="Open My development opportunity">The one thing you'll work on for the next 30 days.</Empty>}
         {past.length > 0 && <PastCycles past={past} />}
       </>
     );
@@ -63,7 +64,7 @@ export default async function CyclePage({ searchParams }: { searchParams: Promis
     <>
       <PageHeader eyebrow={cycle.seasonMonth ? `Season, month ${cycle.seasonMonth} of ${SEASON_LENGTH}` : "Discipline by Design, 30 days"} title={`Day ${pos.day} of 30`}>
         <span className="inline-flex items-center gap-2"><PillarMark k={p.key} size="sm" /> {cycle.title || cycle.focus || p.name}</span>
-        {others > 0 && <Link href="/focus" className="ml-3 text-sm btn-link">Both focuses</Link>}
+        {others > 0 && <Link href="/focus" className="ml-3 text-sm btn-link">All of them</Link>}
         {cycle.seasonMonth && <Link href="/season" className="ml-3 text-sm btn-link">See the season</Link>}
       </PageHeader>
 
@@ -74,15 +75,15 @@ export default async function CyclePage({ searchParams }: { searchParams: Promis
           <p className="mt-2 font-serif text-[20px] leading-snug text-heading">{cycle.plan}</p>
           <p className="mt-3 text-sm text-ink-soft">
             {planPartner ? <>{planPartner.name.split(" ")[0]} checks on me. </> : null}
-            {pos.week >= 2 && !pos.finished ? <>This week&apos;s question is in <Link href="/reflect" className="btn-link">the Mirrors</Link>. </> : null}
+            {pos.week >= 2 && !pos.finished ? <>This week&apos;s question is in <Link href="/reflect" className="btn-link">My week</Link>. </> : null}
             <Link href="/cycle/setup?step=1" className="btn-link">Change my answers</Link>
           </p>
         </Card>
       ) : !pos.finished && (
-        <Link href={`/cycle/setup?step=${cycle.plan ? "share" : !cycle.situation ? 1 : !cycle.feeling ? 2 : !cycle.oldResponse ? 3 : !cycle.newResponse ? 4 : !cycle.gap ? 5 : "plan"}`} className="card mb-5 flex items-center gap-4 !py-5 transition hover:-translate-y-0.5">
+        <Link href={`/cycle/setup?step=${setupStep(cycle)}`} className="card mb-5 flex items-center gap-4 !py-5 transition hover:-translate-y-0.5">
           <span className="flex-1">
             <span className="block text-[16px] font-medium text-heading">{cycle.situation ? "Finish your week 1 setup" : "Start your week 1 setup"}</span>
-            <span className="block text-sm text-ink-soft">Five short questions: the moment you want to change, what you feel, what you usually do, what you&apos;ll do instead, and what makes it hard. Then your plan, and who finds out.</span>
+            <span className="block text-sm text-ink-soft">A few short questions, then your plan, and who finds out.</span>
           </span>
           <span aria-hidden className="text-ink-mute">›</span>
         </Link>
@@ -136,7 +137,7 @@ export default async function CyclePage({ searchParams }: { searchParams: Promis
           <li>
             {pos.day >= 28 || pos.finished ? (
               <div className="px-5 py-4">
-                <p className="eyebrow">Wheel Alignment, day 30</p>
+                <p className="eyebrow">Day 30</p>
                 {decide && <p className="mt-2 text-[15px] leading-relaxed">{decide}</p>}
                 <ReadTheBook kind="deeper" className="mt-2" />
                 {partner && (pos.day >= 30 || pos.finished) && !sentKinds.has("day30") && !skipped && (
@@ -171,7 +172,7 @@ export default async function CyclePage({ searchParams }: { searchParams: Promis
             ) : (
               <details className="px-5 py-3.5">
                 <summary className="cursor-pointer flex items-center justify-between gap-3 text-ink-mute">
-                  <span className="text-[15px]">Wheel Alignment, day 30</span><span className="text-xs">Opens on day 28</span>
+                  <span className="text-[15px]">Day 30</span><span className="text-xs">Opens on day 28</span>
                 </summary>
                 {decide && <p className="mt-2 text-sm text-ink-soft">{decide}</p>}
               </details>

@@ -114,7 +114,7 @@ async function nextRule(userId: string, runId: string, pillar: PillarKey, fd: Fo
   redirect(`${base(runId)}/done${fromStart(fd) ? "?from=start" : ""}`);
 }
 
-/** Closes the run. The five positions are also kept in the older format, so setup progress, choosing a focus and the season page keep working. */
+/** Closes the run. The five positions are also kept in the older format, so setup progress, choosing a development opportunity and the season page keep working. */
 async function finishRun(userId: string, runId: string) {
   const run = await myRun(userId, runId);
   if (run.completedAt) return;

@@ -25,7 +25,7 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
   if (!bookChosen) {
     return (
       <>
-        <PageHeader eyebrow="Getting in the Driver's Seat" title={`Welcome, ${first}. Which book are you working from?`}>
+        <PageHeader eyebrow="Getting started" title={`Welcome, ${first}. Which book are you working from?`}>
           The app is built on one of two books. Pick yours, then choose your program.
         </PageHeader>
         <div className="grid gap-5 sm:grid-cols-2">

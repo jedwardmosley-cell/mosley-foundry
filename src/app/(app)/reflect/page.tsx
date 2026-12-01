@@ -15,7 +15,7 @@ import Link from "next/link";
 import { findClosedDoors, tally } from "@/lib/tone";
 import { mirrorsFromBook } from "@/lib/mirrors";
 
-export const metadata = { title: "The Mirrors" };
+export const metadata = { title: "My week" };
 
 export default async function ReflectPage() {
   const u = await requireUser("PARTICIPANT");
@@ -65,12 +65,12 @@ export default async function ReflectPage() {
   const toneTally = tally(toneTexts.flatMap((t) => findClosedDoors(t)));
   const toneCount = toneTally.reduce((a, t) => a + t.count, 0);
   const weekly = pack.discipline.inventory.find((i) => i.label === "Weekly")?.text;
-  // The book's own language for looking back, from the Mirrors chapter. Read at runtime from the licensed content.
+  // The book's own language for looking back, from My week chapter. Read at runtime from the licensed content.
   const book = mirrorsFromBook(pack.chapters ?? [], weekOf);
   const plain = book?.lookBack[0] ? `${book.lookBack[0]}, then look forward` : NAMES.mirrors.plain;
   return (
     <>
-      <ChapterOpening kicker={`Week of ${fmt(weekOf, { month: "long", day: "numeric" })}`} image="/chapters/mirror.jpg" alt="The side mirror, with the road behind" title={NAMES.mirrors.name} plain={plain}>
+      <ChapterOpening kicker={`Week of ${fmt(weekOf, { month: "long", day: "numeric" })}`} image="/chapters/mirror.jpg" alt="The side mirror, with the road behind" book={NAMES.mirrors.book} title={NAMES.mirrors.name} plain={plain}>
         {/* The book's words on looking back sit behind one tap, so the week's questions come first. */}
         <details className="group mt-1">
           <summary className="cursor-pointer text-[14px] font-medium text-link">Why look back</summary>
@@ -127,10 +127,10 @@ export default async function ReflectPage() {
               <h2 className="font-serif text-[24px] leading-tight text-heading">{weekQuestionsFor(cycle.kind)[lookWeek].question}</h2>
               {lookWeek === 2 && cycle.kind === "BUILD" && (
                 <>
-                  {/* A build focus: what day 30 looks like, the weekly step, and is it moving. */}
+                  {/* What day 30 looks like, what I said I would do, and whether it is happening. */}
                   <div className="rounded-2xl bg-ink/[0.04] px-4 py-3 text-[15px]">
                     <p><span className="block text-xs text-ink-mute">At day 30</span>{cycle.situation}</p>
-                    <p className="mt-2"><span className="block text-xs text-ink-mute">This week&apos;s first step</span>{cycle.oldResponse}</p>
+                    <p className="mt-2"><span className="block text-xs text-ink-mute">What I said I&apos;d do</span>{cycle.newResponse}</p>
                   </div>
                   {seg("look_real", MOVING_CHOICES, thisWeek?.real)}
                 </>
@@ -155,9 +155,9 @@ export default async function ReflectPage() {
               )}
               {lookWeek === 3 && (
                 <>
-                  <p className="rounded-2xl bg-ink/[0.04] px-4 py-3 text-[15px]"><span className="block text-xs text-ink-mute">{cycle.kind === "BUILD" ? "My weekly step" : "My new response"}</span>{cycle.newResponse}</p>
+                  <p className="rounded-2xl bg-ink/[0.04] px-4 py-3 text-[15px]"><span className="block text-xs text-ink-mute">{cycle.kind === "BUILD" ? "What I said I'd do" : "My new response"}</span>{cycle.newResponse}</p>
                   <p className="section-label">Working?</p>{seg("look_working", WORKING_CHOICES, thisWeek?.working)}
-                  <p className="rounded-2xl bg-ink/[0.04] px-4 py-3 text-[15px]"><span className="block text-xs text-ink-mute">{cycle.kind === "BUILD" ? "What could get in the way" : "The gap"}</span>{cycle.gap}</p>
+                  <p className="rounded-2xl bg-ink/[0.04] px-4 py-3 text-[15px]"><span className="block text-xs text-ink-mute">{cycle.kind === "BUILD" ? "What gets in the way" : "The gap"}</span>{cycle.gap}</p>
                   <p className="section-label">{cycle.kind === "BUILD" ? "What's in the way is" : "The gap is"}</p>{seg("look_gap", GAP_CHOICES, thisWeek?.gap)}
                   <textarea name="look_note" aria-label="Note" placeholder="Anything to add? (optional)" defaultValue={String(thisWeek?.note ?? "")} className="textarea !min-h-[64px]" maxLength={1500} />
                 </>
@@ -166,7 +166,7 @@ export default async function ReflectPage() {
                 <>
                   {cycle.plan && <p className="font-serif text-[18px] leading-snug text-heading">{cycle.plan}</p>}
                   <textarea name="look_keep" aria-label="What keeps this going" placeholder="A routine, a person, a reminder, a place..." defaultValue={String(thisWeek?.keep ?? "")} className="textarea !min-h-[80px]" maxLength={1500} />
-                  <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="look_routine" className="h-4 w-4 accent-navy" /> Put it in the Vehicle Controls as a weekly routine</label>
+                  <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="look_routine" className="h-4 w-4 accent-navy" /> Put it in My system as a weekly routine</label>
                 </>
               )}
             </section>

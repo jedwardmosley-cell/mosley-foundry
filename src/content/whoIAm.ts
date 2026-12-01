@@ -8,7 +8,7 @@ import type { IdentityLevel } from "./identity";
 export const WHO_I_AM_STATUS: "draft" | "approved" = "draft";
 
 /** The page's name, from the book. The menu, the journey bar and Today all use it. */
-export const WHO_TITLE = "The Driver's Seat";
+export const WHO_TITLE = "Who I am";
 export const WHO_INTRO = "This is the seat of full ownership and responsibility. FORGE shapes the essential elements of identity, and here you name yours: the seat you're in, how big a turn you're making, your five lines and My statement. Everything after this page is built on what you claim here.";
 export const WHO_HEADINGS = { role: "Which seat are you in?", kind: "How big a turn is this?", forge: "The Rules of the Road", statement: "My statement" };
 
@@ -26,7 +26,7 @@ export const FORGE_OPENING = {
   /** Is it an identity? The lead-in, the example and the closing line around the four checks. */
   checksIntro: "Run your statement through four checks:",
   checksExample: "\"Say no to low-paying work\" is a behavior. \"I am an owner who stays calm when money is tight\" is an identity. The second one produces the first, and a dozen others.",
-  next: "Your behaviors come next, in the Vehicle Controls and your 30 days.",
+  next: "Your behaviors come next, in My system and your 30 days.",
 };
 
 /** "This is about me as a ___." Ordered so the likeliest role for the pathway comes first. */

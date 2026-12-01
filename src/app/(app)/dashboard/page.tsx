@@ -14,10 +14,10 @@ import { withArticle } from "@/content/whoIAm";
 import type { PillarKey } from "@/content/types";
 import { CheckInForm, type CheckInFocus } from "@/components/CheckInForm";
 import { CenterLine } from "@/components/CenterLine";
-import { focusTitle, MAX_FOCUSES } from "@/lib/focus";
+import { setupStep, focusTitle, MAX_FOCUSES } from "@/lib/focus";
 import { Icon, type IconName } from "@/components/Icon";
 
-export const metadata = { title: "The Dashboard" };
+export const metadata = { title: "Today" };
 
 export default async function Dashboard({ searchParams }: { searchParams: Promise<{ setup?: string; checked?: string }> }) {
   const { setup, checked } = await searchParams;
@@ -36,7 +36,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     .filter(({ p }) => !p.finished)
     .map(({ f, p }) => ({ slot: (f.slot === 2 ? 2 : 1) as 1 | 2, id: f.id, title: focusTitle(f), plan: f.plan, day: p.day, pillar: f.pillar, status: !d.todayCheckIn ? "" : f.slot === 2 ? d.todayCheckIn.status2 : d.todayCheckIn.status }));
   const finishedFocuses = d.focuses.filter((f) => cyclePosition(f.startDate).finished);
-  // With one focus in progress, Today shows its 30 days as an arc.
+  // With one development opportunity in progress, Today shows its 30 days as an arc.
   const solo = inProgress.length === 1 ? d.focuses.find((f) => f.id === inProgress[0].id) ?? null : null;
   const soloPos = solo ? cyclePosition(solo.startDate) : null;
   const notSetUp = d.focuses.find((f) => !f.setupDoneAt) ?? null;
@@ -62,9 +62,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   ].filter(Boolean) as { key: string; href: string; icon: IconName; kind: string; text: string; side: string }[];
 
   const head = todayHeadline({ cycle: !!(d.cycle && pos), finished: !!pos?.finished, day: pos?.day ?? 0 });
-  // Two focuses: each shows its own day below, so the headline belongs to neither.
+  // Two development opportunities: each shows its own day below, so the headline belongs to neither.
   if (!kickoffStep && inProgress.length > 1) Object.assign(head, { title: "Today.", line: "Practice your plans, then check in. A few taps is enough." });
-  if (kickoffStep) Object.assign(head, { mood: "start", label: `Getting in the Driver's Seat, step ${kickoffStep} of 4`, title: "Build your system first", line: kickoff?.key === "road" && journey.roadMissing.length ? `Still needed: ${journey.roadMissing.join(", ")}. Your daily check-in opens once your system is set up.` : "Your daily check-in opens once your system is set up." });
+  if (kickoffStep) Object.assign(head, { mood: "start", label: `Getting started, step ${kickoffStep} of 4`, title: "Build your system first", line: kickoff?.key === "road" && journey.roadMissing.length ? `Still needed: ${journey.roadMissing.join(", ")}. Your daily check-in opens once your system is set up.` : "Your daily check-in opens once your system is set up." });
   const moodTone = { start: "text-ink-mute", ready: "text-ink-mute", decide: "text-ink-soft" }[head.mood];
   const overdue = d.relationships.filter((r) => r.nextCheckIn && daysBetween(new Date(), r.nextCheckIn) < 0).length;
 
@@ -75,13 +75,13 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
   return (
     <div>
-      {setup === "done" && <p role="status" className="notice mb-5">Your focus is set up. Your plan is on its way to the person who finds out.</p>}
+      {setup === "done" && <p role="status" className="notice mb-5">Your development opportunity is set up. Your plan is on its way to the person who finds out.</p>}
       {/* Mid-cycle and not set up yet: an invitation. During the kickoff the page below says it instead. */}
       {!kickoff && notSetUp && !cyclePosition(notSetUp.startDate).finished && (
-        <Link href={`/cycle/setup?step=${notSetUp.plan ? "share" : !notSetUp.situation ? 1 : !notSetUp.feeling ? 2 : !notSetUp.oldResponse ? 3 : !notSetUp.newResponse ? 4 : !notSetUp.gap ? 5 : "plan"}`} className="mb-6 flex items-center gap-4 border-y border-line/70 py-3 transition hover:text-link">
+        <Link href={`/cycle/setup?step=${setupStep(notSetUp)}`} className="mb-6 flex items-center gap-4 border-y border-line/70 py-3 transition hover:text-link">
           <span className="flex-1">
-            <span className="block font-book text-[19px] text-heading">Finish setting up {d.focuses.length > 1 ? `"${focusTitle(notSetUp)}"` : "your focus"}</span>
-            <span className="block text-sm text-ink-soft">Five short questions, your plan, and who finds out.</span>
+            <span className="block font-book text-[19px] text-heading">Finish setting up {d.focuses.length > 1 ? `"${focusTitle(notSetUp)}"` : "your development opportunity"}</span>
+            <span className="block text-sm text-ink-soft">A few short questions, your plan, and who finds out.</span>
           </span>
           <Icon name="arrow" className="h-4 w-4 shrink-0 text-ink-mute" />
         </Link>
@@ -131,7 +131,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
               </div>
             )}
             {finishedFocuses.map((f) => (
-              <Link key={f.id} href={`/cycle?id=${f.id}`} className="mt-5 btn-primary w-full">Open Wheel Alignment{d.focuses.length > 1 ? `: ${focusTitle(f)}` : ""}</Link>
+              <Link key={f.id} href={`/cycle?id=${f.id}`} className="mt-5 btn-primary w-full">Open day 30{d.focuses.length > 1 ? `: ${focusTitle(f)}` : ""}</Link>
             ))}
           </>
         ) : (
@@ -143,7 +143,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       <div className="mt-10 border-t border-line/70">
         {/* Who's behind the wheel: a quote from the client's own book. */}
         <Link href="/identity" className="group block py-6">
-          <p className="flex items-center justify-between font-book italic text-[16px] text-ink-soft">{d.identity?.role ? `In the driver's seat, as ${withArticle(d.identity.role)}` : "The Driver's Seat"}<Icon name="arrow" className="h-4 w-4 text-ink-mute" /></p>
+          <p className="flex items-center justify-between font-book italic text-[16px] text-ink-soft">{d.identity?.role ? `Who I am, as ${withArticle(d.identity.role)}` : "Who I am"}<Icon name="arrow" className="h-4 w-4 text-ink-mute" /></p>
           <blockquote className="mt-3 border-l-2 border-ink/20 pl-4 font-book text-[21px] sm:text-[23px] leading-[1.35] text-heading line-clamp-4 group-hover:text-link">{statement || "Claim who you are."}</blockquote>
           {d.identity?.level === "REINVENT" && d.identity.personaName && <p className="mt-2 pl-[19px] text-xs text-ink-mute">Performance identity: <span className="text-ink">{d.identity.personaName}</span></p>}
         </Link>
@@ -163,9 +163,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             <p className="mt-1 text-[13px] text-ink-mute">{d.relationships.length ? `${d.relationships.length} in your corner` : "Nobody named yet"}</p>
           </Link>
           <Link href="/focus" className="block py-5 pl-4 transition hover:text-link">
-            <p className="font-book italic text-[16px] text-ink-soft">The Windshield: 30-day focus</p>
+            <p className="font-book italic text-[16px] text-ink-soft">My development opportunity</p>
             <p className="mt-1 font-book text-[22px] leading-tight text-heading">{d.focuses.length === 0 ? "None yet" : d.focuses.length === 1 ? "1 focus" : `${d.focuses.length} focuses`}</p>
-            <p className="mt-1 text-[13px] text-ink-mute">{d.focuses.length === 0 ? "Choose one or two" : d.focuses.length < MAX_FOCUSES ? "Room for one more" : "That's the most"}</p>
+            <p className="mt-1 text-[13px] text-ink-mute">{d.focuses.length === 0 ? "Choose one" : "For these 30 days"}</p>
           </Link>
         </div>
 

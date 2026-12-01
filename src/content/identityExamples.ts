@@ -8,7 +8,7 @@ import type { LineField } from "./forgeLines";
  *
  * Four people, so users can see themselves. Each set has the I am claim and one statement per
  * FORGE letter. Every example must pass the four tests below. Behavior has its own home in
- * The Windshield (the 30 days of practice) and the Vehicle Controls (the routines).
+ * My development opportunity (the 30 days of practice) and My system (the routines).
  *
  * Banned words and the "X, not Y" pattern are checked by tests/style.test.ts.
  */
