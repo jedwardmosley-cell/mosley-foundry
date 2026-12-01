@@ -211,7 +211,7 @@ export async function acceptInvite(fd: FormData) {
 
 // ---------- 30-day cycle ----------
 
-const startCycleSchema = z.object({ pillar: pillarKey, focus: text(500), template: z.enum(["WORKBOOK_30", "NIRS_30"]), startDate: z.string().optional(), season: z.enum(["new", "continue", ""]).default(""), role: text(80), title: text(160), source: z.enum(["WATCH", "FEEDBACK", "COACH", "OWN", ""]).default(""), replace: z.string().optional(), next: z.enum(["start", ""]).default("") });
+const startCycleSchema = z.object({ pillar: z.union([pillarKey, z.literal("")]).default(""), kind: z.enum(["RESPOND", "BUILD"]).default("RESPOND"), focus: text(500), template: z.enum(["WORKBOOK_30", "NIRS_30"]), startDate: z.string().optional(), season: z.enum(["new", "continue", ""]).default(""), role: text(80), title: text(160), source: z.enum(["WATCH", "FEEDBACK", "COACH", "OWN", ""]).default(""), replace: z.string().optional(), next: z.enum(["start", ""]).default("") });
 
 export async function startCycle(fd: FormData) {
   const u = await participant();
@@ -243,9 +243,9 @@ export async function startCycle(fd: FormData) {
         firstGuess: JSON.stringify({ situation: last.situation, feeling: last.feeling, oldResponse: last.oldResponse, newResponse: last.newResponse, gap: last.gap }),
         partnerId: last.partnerId, shareFeeling: last.shareFeeling, shareOld: last.shareOld, shareGap: last.shareGap,
       }
-    : { newResponse: d.focus };
+    : { newResponse: d.kind === "BUILD" ? "" : d.focus };
   await db.developmentCycle.create({
-    data: { userId: u.id, role, slot, title: title || last?.title || "", source: from, seasonId: s.seasonId, seasonMonth: s.seasonMonth, pillar: d.pillar, focus: carried.newResponse || d.focus, template: d.template, startDate: d.startDate ? new Date(d.startDate + "T00:00:00") : new Date(new Date().toDateString()), ...carried },
+    data: { userId: u.id, role, slot, title: title || last?.title || "", source: from, seasonId: s.seasonId, seasonMonth: s.seasonMonth, pillar: d.pillar, kind: last?.kind ?? d.kind, focus: carried.newResponse || d.focus, template: d.template, startDate: d.startDate ? new Date(d.startDate + "T00:00:00") : new Date(new Date().toDateString()), ...carried },
   });
   // Week 1 setup comes next: the situation, the feeling, the old and new response, the gap, then who finds out.
   void next;

@@ -7,13 +7,13 @@ import { IDENTITY_EXAMPLES_STATUS, EXAMPLE_PEOPLE, IDENTITY_TESTS } from "./iden
 import { WHO_I_AM_STATUS, ROLE_PICKS, KIND_NOTE, WHO_TITLE, WHO_INTRO, WHO_HEADINGS, FORGE_OPENING } from "./whoIAm";
 import { FORGE_LINES_STATUS, FORGE_LINES, PRACTICE_STARTERS, PRACTICE_STARTERS_STATUS } from "./forgeLines";
 import { LEVELS, IDENTITY_LEVELS, PICKS_STATUS, SITUATION_PICKS, BEHAVIOR_PICKS, QUALITY_PICKS, PERSONA_SITUATION_PICKS, CUE_PICKS, STANDARD_PICKS } from "./identity";
-import { CYCLE_FOCUS, CHECKIN_TAGS, BLUEPRINT_PICKS, RELATIONSHIP_PURPOSE, type OptionList } from "./options";
+import { CYCLE_FOCUS, CHECKIN_TAGS, BLUEPRINT_PICKS, RELATIONSHIP_PURPOSE, FOCUS_IDEAS, FOCUS_IDEAS_STATUS, type OptionList } from "./options";
 import { GUIDE_STATUS, CLIENT_GUIDE } from "./guide";
 import { SEGMENTS, NIRS_WEEKS, DAY30_DECISIONS, SEASON_DECISIONS } from "./program";
 import { todayHeadline } from "@/lib/todayHeadline";
 import { FEEDBACK_STATUS, FEEDBACK_SOURCES, FEEDBACK_COPY } from "./feedback";
 import { POSITIONS, PROOF_QUESTION, EVIDENCE_NOTE_FALLBACK, PARTNER_WORDS, partnerQuestion, partnerMessageWritten } from "@/lib/distance";
-import { WEEK_ONE_STATUS, SETUP_STEPS, WHO_FINDS_OUT, WEEK_QUESTIONS, AI_FEELING_NOTE, buildPlan, shareMessage, menteeMessage, weekMessage, dayThirtyMessage } from "./weekOne";
+import { WEEK_ONE_STATUS, SETUP_STEPS, BUILD_STEPS, FOCUS_KINDS, WEEK_QUESTIONS_BUILD, WHO_FINDS_OUT, WEEK_QUESTIONS, AI_FEELING_NOTE, buildPlan, shareMessage, menteeMessage, weekMessage, dayThirtyMessage } from "./weekOne";
 
 export type ReviewGroup = { label: string; items: string[] };
 export type ReviewSet = { key: string; title: string; where: string; file: string; draft: boolean; groups: ReviewGroup[] };
@@ -68,6 +68,7 @@ export function reviewSets(): ReviewSet[] {
         { label: "Performance identity: standards", items: STANDARD_PICKS },
       ],
     },
+    { key: "focusSeat", title: "30-day focus ideas, by seat", where: "The Windshield, choosing a focus", file: "src/content/options.ts", draft: FOCUS_IDEAS_STATUS === "draft", groups: Object.entries(FOCUS_IDEAS).map(([k, v]) => ({ label: k, items: v })) },
     { key: "focus", title: "30-day focus ideas", where: "30 days, start a cycle", file: "src/content/options.ts", draft: anyDraft(CYCLE_FOCUS), groups: lists(CYCLE_FOCUS, (k) => PILLAR_NAME[k]) },
     {
       key: "starters", title: "Practice starters", where: "The Vehicle Controls, routines", file: "src/content/forgeLines.ts", draft: PRACTICE_STARTERS_STATUS === "draft",
@@ -83,10 +84,13 @@ export function reviewSets(): ReviewSet[] {
     {
       key: "weekone", title: "30 days: week 1 setup and who finds out", where: "30 days, week 1 setup, the weekly reflection and day 30", file: "src/content/weekOne.ts", draft: WEEK_ONE_STATUS === "draft",
       groups: [
-        { label: "The five questions", items: SETUP_STEPS.map((x) => `${x.label}: ${x.question} ${x.hint}`) },
+        { label: "Kinds of focus", items: Object.values(FOCUS_KINDS).map((k) => `${k.label}: ${k.line}`) },
+        { label: "Change how I respond: the five questions", items: SETUP_STEPS.map((x) => `${x.label}: ${x.question} ${x.hint}`) },
+        { label: "Build or do something: the four questions", items: BUILD_STEPS.map((x) => `${x.label}: ${x.question} ${x.hint}`) },
         { label: "Help me with this, on the feeling", items: [AI_FEELING_NOTE] },
         { label: "Who finds out?", items: [WHO_FINDS_OUT.title, WHO_FINDS_OUT.hint, `When My people is empty: ${WHO_FINDS_OUT.empty} ${WHO_FINDS_OUT.emptyHint}`] },
         { label: "Weeks 2 to 4", items: Object.values(WEEK_QUESTIONS).map((w) => `${w.title}: ${w.question}`) },
+        { label: "Weeks 2 to 4, build or do something", items: Object.values(WEEK_QUESTIONS_BUILD).map((w) => `${w.title}: ${w.question}`) },
         { label: "Messages, with an example", items: [
           buildPlan({ situation: "When someone pushes back on my decision in a meeting", feeling: "Heat in my chest", newResponse: "Pause and ask one question before I answer" }),
           shareMessage({ situation: "When someone pushes back on my decision in a meeting", newResponse: "Pause and ask one question before I answer" }),

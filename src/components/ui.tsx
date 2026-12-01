@@ -53,13 +53,20 @@ export const PILLAR_FILL: Record<PillarKey, { full: string; part: string; cssVar
   E: { full: "bg-clay", part: "bg-clay/40", cssVar: "--clay" },
 };
 
-export function PillarMark({ k, size = "md" }: { k: PillarKey; size?: "sm" | "md" | "lg" }) {
+export function PillarMark({ k, size = "md" }: { k: PillarKey | "" | string; size?: "sm" | "md" | "lg" }) {
   const s = size === "sm" ? "h-6 w-6 text-xs" : size === "lg" ? "h-11 w-11 text-lg" : "h-8 w-8 text-sm";
+  // A focus that serves no one line in particular gets a plain mark in the app's navy.
+  const known = k in PILLAR_TONE;
   return (
-    <span aria-hidden className={`inline-flex shrink-0 items-center justify-center rounded-full font-sans font-extrabold ${s} ${PILLAR_TONE[k]}`}>
-      {k}
+    <span aria-hidden className={`inline-flex shrink-0 items-center justify-center rounded-full font-sans font-extrabold ${s} ${known ? PILLAR_TONE[k as PillarKey] : "bg-navy text-white"}`}>
+      {known ? k : "•"}
     </span>
   );
+}
+
+/** A rule's fill, or the app's navy for a focus with no rule. */
+export function fillFor(k: string | null | undefined) {
+  return (k && k in PILLAR_FILL ? PILLAR_FILL[k as PillarKey] : { full: "bg-navy", part: "bg-navy/40", cssVar: "--navy" });
 }
 
 /** A quiet five-step gauge. Not a progress bar to fill: a reading of where you are. */

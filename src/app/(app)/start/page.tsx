@@ -1,4 +1,6 @@
 import { fiveLines } from "@/content/forgeLines";
+import { FOCUS_IDEAS } from "@/content/options";
+import { seatKey } from "@/content/identityExamples";
 import { after } from "next/server";
 import { ownExamples, needsOwnExamples, ensureOwnExamples } from "@/lib/seatExamples";
 import Link from "next/link";
@@ -311,8 +313,8 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
               <input type="hidden" name="role" value={role} />
               <input type="hidden" name="template" value={template} />
               <input type="hidden" name="season" value="" />
-              <CycleFocusFields pillars={pack.pillars.map((p) => ({ key: p.key, name: p.name }))} initial={lowest} />
-              <Submit>Next: five short questions</Submit>
+              <CycleFocusFields pillars={pack.pillars.map((p) => ({ key: p.key, name: p.name }))} initial={picked ?? (["F", "O", "R", "G", "E"].includes(profile?.priorityPillar ?? "") ? (profile!.priorityPillar as PillarKey) : "")} statement={profile?.forgeStatement || identity?.becoming || ""} ideas={FOCUS_IDEAS[seatKey(role) ?? "general"]} />
+              <Submit>Next</Submit>
             </form>
           ) : (
             <>

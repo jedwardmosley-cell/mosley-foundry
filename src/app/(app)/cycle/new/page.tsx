@@ -1,6 +1,8 @@
 import { cyclePosition } from "@/lib/cycle";
+import { FOCUS_IDEAS } from "@/content/options";
+import { seatKey } from "@/content/identityExamples";
 import { activeFocuses } from "@/lib/focusData";
-import { lowestRule, focusTitle, MAX_FOCUSES } from "@/lib/focus";
+import { focusTitle, MAX_FOCUSES } from "@/lib/focus";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getContent } from "@/content";
@@ -15,7 +17,6 @@ import Link from "next/link";
 import { activeSeason, nextMonth } from "@/lib/season";
 import { SEASON_LENGTH } from "@/content/program";
 import type { PillarKey } from "@/content/types";
-import { widestGapFor } from "@/lib/distanceData";
 
 export const metadata = { title: "The Windshield" };
 
@@ -25,7 +26,7 @@ export default async function NewCycle({ searchParams }: { searchParams: Promise
   const u = await requireUser("PARTICIPANT");
   const { pack } = await getContent();
   const profile = await db.profile.findUnique({ where: { userId: u.id } });
-  const identity = await db.identityProfile.findUnique({ where: { userId: u.id }, select: { behavior: true, role: true } });
+  const identity = await db.identityProfile.findUnique({ where: { userId: u.id }, select: { behavior: true, role: true, becoming: true } });
   const pathway = PATHWAYS[(profile?.pathway ?? "PERSONAL") as keyof typeof PATHWAYS];
   const defaultTemplate = pack.thirtyDayPlan.length ? pathway.cycleTemplate : "NIRS_30";
   const open = await activeSeason(u.id);
@@ -37,14 +38,12 @@ export default async function NewCycle({ searchParams }: { searchParams: Promise
     db.assessment.findFirst({ where: { userId: u.id, isSecondOpinion: false }, orderBy: { completedAt: "desc" } }),
   ]);
   const full = active.length >= MAX_FOCUSES;
-  // From the distance check, its widest gap comes first, unless that rule is already a focus.
-  const wide = await widestGapFor(assessment?.id);
-  const startPillar = fromLink ?? (wide && (full || !active.some((c) => c.pillar === wide)) ? wide : null) ?? lowestRule(assessment, full ? [] : active.map((c) => c.pillar)) ?? ((profile?.priorityPillar ?? "F") as PillarKey);
+  // A focus starts from My statement. A line comes pre-picked only from a link that names one (like "Make it my focus").
   const source = ["FEEDBACK", "COACH"].includes(sp.source ?? "") ? sp.source! : "";
   return (
     <>
       <PageHeader eyebrow="Discipline by Design" title={active.length ? "Add a focus" : "Choose your focus"}>
-        One or two things to work on, and that&apos;s it. Name it in a few words, then five short questions turn it into a plan for 30 days.
+        One or two things you&apos;ll work on for the next 30 days to live out My statement. Then a few short questions turn it into a plan.
       </PageHeader>
       <Card>
         <form action={startCycle} className="space-y-5">
@@ -74,7 +73,7 @@ export default async function NewCycle({ searchParams }: { searchParams: Promise
             </div>
             <p className="mt-1 text-xs text-ink-mute">One seat for each 30 days. Change it here if this month is about a different one.</p>
           </div>
-          <CycleFocusFields pillars={pack.pillars.map((p) => ({ key: p.key, name: p.name }))} initial={startPillar} initialTitle={(sp.title ?? sp.focus ?? "").slice(0, 160)} initialFocus={(sp.focus ?? "").slice(0, 500)} identityBehavior={identity?.behavior.split("\n")[0].slice(0, 300) ?? ""} />
+          <CycleFocusFields pillars={pack.pillars.map((p) => ({ key: p.key, name: p.name }))} initial={fromLink ?? ""} initialTitle={(sp.title ?? sp.focus ?? "").slice(0, 160)} initialFocus={(sp.focus ?? "").slice(0, 500)} identityBehavior={identity?.behavior.split("\n")[0].slice(0, 300) ?? ""}  statement={profile?.forgeStatement || identity?.becoming || ""} ideas={FOCUS_IDEAS[seatKey(identity?.role) ?? "general"]} initialKind={sp.focus ? "RESPOND" : "BUILD"} />
           {/* A season follows the first focus only. */}
           {active.some((c) => c.slot === 1) && !full ? null : continuing ? (
             <div className="rounded-xl border border-line bg-paper px-4 py-3">

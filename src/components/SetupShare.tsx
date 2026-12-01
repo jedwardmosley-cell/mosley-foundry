@@ -5,7 +5,7 @@ import { RELATIONSHIP_ROLES } from "@/content/program";
 import { ShareSend } from "./ShareSend";
 
 type Person = { id: string; name: string; role: string; email: string | null };
-type Answers = { situation: string; feeling: string; oldResponse: string; newResponse: string; gap: string };
+type Answers = { situation: string; feeling: string; oldResponse: string; newResponse: string; gap: string; kind?: string; title?: string };
 
 /** "Who finds out?": pick one person, read the message, choose what else to share, then send. */
 export function SetupShare({ people, mentees, answers, plan, initial, doneHref = "/dashboard?setup=done" }: {
@@ -47,9 +47,10 @@ export function SetupShare({ people, mentees, answers, plan, initial, doneHref =
       <p className="section-label mt-6">What {first} gets</p>
       <textarea aria-label={`Message to ${first}`} value={message} onChange={(e) => setEdited(e.target.value)} className="textarea mt-2 !min-h-[96px]" maxLength={1500} />
       <div className="mt-2">
-        {toggle("feeling", "Also share the feeling")}
-        {toggle("old", "Also share what I usually do")}
-        {toggle("gap", "Also share what makes it hard")}
+        {/* A build focus has no feeling or old response; what could get in the way is the one extra to share. */}
+        {answers.kind !== "BUILD" && toggle("feeling", "Also share the feeling")}
+        {answers.kind !== "BUILD" && toggle("old", "Also share what I usually do")}
+        {toggle("gap", answers.kind === "BUILD" ? "Also share what could get in the way" : "Also share what makes it hard")}
       </div>
 
       <div className="mt-6">

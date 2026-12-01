@@ -50,7 +50,7 @@ export default async function CoachParticipant({ params, searchParams }: { param
   const s = new Set(v.scopes);
   const flags = attentionFlags(v);
   const pk = v.profile?.priorityPillar as PillarKey | undefined;
-  const stripPillar = ((v.cycle?.pillar ?? pk ?? "F") as PillarKey);
+  const stripPillar = ((v.cycle?.pillar || pk || "F") as PillarKey);
   const scores = v.assessment ? scoresFrom(v.assessment) : null;
   const pos = v.cycle ? cyclePosition(v.cycle.startDate) : null;
   const week = v.cycle && pos ? cycleWeeks(v.cycle.template, pack).weeks[pos.week - 1] : null;

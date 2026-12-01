@@ -56,7 +56,7 @@ export function briefContext(v: View, work: Work, pack: Awaited<ReturnType<typeo
   if (v.cycle) {
     const pos = cyclePosition(v.cycle.startDate);
     const week = cycleWeeks(v.cycle.template, pack).weeks[pos.week - 1];
-    L.push(`Current 30 days: rule ${v.cycle.pillar}${v.cycle.focus ? `, focus "${v.cycle.focus}"` : ""}, day ${pos.day} of 30, week ${pos.week}${week?.phase ? ` (${week.phase})` : ""}${v.cycle.seasonMonth ? `, season month ${v.cycle.seasonMonth} of 3` : ""}${v.cycle.decision ? `, day 30 decision: ${v.cycle.decision}` : ""}`);
+    L.push(`Current 30 days: ${v.cycle.title ? `"${v.cycle.title}"` : "a focus"}${v.cycle.pillar ? `, rule ${v.cycle.pillar}` : ""}${v.cycle.focus ? `, focus "${v.cycle.focus}"` : ""}, day ${pos.day} of 30, week ${pos.week}${week?.phase ? ` (${week.phase})` : ""}${v.cycle.seasonMonth ? `, season month ${v.cycle.seasonMonth} of 3` : ""}${v.cycle.decision ? `, day 30 decision: ${v.cycle.decision}` : ""}`);
   }
   const recent = since ? v.practice.filter((p) => new Date(`${p.date}T12:00:00`) > since) : v.practice.slice(0, 14);
   const withStatus = recent.filter((p) => p.status);

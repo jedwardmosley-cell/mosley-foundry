@@ -10,7 +10,7 @@ import { getJourney, JOURNEY_STEPS } from "@/lib/journey";
 import { db } from "@/lib/db";
 import { aiAvailable } from "@/lib/ai";
 import { FORGE_LINES } from "@/content/forgeLines";
-import { SETUP_STEPS, FIRST_GUESS, AI_FEELING_NOTE, WHO_FINDS_OUT, FINDS_OUT_ROLES, MENTEE_ROLES, buildPlan } from "@/content/weekOne";
+import { stepsFor, FIRST_GUESS, AI_FEELING_NOTE, WHO_FINDS_OUT, FINDS_OUT_ROLES, MENTEE_ROLES, buildPlan } from "@/content/weekOne";
 import { RELATIONSHIP_ROLES } from "@/content/program";
 import { saveSetupStep, savePlan, addFindsOutPerson } from "@/app/actions/weekOne";
 import { PillarMark, PILLAR_FILL } from "@/components/ui";
@@ -20,10 +20,10 @@ import { SetupShare } from "@/components/SetupShare";
 
 export const metadata = { title: "Focus setup" };
 
-const TOTAL = SETUP_STEPS.length + 2; // five questions, the plan, and who finds out
 
 /**
- * Week 1 setup: five screens, one question each, then the plan, then "Who finds out?".
+ * Week 1 setup: one question per screen (five to change how I respond, four to build or do something),
+ * then the plan, then "Who finds out?".
  * Every answer is private. Sending the plan to someone completes setup.
  */
 export default async function WeekOneSetup({ searchParams }: { searchParams: Promise<{ step?: string }> }) {
@@ -40,11 +40,14 @@ export default async function WeekOneSetup({ searchParams }: { searchParams: Pro
     db.relationship.findMany({ where: { ownerId: u.id, active: true }, orderBy: { createdAt: "asc" }, select: { id: true, name: true, role: true, email: true } }),
   ]);
   const ai = aiAvailable() && profile?.aiEnabled !== false;
-  const n = step === "plan" ? 6 : step === "share" ? 7 : Math.min(Math.max(Number(step) || 1, 1), 5);
+  const steps = stepsFor(cycle.kind);
+  const Q = steps.length;
+  const TOTAL = Q + 2; // the questions, the plan, and who finds out
+  const n = step === "plan" ? Q + 1 : step === "share" ? Q + 2 : Math.min(Math.max(Number(step) || 1, 1), Q);
   // In the kickoff, setup is step 3 of 4 and shows the kickoff's own bar, so there is one progress bar, not two.
   const journey = await getJourney(u.id);
   const kickoff = journey.current !== null;
-  const where = n <= 5 ? `question ${n} of 5` : n === 6 ? "your plan" : "who finds out";
+  const where = n <= Q ? `question ${n} of ${Q}` : n === Q + 1 ? "your plan" : "who finds out";
   const bar = kickoff ? (
     <>
       <ol className="mb-3 grid grid-cols-4 gap-1.5" aria-label="Setup steps">
@@ -58,18 +61,18 @@ export default async function WeekOneSetup({ searchParams }: { searchParams: Pro
   ) : (
     <>
       <div className="flex items-center justify-between text-sm text-ink-mute">
-        <span>Focus setup{n <= 5 ? `, question ${n} of 5` : ""}</span>
+        <span>Focus setup{n <= Q ? `, question ${n} of ${Q}` : ""}</span>
         <Link href="/dashboard" className="hover:text-ink">Finish later</Link>
       </div>
       <div className="mt-2 mb-8 flex gap-1" aria-hidden>{Array.from({ length: TOTAL }, (_, i) => <span key={i} className={`h-1 flex-1 rounded-full ${i < n ? "bg-navy" : "bg-ink/[0.08]"}`} />)}</div>
     </>
   );
-  const back = n > 1 ? `/cycle/setup?step=${n - 1 === 6 ? "plan" : n - 1}` : "/cycle";
+  const back = n > 1 ? `/cycle/setup?step=${n - 1 === Q + 1 ? "plan" : n - 1}` : "/cycle";
 
-  // Screens 1 to 5: one question each.
-  if (n <= 5) {
-    const s = SETUP_STEPS[n - 1];
-    const next = n < 5 ? `/cycle/setup?step=${n + 1}` : "/cycle/setup?step=plan";
+  // One question per screen.
+  if (n <= Q) {
+    const s = steps[n - 1];
+    const next = n < Q ? `/cycle/setup?step=${n + 1}` : "/cycle/setup?step=plan";
     const tone = s.show === "E" || s.show === "G" ? ({ "--pc": `var(${PILLAR_FILL[s.show].cssVar})` } as CSSProperties) : undefined;
     const lineFor = (k: "E" | "G") => profile?.[FORGE_LINES.find((l) => l.pillar === k)!.field] ?? "";
     return (
@@ -83,7 +86,7 @@ export default async function WeekOneSetup({ searchParams }: { searchParams: Pro
             <div className="mb-8 rounded-2xl bg-ink/[0.04] px-4 py-4">
               <p className="text-sm text-ink-mute">You said you want to work on</p>
               <p className="mt-1.5 flex items-start gap-2.5 font-serif text-[20px] leading-snug text-heading"><PillarMark k={cycle.pillar as PillarKey} size="sm" />&ldquo;{focusTitle(cycle)}&rdquo;</p>
-              <p className="mt-3 text-[15px] text-ink-soft">Five short questions turn that into a plan. Start with the moment it matters.</p>
+              <p className="mt-3 text-[15px] text-ink-soft">{cycle.kind === "BUILD" ? "Four short questions turn that into a plan. Start with what day 30 looks like." : "Five short questions turn that into a plan. Start with the moment it matters."}</p>
             </div>
           ) : (
             <p className="mb-6 flex items-center gap-2 text-sm text-ink-mute"><PillarMark k={cycle.pillar as PillarKey} size="sm" /><span className="line-clamp-1">You said: &ldquo;{focusTitle(cycle)}&rdquo;</span></p>
@@ -118,7 +121,7 @@ export default async function WeekOneSetup({ searchParams }: { searchParams: Pro
   }
 
   // The plan, built from the answers. The client can change the wording.
-  if (n === 6) {
+  if (n === Q + 1) {
     const draft = cycle.plan || buildPlan(cycle);
     return (
       <article className="max-w-xl">
@@ -133,7 +136,7 @@ export default async function WeekOneSetup({ searchParams }: { searchParams: Pro
               <span className="chip mt-2">{FIRST_GUESS}</span>
             </>
           ) : (
-            <p className="mt-3 text-[15px] text-ink-soft">Answer when it happens and what you'll do instead first. <Link href="/cycle/setup?step=1" className="btn-link">Go to the first question</Link></p>
+            <p className="mt-3 text-[15px] text-ink-soft">{cycle.kind === "BUILD" ? "Answer what day 30 looks like and what you'll do each week first." : "Answer when it happens and what you'll do instead first."} <Link href="/cycle/setup?step=1" className="btn-link">Go to the first question</Link></p>
           )}
           <div className="mt-10 flex items-center justify-between">
             <Link href={back} className="text-[15px] btn-link">Back</Link>

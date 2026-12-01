@@ -13,7 +13,7 @@ import { activeSeason, nextMonth } from "@/lib/season";
 import { DAY30_DECISIONS, DAY30_CHOICES, CHECKIN_STATUS, SEASON_LENGTH } from "@/content/program";
 import { addDays, fmt, ymd } from "@/lib/dates";
 import type { PillarKey } from "@/content/types";
-import { PageHeader, Card, PillarMark, Empty, Field, Source, PILLAR_FILL } from "@/components/ui";
+import { PageHeader, Card, PillarMark, Empty, Field, Source, PILLAR_FILL, fillFor } from "@/components/ui";
 import { Submit } from "@/components/Submit";
 
 export const metadata = { title: "30-Day Cycle" };
@@ -42,7 +42,7 @@ export default async function CyclePage({ searchParams }: { searchParams: Promis
   }
   const { weeks, decide } = cycleWeeks(cycle.template, pack);
   const pos = cyclePosition(cycle.startDate);
-  const p = pack.pillars.find((x) => x.key === (cycle.pillar as PillarKey))!;
+  const p = pack.pillars.find((x) => x.key === (cycle.pillar as PillarKey)) ?? { key: "" as PillarKey, name: "" };
   const [checkIns, journey] = await Promise.all([checkInsFor(cycle), getJourney(u.id)]);
   // The daily check-in opens after the kickoff, so until then this page points to the next kickoff step.
   const kickoffStep = journey.current ? JOURNEY_STEPS.findIndex((st) => st.key === journey.current) + 1 : 0;
@@ -94,7 +94,7 @@ export default async function CyclePage({ searchParams }: { searchParams: Promis
             const date = ymd(addDays(cycle.startDate, i));
             const c = byDate.get(date);
             const isToday = i + 1 === pos.day && !pos.finished;
-            const tone = c?.status === "DONE" ? `${PILLAR_FILL[p.key].full} text-white` : c?.status === "PARTIAL" ? `${PILLAR_FILL[p.key].part} text-ink` : c?.status === "NOT_YET" ? "bg-line" : "bg-surface";
+            const tone = c?.status === "DONE" ? `${fillFor(p.key).full} text-white` : c?.status === "PARTIAL" ? `${fillFor(p.key).part} text-ink` : c?.status === "NOT_YET" ? "bg-line" : "bg-surface";
             return <span key={i} title={`Day ${i + 1}${c ? `: ${CHECKIN_STATUS[c.status as keyof typeof CHECKIN_STATUS]}` : ""}`} className={`aspect-square rounded-md border border-line text-[10px] flex items-center justify-center ${tone} ${isToday ? "ring-2 ring-heading/40" : ""}`}>{i + 1}</span>;
           })}
         </div>
@@ -184,14 +184,14 @@ export default async function CyclePage({ searchParams }: { searchParams: Promis
   );
 }
 
-function PastCycles({ past }: { past: { id: string; pillar: string; startDate: Date; status: string; decision: string }[] }) {
+function PastCycles({ past }: { past: { id: string; pillar: string; title: string; startDate: Date; status: string; decision: string }[] }) {
   return (
     <Card className="mt-6">
       <p className="eyebrow">Earlier cycles</p>
       <ul className="mt-2 divide-y divide-line">
         {past.map((c) => (
           <li key={c.id} className="py-2 flex justify-between text-[15px]">
-            <span>{c.pillar}, {fmt(c.startDate, { month: "short", day: "numeric", year: "numeric" })}</span>
+            <span>{c.title || c.pillar}, {fmt(c.startDate, { month: "short", day: "numeric", year: "numeric" })}</span>
             <span className="muted text-sm">{c.status === "COMPLETED" ? DAY30_DECISIONS[c.decision as keyof typeof DAY30_DECISIONS] ?? "Completed" : "Stopped"}</span>
           </li>
         ))}
