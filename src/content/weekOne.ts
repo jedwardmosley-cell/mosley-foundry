@@ -1,6 +1,6 @@
 /**
  * WEEK 1 SETUP: the plan for a development opportunity. One question per screen, then the plan,
- * then "Who finds out?". Weeks 2 to 4 come back to the same answers. Build-team wording from the
+ * then "Who knows your plan?". Weeks 2 to 4 come back to the same answers. Build-team wording from the
  * author's brief: DRAFT FOR AUTHOR REVIEW.
  *
  * Every new opportunity uses PLAN_STEPS: four questions that fit any opportunity, whether it is something
@@ -38,12 +38,12 @@ export const stepsFor = (kind: string | null | undefined) => (isPlan(kind) ? PLA
 export const FIRST_GUESS = "First guess";
 export const AI_FEELING_NOTE = "Help me with this offers words you might use. It never names the feeling for you.";
 export const WHO_FINDS_OUT = {
-  title: "Who finds out?",
-  hint: "Pick at least one person. Setup is done when someone knows.",
-  empty: "When you don't do what you said, who finds out?",
+  title: "Who knows your plan?",
+  hint: "Pick at least one person. They know what you said you'd do, check on you, tell you the truth and notice the wins. Setup is done when someone knows.",
+  empty: "Who knows what you said you'd do, and checks on you?",
   emptyHint: "My people is empty. Add one person now. They don't need the app. You'll send them your plan by text or email.",
 };
-/** The roles that can be the one who finds out. */
+/** The roles that can be the one who knows your plan. */
 export const FINDS_OUT_ROLES = ["ACCOUNTABILITY_PARTNER", "MENTOR", "COACH", "GROUP"] as const;
 export const MENTEE_ROLES = ["MENTEE", "DIRECT_REPORT"] as const;
 
@@ -91,7 +91,7 @@ export function buildPlan(a: { situation: string; feeling: string; newResponse: 
   return `When ${s}${f ? ` and I feel ${f}` : ""}, I will ${r}.`;
 }
 
-/** The default message to the person who finds out: what I'm working on and what I'll do. The rest is the client's choice. */
+/** The default message to the person who knows your plan: what I'm working on and what I'll do. The rest is the client's choice. */
 export function shareMessage(a: { situation: string; newResponse: string; feeling?: string; oldResponse?: string; gap?: string; ifThen?: string; kind?: string; title?: string }, add: { feeling?: boolean; old?: boolean; gap?: boolean } = {}) {
   if (isPlan(a.kind)) {
     const d = lower(a.situation), w = noIWill(a.newResponse), t = noIWill(a.ifThen ?? "");
@@ -151,7 +151,7 @@ export function aiPrompt(a: { app: string; url: string; role?: string; statement
     "- When what gets in the way shows up, remind me what I said I'd do then.",
     "- Don't rewrite my statement or my plan, and don't add new goals. If I want to change them, tell me to change them in the app.",
     `- You don't keep my record. The app does. End each conversation by sending me back to ${a.app} to check in for the day, and once a week to do my look back: ${a.url}`,
-    "- One person checks on me. If I've gone quiet for a few days, tell me to contact them.",
+    "- One person knows my plan and checks on me. Remind me to tell them the wins as well as the misses, and if I've gone quiet for a few days, tell me to contact them.",
   ];
   return out.join("\n");
 }

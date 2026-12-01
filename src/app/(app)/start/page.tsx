@@ -35,7 +35,7 @@ export const metadata = { title: "Getting started" };
 const STEP_COPY = [
   { title: WHO_TITLE, intro: "The seat of full ownership. Three parts." },
   { title: "Where I am", intro: "Rate yourself on the five rules as the person you just described. This is the work to sit with." },
-  { title: "Choose your development opportunity", intro: "The one thing you'll work on for the next 30 days to live out My statement. Four short questions turn it into a plan, and one person finds out." },
+  { title: "Choose your development opportunity", intro: "The one thing you'll work on for the next 30 days to live out My statement. Four short questions turn it into a plan, and one person knows it and checks on you." },
   { title: "Build your system", intro: "Discipline by Design is the structure around your development opportunity. Three pieces, one screen each: a daily routine, a weekly planning time and an accountability partner. Your daily check-in opens once they're in place." },
 ];
 

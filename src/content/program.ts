@@ -37,7 +37,7 @@ export type PathwayKey = keyof typeof PATHWAYS;
 export const BLUEPRINT_AREAS = [
   { key: "ROUTINES", label: "Personal commitments and routines", inventory: "Daily", hint: "What happens before the world starts making demands?" },
   { key: "WEEKLY", label: "Weekly planning and reflection", inventory: "Weekly", hint: "One appointment to decide what matters, one to look back." },
-  { key: "ACCOUNTABILITY", label: "Named accountability partners", inventory: null, hint: "When you don't do what you said, who finds out?" },
+  { key: "ACCOUNTABILITY", label: "Named accountability partners", inventory: null, hint: "Who knows what you said you'd do, checks on you and tells you the truth?" },
   { key: "MENTORING", label: "Mentors and coaching relationships", inventory: "Your mentor", hint: "Someone further up the road, and someone on the road with you now." },
   { key: "MENTEES", label: "Mentees and people I develop", inventory: "Your mentee", hint: "Somebody coming up behind you that you're pouring into." },
   { key: "GROUPS", label: "Growth-oriented groups and communities", inventory: "Your groups", hint: "People pointed toward growth instead of just relief." },
@@ -147,7 +147,7 @@ export type CycleWeek = { week: number; phase: string; work: string; status: Con
  *          weekly work below is the brief's description and is marked "brief".
  */
 export const NIRS_WEEKS: CycleWeek[] = [
-  { week: 1, phase: "Set it up", work: "Name the opportunity, write the plan, and tell the person who finds out.", status: "brief" },
+  { week: 1, phase: "Set it up", work: "Name the opportunity, write the plan, and share it with the person who checks on you.", status: "brief" },
   { week: 2, phase: "Get it going", work: "Do what you said. Notice whether it is happening.", status: "brief" },
   { week: 3, phase: "Clear the way", work: "Work on what gets in the way. Ask for feedback.", status: "brief" },
   { week: 4, phase: "Make it last", work: "Set the routines, relationships and structures that keep it going after day 30.", status: "brief" },

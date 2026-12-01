@@ -7,7 +7,7 @@ import { ShareSend } from "./ShareSend";
 type Person = { id: string; name: string; role: string; email: string | null };
 type Answers = { situation: string; feeling: string; oldResponse: string; newResponse: string; gap: string; ifThen?: string; kind?: string; title?: string };
 
-/** "Who finds out?": pick one person, read the message, choose what else to share, then send. */
+/** "Who knows your plan?": pick one person, read the message, choose what else to share, then send. */
 export function SetupShare({ people, mentees, answers, plan, initial, doneHref = "/dashboard?setup=done" }: {
   people: Person[]; mentees: Person[]; answers: Answers; plan: string;
   initial: { to: string | null; feeling: boolean; old: boolean; gap: boolean };
@@ -30,7 +30,7 @@ export function SetupShare({ people, mentees, answers, plan, initial, doneHref =
   return (
     <div>
       <fieldset>
-        <legend className="sr-only">Who finds out</legend>
+        <legend className="sr-only">Who knows my plan</legend>
         <div className="space-y-2">
           {people.map((p) => (
             <label key={p.id} className="cursor-pointer block">

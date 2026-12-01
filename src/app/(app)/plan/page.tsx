@@ -100,9 +100,9 @@ export default async function PlanPage() {
                 {stepsFor(cycle.kind).filter((s) => cycle[s.field]).map((s) => (
                   <div key={s.field}><dt className="text-xs text-ink-mute">{s.label}</dt><dd className="text-[15px]">{cycle[s.field]}</dd></div>
                 ))}
-                <div><dt className="text-xs text-ink-mute">Who finds out</dt><dd className="text-[15px]">{partner?.name ?? "Nobody yet"}</dd></div>
+                <div><dt className="text-xs text-ink-mute">Who knows my plan</dt><dd className="text-[15px]">{partner?.name ?? "Nobody yet"}</dd></div>
               </dl>
-              {!cycle.setupDoneAt && <p className="mt-3 text-[15px] text-link">Finish the plan and tell the person who finds out</p>}
+              {!cycle.setupDoneAt && <p className="mt-3 text-[15px] text-link">Finish the plan and share it with one person</p>}
             </>
           ) : <Todo>Choose the one thing you&apos;ll work on for the next 30 days to live out My statement.</Todo>}
         </Part>

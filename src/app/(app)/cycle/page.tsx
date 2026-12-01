@@ -83,7 +83,7 @@ export default async function CyclePage({ searchParams }: { searchParams: Promis
         <Link href={`/cycle/setup?step=${setupStep(cycle)}`} className="card mb-5 flex items-center gap-4 !py-5 transition hover:-translate-y-0.5">
           <span className="flex-1">
             <span className="block text-[16px] font-medium text-heading">{cycle.situation ? "Finish your week 1 setup" : "Start your week 1 setup"}</span>
-            <span className="block text-sm text-ink-soft">A few short questions, then your plan, and who finds out.</span>
+            <span className="block text-sm text-ink-soft">A few short questions, then your plan, then share it with one person.</span>
           </span>
           <span aria-hidden className="text-ink-mute">›</span>
         </Link>

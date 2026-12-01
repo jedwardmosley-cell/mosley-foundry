@@ -39,7 +39,7 @@ export async function savePlan(fd: FormData) {
   redirect("/cycle/setup?step=share");
 }
 
-/** Adds someone to My people from the "Who finds out?" step. */
+/** Adds someone to My people from the "Who knows your plan?" step. */
 export async function addFindsOutPerson(fd: FormData) {
   const u = await requireUser("PARTICIPANT");
   const d = parse(z.object({ name: z.string().trim().min(1, "Enter a name").max(120), role: z.enum(FINDS_OUT_ROLES) }), fd);

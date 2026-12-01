@@ -247,7 +247,7 @@ export async function startCycle(fd: FormData) {
   await db.developmentCycle.create({
     data: { userId: u.id, role, slot, title: title || last?.title || "", source: from, seasonId: s.seasonId, seasonMonth: s.seasonMonth, pillar: d.pillar, kind: last?.kind ?? d.kind, focus: carried.newResponse || d.focus, template: d.template, startDate: d.startDate ? new Date(d.startDate + "T00:00:00") : new Date(new Date().toDateString()), ...carried },
   });
-  // Week 1 setup comes next: the situation, the feeling, the old and new response, the gap, then who finds out.
+  // Week 1 setup comes next: the situation, the feeling, the old and new response, the gap, then who knows your plan.
   void next;
   redirect("/cycle/setup?step=1");
 }

@@ -82,12 +82,12 @@ export function reviewSets(): ReviewSet[] {
       groups: [{ label: "Sources", items: Object.values(FEEDBACK_SOURCES) }, { label: "Wording", items: Object.values(FEEDBACK_COPY) }],
     },
     {
-      key: "weekone", title: "30 days: week 1 setup and who finds out", where: "30 days, week 1 setup, the weekly reflection and day 30", file: "src/content/weekOne.ts", draft: WEEK_ONE_STATUS === "draft",
+      key: "weekone", title: "30 days: week 1 setup and who knows your plan", where: "30 days, week 1 setup, the weekly reflection and day 30", file: "src/content/weekOne.ts", draft: WEEK_ONE_STATUS === "draft",
       groups: [
         { label: "The earlier five questions (for opportunities already started with them)", items: SETUP_STEPS.map((x) => `${x.label}: ${x.question} ${x.hint}`) },
         { label: "The four questions, for any development opportunity", items: PLAN_STEPS.map((x) => `${x.label}: ${x.question} ${x.hint}`) },
         { label: "Help me with this, on the feeling", items: [AI_FEELING_NOTE] },
-        { label: "Who finds out?", items: [WHO_FINDS_OUT.title, WHO_FINDS_OUT.hint, `When My people is empty: ${WHO_FINDS_OUT.empty} ${WHO_FINDS_OUT.emptyHint}`] },
+        { label: "Who knows your plan?", items: [WHO_FINDS_OUT.title, WHO_FINDS_OUT.hint, `When My people is empty: ${WHO_FINDS_OUT.empty} ${WHO_FINDS_OUT.emptyHint}`] },
         { label: "Weeks 2 to 4", items: Object.values(WEEK_QUESTIONS).map((w) => `${w.title}: ${w.question}`) },
         { label: "Weeks 2 to 4", items: Object.values(WEEK_QUESTIONS_PLAN).map((w) => `${w.title}: ${w.question}`) },
         { label: "Messages, with an example", items: [
