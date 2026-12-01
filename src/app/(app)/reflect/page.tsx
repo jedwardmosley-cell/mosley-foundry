@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 import { getContent } from "@/content";
 import { saveWeekly, skipWeekSend } from "@/app/actions/participant";
 import { cyclePosition } from "@/lib/cycle";
-import { WEEK_QUESTIONS, REAL_CHOICES, WORKING_CHOICES, GAP_CHOICES, FIRST_GUESS, weekMessage } from "@/content/weekOne";
+import { weekQuestionsFor, MOVING_CHOICES, REAL_CHOICES, WORKING_CHOICES, GAP_CHOICES, FIRST_GUESS, weekMessage } from "@/content/weekOne";
 import { ShareSend } from "@/components/ShareSend";
 import { mondayOf, fmt } from "@/lib/dates";
 import { PageHeader, ChapterOpening, Card, Field, Privacy } from "@/components/ui";
@@ -104,9 +104,9 @@ export default async function ReflectPage() {
       {askSend && partner && cycle && lookWeek && (
         <Card className="mb-5">
           <h2 className="h2">Send this to {partner.name.split(" ")[0]}?</h2>
-          <p className="mt-3 rounded-2xl bg-ink/[0.04] px-4 py-3 text-[15px]">{weekMessage(lookWeek, thisWeek as Record<string, string>, cycle.newResponse)}</p>
+          <p className="mt-3 rounded-2xl bg-ink/[0.04] px-4 py-3 text-[15px]">{weekMessage(lookWeek, thisWeek as Record<string, string>, cycle.newResponse, cycle.kind)}</p>
           <div className="mt-4 flex items-center gap-5">
-            <ShareSend message={weekMessage(lookWeek, thisWeek as Record<string, string>, cycle.newResponse)} to={partner.id} email={partner.email} kind={`week${lookWeek}` as "week2" | "week3" | "week4"} label="Send" />
+            <ShareSend message={weekMessage(lookWeek, thisWeek as Record<string, string>, cycle.newResponse, cycle.kind)} to={partner.id} email={partner.email} kind={`week${lookWeek}` as "week2" | "week3" | "week4"} label="Send" />
             <form action={skipWeekSend}><input type="hidden" name="week" value={lookWeek} /><button className="text-[15px] btn-link">Not this week</button></form>
           </div>
         </Card>
@@ -123,9 +123,19 @@ export default async function ReflectPage() {
           {lookWeek && cycle && (
             <section className="space-y-3 border-b border-line/70 pb-6">
               <input type="hidden" name="look_week" value={lookWeek} />
-              <p className="section-label">{WEEK_QUESTIONS[lookWeek].title}, look again</p>
-              <h2 className="font-serif text-[24px] leading-tight text-heading">{WEEK_QUESTIONS[lookWeek].question}</h2>
-              {lookWeek === 2 && (
+              <p className="section-label">{weekQuestionsFor(cycle.kind)[lookWeek].title}, look again</p>
+              <h2 className="font-serif text-[24px] leading-tight text-heading">{weekQuestionsFor(cycle.kind)[lookWeek].question}</h2>
+              {lookWeek === 2 && cycle.kind === "BUILD" && (
+                <>
+                  {/* A build focus: what day 30 looks like, the weekly step, and is it moving. */}
+                  <div className="rounded-2xl bg-ink/[0.04] px-4 py-3 text-[15px]">
+                    <p><span className="block text-xs text-ink-mute">At day 30</span>{cycle.situation}</p>
+                    <p className="mt-2"><span className="block text-xs text-ink-mute">This week&apos;s first step</span>{cycle.oldResponse}</p>
+                  </div>
+                  {seg("look_real", MOVING_CHOICES, thisWeek?.real)}
+                </>
+              )}
+              {lookWeek === 2 && cycle.kind !== "BUILD" && (
                 <>
                   {/* The words as they stand, with the boxes one tap away for when it was something else. */}
                   <div className="rounded-2xl bg-ink/[0.04] px-4 py-3 text-[15px]">
@@ -145,10 +155,10 @@ export default async function ReflectPage() {
               )}
               {lookWeek === 3 && (
                 <>
-                  <p className="rounded-2xl bg-ink/[0.04] px-4 py-3 text-[15px]"><span className="block text-xs text-ink-mute">My new response</span>{cycle.newResponse}</p>
+                  <p className="rounded-2xl bg-ink/[0.04] px-4 py-3 text-[15px]"><span className="block text-xs text-ink-mute">{cycle.kind === "BUILD" ? "My weekly step" : "My new response"}</span>{cycle.newResponse}</p>
                   <p className="section-label">Working?</p>{seg("look_working", WORKING_CHOICES, thisWeek?.working)}
-                  <p className="rounded-2xl bg-ink/[0.04] px-4 py-3 text-[15px]"><span className="block text-xs text-ink-mute">The gap</span>{cycle.gap}</p>
-                  <p className="section-label">The gap is</p>{seg("look_gap", GAP_CHOICES, thisWeek?.gap)}
+                  <p className="rounded-2xl bg-ink/[0.04] px-4 py-3 text-[15px]"><span className="block text-xs text-ink-mute">{cycle.kind === "BUILD" ? "What could get in the way" : "The gap"}</span>{cycle.gap}</p>
+                  <p className="section-label">{cycle.kind === "BUILD" ? "What's in the way is" : "The gap is"}</p>{seg("look_gap", GAP_CHOICES, thisWeek?.gap)}
                   <textarea name="look_note" aria-label="Note" placeholder="Anything to add? (optional)" defaultValue={String(thisWeek?.note ?? "")} className="textarea !min-h-[64px]" maxLength={1500} />
                 </>
               )}

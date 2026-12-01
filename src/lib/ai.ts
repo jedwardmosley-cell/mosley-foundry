@@ -120,7 +120,7 @@ export async function participantContext(userId: string) {
     lines.push(`Latest Where I am check (their own answers against their own lines, ${assessment.completedAt.toDateString()}): ${(["F", "O", "R", "G", "E"] as const).map((k) => `${k} ${positionWord(s[k])}`).join(", ")}`);
   } else lines.push("No Where I am check completed yet.");
   for (const g of goals) lines.push(`Goal ${g.pillar}${g.isPriority ? " (priority)" : ""}: now "${g.whereNow}" / want "${g.whereWant}"`);
-  if (cycle) lines.push(`Active 30-day cycle started ${cycle.startDate.toDateString()} on rule ${cycle.pillar}${cycle.focus ? `, focus: ${cycle.focus}` : ""}`);
+  if (cycle) lines.push(`Active 30-day cycle started ${cycle.startDate.toDateString()}${cycle.pillar ? ` on rule ${cycle.pillar}` : ""}${cycle.focus ? `, focus: ${cycle.focus}` : ""}`);
   if (checkIns.length) lines.push(`Recent check-ins: ${checkIns.map((c) => `${c.date} ${c.status}`).join(", ")}`);
   for (const s of sessions) if (s.commitments) lines.push(`Coaching commitments from ${s.scheduledAt.toDateString()}: ${s.commitments}`);
   for (const e of eqi) lines.push(`EQ-i development priority (participant's own words, no scores): ${e.label}${e.pillar ? `; linked by the participant to FORGE ${e.pillar}` : ""}${e.practice ? `; practice: ${e.practice}` : ""}`);

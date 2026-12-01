@@ -415,7 +415,10 @@ const submitAndWait = async (page: Page, selector: string) => {
     await page.addInitScript(() => { (navigator as unknown as { share: (d: { text: string }) => Promise<void> }).share = async () => {}; });
     await page.goto(`${BASE}/cycle/new`);
     assert.equal(await page.locator('input[name="focus"][type="text"]').count(), 0, "the behavior box is gone: week 1 setup names it");
-    assert.ok(await page.locator('input[name="pillar"][value="E"]').isChecked(), "ideas start from the lowest score");
+    // the focus starts from My statement; a line is optional, so none is picked for you
+    await page.locator("form >> text=My statement").first().waitFor();
+    assert.ok(await page.locator('input[name="pillar"][value=""]').isChecked(), "no line is picked for you");
+    await page.locator("label", { hasText: "Change how I respond" }).click();
     assert.equal(await page.locator("text=watch area").count(), 0, "no watch area");
     await page.fill('input[name="title"]', "Stay curious when my decisions get challenged");
     await page.click('button:has-text("Start my 30 days")');
@@ -473,12 +476,26 @@ const submitAndWait = async (page: Page, selector: string) => {
     assert.equal(await page.locator("text=One move this week").count(), 0, "one move is folded into My focus");
     // a second focus fills slot 2; a third has to replace one
     await page.goto(`${BASE}/cycle/new`);
-    assert.ok(await page.locator('input[name="pillar"][value="O"]').isChecked(), "a second focus starts from the lowest rule not already in use");
+    // a focus driven by My statement: build or do something, with its line as an optional tag and ideas for the seat
     await page.locator('label:has(input[name="pillar"][value="G"])').click();
-    await page.waitForSelector("text=Ideas for Growth Oriented");
-    assert.equal(await page.locator("text=Ideas for Outcome Aware").count(), 0, "the ideas follow the rule picked");
-    await page.fill('input[name="title"]', "Give my team the full picture, early");
+    await page.locator('summary:has-text("Ideas")').first().click();
+    await page.waitForSelector("text=For your seat");
+    await page.waitForSelector("text=For Growth Oriented");
+    assert.ok(await page.locator('input[name="kind"][value="BUILD"]').isChecked(), "build or do something is the default");
+    await page.fill('input[name="title"]', "Revamp how we run our team meetings");
     await Promise.all([page.waitForURL(/\/cycle\/setup\?step=1$/), page.click('button:has-text("Start my 30 days")')]);
+    // four questions for a build focus: day 30, this week, each week, what could get in the way
+    await page.waitForSelector("text=question 1 of 4");
+    await page.waitForSelector("text=What does it look like at day 30?");
+    const build = ["Thirty-minute meetings with a decision log", "Send the team a new agenda template", "Run one meeting the new way", "Old habits of side conversations"];
+    for (let i = 0; i < 4; i++) {
+      await page.fill('textarea[name="value"]', build[i]);
+      await Promise.all([page.waitForURL(i < 3 ? new RegExp(`step=${i + 2}$`) : /step=plan$/), page.click('button:has-text("Next")')]);
+    }
+    assert.equal(await page.inputValue('textarea[name="plan"]'), "By day 30: thirty-minute meetings with a decision log. Each week I will run one meeting the new way, starting with this: send the team a new agenda template.");
+    const buildFocus = await db.developmentCycle.findFirstOrThrow({ where: { user: { email }, status: "ACTIVE", slot: 2 } });
+    assert.equal(buildFocus.kind, "BUILD");
+    assert.equal(buildFocus.pillar, "G");
     const two = await db.developmentCycle.findMany({ where: { user: { email }, status: "ACTIVE" }, orderBy: { slot: "asc" } });
     assert.deepEqual(two.map((c) => c.slot), [1, 2]);
     await page.goto(`${BASE}/cycle/new`);
@@ -765,8 +782,9 @@ const submitAndWait = async (page: Page, selector: string) => {
     await g.addInitScript(() => { (navigator as unknown as { share: () => Promise<void> }).share = async () => {}; });
     await g.reload();
     await g.fill('input[name="title"]', "Stay curious when my decisions get challenged");
-    assert.ok(await g.locator('input[name="pillar"][value="E"]').isChecked(), "starts from the lowest score");
-    await Promise.all([g.waitForURL(/\/cycle\/setup\?step=1$/), g.click('button:has-text("Next: five short questions")')]);
+    assert.ok(await g.locator('input[name="pillar"][value="E"]').isChecked(), "Make it my focus carries its line in, as an optional tag");
+    await g.locator("label", { hasText: "Change how I respond" }).click();
+    await Promise.all([g.waitForURL(/\/cycle\/setup\?step=1$/), g.click('button:has-text("Next")')]);
     await g.waitForSelector("text=Step 3 of 4, question 1 of 5");
     await doSetup(g, "Pat Partner", "Pause before I answer", "**/start?step=4");
     // 4. build the system, one screen each: a daily routine, a weekly planning time, an accountability partner

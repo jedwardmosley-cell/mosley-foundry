@@ -7,7 +7,7 @@ export async function activeSeason(userId: string) {
   return db.season.findFirst({
     where: { userId, status: "ACTIVE" },
     orderBy: { startedAt: "desc" },
-    include: { cycles: { orderBy: { startDate: "asc" }, select: { id: true, pillar: true, focus: true, status: true, seasonMonth: true, startDate: true, decision: true } } },
+    include: { cycles: { orderBy: { startDate: "asc" }, select: { id: true, pillar: true, title: true, kind: true, focus: true, status: true, seasonMonth: true, startDate: true, decision: true } } },
   });
 }
 

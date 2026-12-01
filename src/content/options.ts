@@ -78,3 +78,22 @@ export const CADENCES = [
   { days: 30, label: "Every month" },
   { days: 90, label: "Every quarter" },
 ];
+
+/**
+ * 30-day focus ideas by seat (the keys from seatKey in identityExamples.ts), driven by My statement rather than one rule.
+ * A mix of "build or do something" and "change how I respond". Shown under the focus box. Build-team draft, for author review.
+ */
+export const FOCUS_IDEAS_STATUS: "draft" | "approved" = "draft";
+export const FOCUS_IDEAS: Record<string, string[]> = {
+  parent: ["Make time with my kids four evenings a week", "One-on-one time with each of my kids every week", "Stay calm when the morning falls apart", "Phones away at dinner"],
+  pastor: ["Lead a small group", "Raise up two new leaders", "Visit one family a week", "Listen fully before I answer criticism"],
+  owner: ["Revamp our operating model", "Hand off one thing I still do myself", "Build a weekly numbers review with my team", "Stay calm when cash gets tight"],
+  manager: ["Have a real one-on-one with each person every week", "Delegate one decision I keep making myself", "Run shorter, clearer team meetings", "Pause before I answer when a decision gets challenged"],
+  project: ["Get the project back on schedule", "Set up a weekly risk review", "Bring bad news early instead of late", "Stay calm on deadline"],
+  coach: ["Fill my practice with the right clients", "Get feedback after every session", "Write my coaching approach on one page", "Stay curious when a client pushes back"],
+  employee: ["Finish the project I keep putting off", "Ask my manager for feedback every Friday", "Learn one skill the next role needs", "Keep my voice even when things get tense"],
+  teacher: ["Check in with one quiet student every day", "Try one new way to teach a hard unit", "Leave school at a set time three days a week", "Stay calm when the room gets loud"],
+  nurse: ["Train a new grad on our unit", "Take my full break every shift", "Speak up early when something feels off", "Leave the shift at the door when I get home"],
+  sales: ["Ask every client for one referral", "Call ten past clients just to check in", "Review every lost deal and learn one thing", "Make the next call after a no"],
+  general: ["Make time for the people who matter most", "Start the thing I keep putting off", "Build a morning that sets up the day", "Pause before I react when the day gets hard"],
+};

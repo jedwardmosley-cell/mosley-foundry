@@ -4,7 +4,7 @@ import { cyclePosition } from "./cycle";
 import { scheduleOf, daysToText, timeToText } from "./schedule";
 import { localNow, WEEKLY_SLOTS, type WeeklySlot, type WeeklyDigest } from "./reminders";
 import { NIRS_WEEKS } from "@/content/program";
-import { WEEK_QUESTIONS } from "@/content/weekOne";
+import { weekQuestionsFor } from "@/content/weekOne";
 
 /** Noon UTC on a YYYY-MM-DD day, plus n days: safe date arithmetic whatever the server's time zone. */
 const dayAt = (ymd: string, n = 0) => new Date(Date.UTC(+ymd.slice(0, 4), +ymd.slice(5, 7) - 1, +ymd.slice(8, 10) + n, 12));
@@ -21,7 +21,7 @@ export async function weeklyDigestFor(userId: string, name: string, timezone: st
   const weekday = (d: Date) => d.toLocaleDateString("en-US", { weekday: "long", timeZone: timezone });
 
   const [cycle, routines, people, session] = await Promise.all([
-    db.developmentCycle.findFirst({ where: { userId, status: "ACTIVE" }, select: { startDate: true } }),
+    db.developmentCycle.findFirst({ where: { userId, status: "ACTIVE" }, select: { startDate: true, kind: true } }),
     db.commitment.findMany({ where: { userId, active: true, cadence: { in: ["DAILY", "WEEKLY"] } }, orderBy: { createdAt: "asc" }, take: 8 }),
     db.relationship.findMany({ where: { ownerId: userId, active: true, nextCheckIn: { not: null, lt: end } }, select: { name: true, nextCheckIn: true }, orderBy: { nextCheckIn: "asc" }, take: 6 }),
     db.coachingSession.findFirst({ where: { participantId: userId, scheduledAt: { gte: now, lt: end } }, orderBy: { scheduledAt: "asc" }, select: { scheduledAt: true, coach: { select: { name: true } } } }),
@@ -35,7 +35,7 @@ export async function weeklyDigestFor(userId: string, name: string, timezone: st
     if (pos.finished) c = { heading: "Day 30: time to decide what's next" };
     else {
       const phase = NIRS_WEEKS.find((w) => w.week === pos.week)?.phase ?? "";
-      c = { heading: `Week ${pos.week} of your 30 days: ${phase}`, question: pos.week >= 2 ? WEEK_QUESTIONS[pos.week as 2 | 3 | 4].question : undefined };
+      c = { heading: `Week ${pos.week} of your 30 days: ${phase}`, question: pos.week >= 2 ? weekQuestionsFor(cycle.kind)[pos.week as 2 | 3 | 4].question : undefined };
     }
   }
 

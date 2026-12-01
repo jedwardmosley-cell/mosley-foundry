@@ -151,7 +151,7 @@ export function MyStatement({ statement, earlier, ai, hint, saved, n, bare = fal
     <div>
       <label htmlFor="statement" className={bare ? "sr-only" : n ? "section-title" : "label"}>{n ? <span className="step-n">{n}</span> : null}My statement</label>
       <p className="text-[15px] leading-relaxed text-ink-soft mb-3">
-        Now say all five as one: your vision for the next 30 days and beyond. A paragraph, about four to six sentences, starting with I am and said as true today. Don&apos;t just list the five. Find what runs through them and paint the whole picture: where you&apos;re headed, what you notice, who it&apos;s for, how you grow, and who you are when the day gets hard. This is what you&apos;ll see every day, so take your time.
+        FORGE shapes who you are: where you&apos;re going, what you notice, why it matters, how you grow, and who you are when it gets hard. My statement is that person, in your words, claimed as true today. It&apos;s yours to write and yours to live.
       </p>
       {lines.length > 0 && (
         <details className="mb-3 rounded-2xl bg-field px-4 py-3 text-sm" open={!statement}>
