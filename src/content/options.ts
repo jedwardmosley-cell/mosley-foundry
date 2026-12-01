@@ -49,16 +49,16 @@ export const CHECKIN_TAGS: OptionList = { status: "draft", options: [
 
 /** Quick picks for each Vehicle Controls area. */
 export const BLUEPRINT_PICKS: Record<string, OptionList> = {
-  ROUTINES: { status: "draft", basis: "ch10", options: ["Fifteen minutes before the day starts", "Reading", "Journaling", "Prayer or quiet reflection", "Moving my body", "Reading My statement"] },
-  WEEKLY: { status: "draft", basis: "ch10", options: ["Plan the week ahead", "Look back: did I do what I said?", "Check my three signals"] },
-  ACCOUNTABILITY: { status: "draft", options: ["Share My statement with my partner", "Every-other-week check-in call", "Text my partner my focus each Monday"] },
-  MENTORING: { status: "draft", basis: "ch10", options: ["Monthly call with my mentor", "Regular session with my coach", "Bring one crossroads decision to my mentor"] },
-  MENTEES: { status: "draft", basis: "ch10", options: ["Weekly time with someone I am developing", "Teach one thing I am practicing", "Name the potential I see in someone, out loud"] },
-  GROUPS: { status: "draft", basis: "ch10", options: ["Weekly peer group", "Mastermind", "A class or cohort", "Community of practice"] },
-  RELATIONSHIPS: { status: "draft", options: ["Reach out to one person in my circle each week", "Coffee conversation, nothing to ask for", "Thank-you note to someone who helped me"] },
-  LEARNING: { status: "draft", basis: "ch10", options: ["A book I am working through right now", "A course or certification", "A podcast worth becoming like", "Audit my feed"] },
-  LEADERSHIP: { status: "draft", options: ["Every commitment gets an owner, a date, and a follow-up", "Follow up on what my team said they would do", "Delegate one task I am still doing myself"] },
-  REVIEW: { status: "draft", options: ["Quarterly destination check", "Monthly look at the Vehicle Controls", "Re-take the self-assessment every 90 days"] },
+  ROUTINES: { status: "approved", basis: "ch10", options: ["Fifteen minutes before the day starts", "Reading", "Journaling", "Prayer or quiet reflection", "Moving my body", "Reading My statement"] },
+  WEEKLY: { status: "approved", basis: "ch10", options: ["Plan the week ahead", "Look back: did I do what I said?", "Check my three signals"] },
+  ACCOUNTABILITY: { status: "approved", options: ["Share My statement with my partner", "Every-other-week check-in call", "Text my partner my focus each Monday"] },
+  MENTORING: { status: "approved", basis: "ch10", options: ["Monthly call with my mentor", "Regular session with my coach", "Bring one crossroads decision to my mentor"] },
+  MENTEES: { status: "approved", basis: "ch10", options: ["Weekly time with someone I am developing", "Teach one thing I am practicing", "Name the potential I see in someone, out loud"] },
+  GROUPS: { status: "approved", basis: "ch10", options: ["Weekly peer group", "Mastermind", "A class or cohort", "Community of practice"] },
+  RELATIONSHIPS: { status: "approved", options: ["Reach out to one person in my circle each week", "Coffee conversation, nothing to ask for", "Thank-you note to someone who helped me"] },
+  LEARNING: { status: "approved", basis: "ch10", options: ["A book I am working through right now", "A course or certification", "A podcast worth becoming like", "Audit my feed"] },
+  LEADERSHIP: { status: "approved", options: ["Every commitment gets an owner, a date, and a follow-up", "Follow up on what my team said they would do", "Delegate one task I am still doing myself"] },
+  REVIEW: { status: "approved", options: ["Quarterly destination check", "Monthly look at the Vehicle Controls", "Take Where I am again every 90 days"] },
 };
 
 /** Purpose quick picks per relationship role. */
