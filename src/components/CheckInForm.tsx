@@ -32,7 +32,7 @@ export function CheckInForm({ existing, hasCoach, identityLevel, dark = false, c
     <form action={logCheckIn} className="space-y-4">
       {focuses.map((f) => (
         <fieldset key={f.slot}>
-          <legend className={two ? "mb-3 flex w-full items-start gap-2.5" : "sr-only"}>
+          <legend className={two ? "mb-3 flex w-full items-start gap-2.5" : chapter ? "mb-2 font-book italic text-[17px] text-ink-soft" : "sr-only"}>
             {two ? (
               <>
                 <PillarMark k={f.pillar as PillarKey} size="sm" />

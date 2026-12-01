@@ -113,8 +113,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <span className="text-[13px] text-ink-mute">{fmt(new Date(), { weekday: "short", month: "short", day: "numeric" })}</span>
         </p>
         {/* The gauges: the pencil drawing on a light page, the dark version on a dark one. */}
-        <div className="mt-4 -mx-4 sm:mx-0 aspect-[5/2] sm:aspect-[4/1] sm:rounded-2xl bg-ink/10 bg-cover bg-center dark:hidden" style={{ backgroundImage: "url(/chapters/dashboard-light.jpg)" }} role="img" aria-label="The gauges on the dashboard" />
-        <div className="mt-4 -mx-4 sm:mx-0 aspect-[5/2] sm:aspect-[4/1] sm:rounded-2xl bg-ink/10 bg-cover bg-center hidden dark:block" style={{ backgroundImage: "url(/chapters/dashboard-dark.jpg)" }} role="img" aria-label="The gauges on the dashboard" />
+        <div className="mt-4 -mx-4 sm:mx-0 aspect-[16/5] sm:aspect-[4/1] sm:rounded-2xl bg-ink/10 bg-cover bg-center dark:hidden" style={{ backgroundImage: "url(/chapters/dashboard-light.jpg)" }} role="img" aria-label="The gauges on the dashboard" />
+        <div className="mt-4 -mx-4 sm:mx-0 aspect-[16/5] sm:aspect-[4/1] sm:rounded-2xl bg-ink/10 bg-cover bg-center hidden dark:block" style={{ backgroundImage: "url(/chapters/dashboard-dark.jpg)" }} role="img" aria-label="The gauges on the dashboard" />
 
         {kickoff ? (
           <div className="mt-6">
@@ -196,7 +196,26 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         </section>
       )}
 
-      {/* The rest of the page, like the back half of a chapter: the statement as a quote, two readings side by side, then the coach's notes. */}
+      {coachItems.length > 0 && (
+        <section className="mt-8" aria-label="From your coach">
+          <p className="flex items-baseline justify-between"><span className="font-book italic text-[16px] text-ink-soft">From your coach</span><Link href="/coaching" className="text-sm btn-link">Open</Link></p>
+          <ul className="mt-1 divide-y divide-line/50 border-y border-line/70">
+            {coachItems.map((x) => (
+              <li key={x.key}>
+                <Link href={x.href} className="flex items-start gap-4 py-3 transition hover:text-link">
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[12px] font-bold text-gold">{x.kind}</span>
+                    <span className="mt-0.5 block font-book text-[18px] leading-snug text-heading line-clamp-2">{x.text}</span>
+                  </span>
+                  {x.side && <span className="mt-[18px] shrink-0 whitespace-nowrap text-[13px] text-ink-mute">{x.side}</span>}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* The rest of the page, like the back half of a chapter: the statement as a quote, what this week needs, then the system. */}
       <div className="mt-10 border-t border-line/70">
         {/* Who's behind the wheel: a quote from the client's own book. */}
         <Link href="/identity" className="group block py-6">
@@ -222,24 +241,6 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           </section>
         )}
 
-        {coachItems.length > 0 && (
-          <section className="py-5" aria-label="From your coach">
-            <p className="flex items-baseline justify-between"><span className="font-book italic text-[16px] text-ink-soft">From your coach</span><Link href="/coaching" className="text-sm btn-link">Open</Link></p>
-            <ul className="mt-2 divide-y divide-line/50">
-              {coachItems.map((x) => (
-                <li key={x.key}>
-                  <Link href={x.href} className="flex items-start gap-4 py-3 transition hover:text-link">
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-[12px] font-bold text-gold">{x.kind}</span>
-                      <span className="mt-0.5 block font-book text-[18px] leading-snug text-heading line-clamp-2">{x.text}</span>
-                    </span>
-                    {x.side && <span className="mt-[18px] shrink-0 whitespace-nowrap text-[13px] text-ink-mute">{x.side}</span>}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
       </div>
 
       <FaithCheckIn chapter={/dashboard/i} />
