@@ -1,19 +1,19 @@
 /**
- * The FORGE distance check ("Where I am"): how close the driver you were this week is to the person in your own line.
+ * The FORGE distance check ("Where I am"): how close the driver you were this week is to the person in your own statement.
  * Pure logic, shared by the pages, the actions and the tests. Positions are stored 1 to 5 and never shown as numbers.
  */
 import type { PillarKey } from "@/content/types";
 
 export const RULE_ORDER: PillarKey[] = ["F", "O", "R", "G", "E"];
 
-/** How often they were the person in their line this week, as people see it. Index 0 is position 1. Words, never numbers. */
+/** How often they were the person in their statement this week, as people see it. Index 0 is position 1. Words, never numbers. */
 export const POSITIONS = ["Not yet", "Starting", "Sometimes", "Most of the time", "Consistently"] as const;
 export const positionWord = (p: number | null | undefined) => (p && p >= 1 && p <= 5 ? POSITIONS[p - 1] : "");
 
 /** The second question for each rule: name a real moment. */
 export const PROOF_QUESTION: Record<PillarKey, string> = {
   F: "Where did your time actually go this week compared to where you said you're headed? Name one thing.",
-  O: "If someone watched you this week, would they recognize the person in your line? What would they have seen?",
+  O: "If someone watched you this week, would they see what you wrote here? What would they have seen?",
   R: "Think of the day you were most tired this week. Did your reason still pull you, or did you run on willpower? What happened?",
   G: "Name one thing you're still holding onto that the future you has let go of.",
   E: "When did pressure last hit this week? What did you do in the first few minutes?",
@@ -117,7 +117,7 @@ export function partnersSplit(views: PartnerView[] | undefined) {
   return Math.max(...r) - Math.min(...r) >= 2;
 }
 
-/** A few words of their line, to quote back to them. */
+/** A few words of their statement, to quote back to them. */
 export function fewWords(line: string, n = 8) {
   const w = line.trim().replace(/[.!?]+$/, "").split(/\s+/);
   return w.length > n ? `${w.slice(0, n).join(" ")}...` : w.join(" ");
@@ -182,7 +182,7 @@ export const partnerMessageWritten = (name: string, partnerName: string, link: s
   `Hi ${partnerName}, ${name} is working on who they're becoming and asked you for an honest view. It takes about two minutes: ${link}`;
 
 /** The one question the partner answers for each line. */
-export const partnerQuestion = (name: string) => `How often does ${name} look like this person?`;
+export const partnerQuestion = (name: string) => `How often is this true of ${name}?`;
 
 /** One rule, then and now: their answer each time, and which way it moved. */
 export type Movement = { pillar: PillarKey; from: string; to: string; road: "closer" | "same" | "back" };

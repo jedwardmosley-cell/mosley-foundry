@@ -37,7 +37,7 @@ export async function startDistance(fd: FormData) {
   const missing = FORGE_LINES.filter((l) => !String(profile?.[l.field] ?? "").trim());
   if (missing.length) {
     const letters = missing.map((l) => l.pillar).join("");
-    // In the kickoff they go back to the five lines inside the kickoff; elsewhere, to Who I am.
+    // In the kickoff they go back to the five FORGE statements inside the kickoff; elsewhere, to Who I am.
     redirect(fromStart(fd) ? `/start?step=1&part=2&missingLines=${letters}` : `/identity?missingLines=${letters}#forge`);
   }
   const next = String(fd.get("next") ?? "");
@@ -70,7 +70,7 @@ function resumeAt(rules: { pillar: string; position: number | null; evidence: st
   return "rule=E&step=proof";
 }
 
-/** Check 1: how often they were the person in their line this week. */
+/** Check 1: how often they were the person in their statement this week. */
 export async function saveRoad(fd: FormData) {
   const u = await participant();
   const d = parse(z.object({ runId: z.string(), pillar: pillarKey, position: score }), fd);

@@ -10,7 +10,7 @@ import { Picks } from "./Picks";
 /**
  * Choosing a development opportunity, driven by My statement: what you'll work on for 30 days to live it out,
  * in your words. Four questions then turn it into a plan, the same four for any opportunity.
- * Which of the five lines it serves is optional: an opportunity doesn't have to belong to one rule.
+ * Which of the five FORGE statements it serves is optional: an opportunity doesn't have to belong to one rule.
  */
 export function CycleFocusFields({ pillars, initial = "", initialTitle = "", initialFocus = "", statement = "", ideas = [], gap = "" }: {
   pillars: { key: PillarKey; name: string }[]; initial?: PillarKey | ""; initialTitle?: string;
@@ -48,7 +48,7 @@ export function CycleFocusFields({ pillars, initial = "", initialTitle = "", ini
       </div>
 
       <fieldset>
-        <legend className="label">Which of your lines does this serve? <span className="font-sans text-[14px] text-ink-mute">(optional)</span></legend>
+        <legend className="label">Which rule does this serve? <span className="font-sans text-[14px] text-ink-mute">(optional)</span></legend>
         <div className="grid grid-cols-6 gap-2">
           {pillars.map((p) => (
             <label key={p.key} className="cursor-pointer">

@@ -156,7 +156,7 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
           <form action={saveWhoIAm} className="space-y-6">
             <input type="hidden" name="next" value="/start?step=1&part=3" />
             {needLines.length > 0
-              ? <p role="status" className="notice">Where I am measures you against your own lines. Write your {needLines.join(", ")} line{needLines.length > 1 ? "s" : ""} first, then come back.</p>
+              ? <p role="status" className="notice">Where I am measures you against your own FORGE statements. Write your {needLines.join(", ")} line{needLines.length > 1 ? "s" : ""} first, then come back.</p>
               : <p className="text-sm text-ink-soft">Start with F. If you get stuck, save what you have and finish the rest later.</p>}
             <FiveSides own={own} profile={profile} pathway={pathway} role={role} level={identity?.level ?? ""} ai={ai} opening={forge?.intro} guide={forge?.guide?.rules ?? {}} teach={forge?.cards ?? {}} rules={Object.fromEntries(pack.pillars.map((p) => [p.key, p.short]))} faith={pack.faith?.forge ?? {}} />
             <Submit>Save and continue</Submit>
@@ -177,14 +177,14 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
 
       {step === 2 && (
         <Card>
-          {/* Where I am: measured against their own five lines, one rule at a time. */}
+          {/* Where I am: measured against their own five FORGE statements, one rule at a time. */}
           {journey.done.today ? (
             <>
               <p role="status" className="text-[17px] font-medium text-heading">Done. You&apos;ve seen where you are today.</p>
               <Link href={next} className="btn-primary mt-4 mb-6 inline-flex">{nextLabel}</Link>
             </>
           ) : (
-            <p className="mb-5 text-[15px]">This measures you against your own future self: the five lines you just wrote. For each rule, you&apos;ll say how often you were that person this week, and name a real moment from this week. It takes about ten minutes.</p>
+            <p className="mb-5 text-[15px]">This measures you against your own future self: the five FORGE statements you just wrote. For each rule, you&apos;ll say how often it was true of you this week, and name a real moment from this week. It takes about ten minutes.</p>
           )}
           <DistanceStart userId={u.id} from="start" quiet={journey.done.today} />
         </Card>

@@ -18,7 +18,7 @@ type Step = (typeof STEPS)[number];
 
 /**
  * The distance check, one rule at a time (F, O, R, G, E), three checks per rule:
- * how often they were that person this week, and a real moment. The person's own line is at the top of every screen.
+ * how often they were that person this week, and a real moment. The person's own statement is at the top of every screen.
  */
 export default async function DistanceCheck({ params, searchParams }: { params: Promise<{ runId: string }>; searchParams: Promise<{ rule?: string; step?: string; look?: string; from?: string }> }) {
   const u = await requireUser("PARTICIPANT");
@@ -67,14 +67,14 @@ export default async function DistanceCheck({ params, searchParams }: { params: 
       </nav>
 
       <div className="mb-6 rounded-2xl px-4 py-3.5" style={{ background: "rgb(var(--pc) / 0.08)" }}>
-        <p className="section-label" style={{ color: "rgb(var(--pc))" }}>My {k} line</p>
+        <p className="section-label" style={{ color: "rgb(var(--pc))" }}>My {k} statement</p>
         <p className="mt-1.5 font-serif text-[18px] leading-snug text-heading">{rule.line}</p>
       </div>
 
       {step === "road" && (
         <form action={saveRoad}>
           {hidden}
-          <h1 className="font-book text-[28px] leading-[1.15] text-heading text-balance">How often were you this person this week?</h1>
+          <h1 className="font-book text-[28px] leading-[1.15] text-heading text-balance">How often was this true of you this week?</h1>
           <fieldset className="mt-6">
             <legend className="sr-only">How often</legend>
             {/* Five plain answers, from not yet to consistently. Words only, never numbers. */}

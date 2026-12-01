@@ -9,7 +9,7 @@ export const metadata = { title: "An honest view", robots: { index: false, follo
 
 /**
  * The page an accountability partner opens from the text message. No account needed.
- * They see the person's five lines, nothing else, and answer one question for each.
+ * They see the person's five FORGE statements, nothing else, and answer one question for each.
  */
 export default async function PartnerView({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ thanks?: string }> }) {
   const { token } = await params;
@@ -38,7 +38,7 @@ export default async function PartnerView({ params, searchParams }: { params: Pr
           <>
             <h1 className="mt-2 font-book text-[30px] leading-tight text-heading text-balance">{name} asked for your honest view</h1>
             <p className="mt-3 text-[16px] leading-relaxed text-ink-soft">
-              {name} wrote five lines about the person they&apos;re becoming. For each one, say how often {name} looks like that person today. There are no right answers, and it takes about two minutes. Your answers go to {name}.
+              {name} wrote five FORGE statements about the person they&apos;re becoming. For each one, say how often it is true of {name} today. There are no right answers, and it takes about two minutes. Your answers go to {name}.
             </p>
             <form action={answerPartner} className="mt-8 space-y-6">
               <input type="hidden" name="token" value={token} />

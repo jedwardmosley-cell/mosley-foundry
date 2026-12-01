@@ -2,9 +2,13 @@ import type { PathwayKey } from "./program";
 import type { PillarKey } from "./types";
 
 /**
- * FORGE IDENTITY: five identity statements, one per pillar.
+ * FORGE STATEMENTS: five statements, one per rule. Each can run to several sentences.
+ * Each starts with words that fit its rule (the author's choice): F claims who I am, O names what on course
+ * looks like, R gives the reason, G names what the gap asks, E says who I am when it gets hard.
+ * My statement, the one "I am" paragraph, pulls the five together.
  *
- * The questions are the author's.
+ * The questions are the author's, except O, G and E, reworded by the build team to fit the starters:
+ * DRAFT FOR AUTHOR REVIEW.
  * FORGE describes who is behind the wheel. Habits, tasks and techniques belong downstream,
  * in Discipline by Design (see PRACTICE_STARTERS below).
  *
@@ -13,7 +17,7 @@ import type { PillarKey } from "./types";
  *
  * F and R are stored in the old Destination and Why fields, so earlier answers carry over.
  */
-export const FORGE_LINES_STATUS: "draft" | "approved" = "approved";
+export const FORGE_LINES_STATUS: "draft" | "approved" = "draft";
 
 export type LineField = "destination" | "lineO" | "why" | "lineG" | "lineE";
 
@@ -37,16 +41,16 @@ export const FORGE_LINES: ForgeLine[] = [
     question: "Who is the person I'm driving toward?",
     shapes: "Where you're going.",
     prefix: "I am",
-    hint: "Describe the person you are choosing to be and where that person is headed. Plans and tasks go in My system.",
+    hint: "Describe the person you are and where that person is headed. Write a few sentences. Plans and tasks go in My system.",
   },
   {
     pillar: "O",
     field: "lineO",
     label: "Outcome Aware",
-    question: "What does the person I'm becoming pay attention to?",
+    question: "What does it look like as I get closer, and when I arrive?",
     shapes: "What it looks like as you get closer, and when you arrive.",
-    prefix: "I am",
-    hint: "Describe the kind of attention this person brings. The signals you will track go in My system.",
+    prefix: "I know I'm on course when",
+    hint: "Name what you see, hear and notice when you're on course. Write a few sentences. The numbers you track go in My system.",
   },
   {
     pillar: "R",
@@ -54,17 +58,17 @@ export const FORGE_LINES: ForgeLine[] = [
     label: "Reason Rooted",
     question: "Why does this matter to me, and who is it for?",
     shapes: "Why you're going.",
-    prefix: "I am",
-    hint: "Name the values underneath this identity, and who it is for.",
+    prefix: "This matters to me because",
+    hint: "Name the reason underneath, and who it is for. The strongest reasons have somebody else's name on them. Write a few sentences.",
   },
   {
     pillar: "G",
     field: "lineG",
     label: "Growth Oriented",
-    question: "Who am I when I hit a limit?",
+    question: "What does the gap ask of me?",
     shapes: "The gap between where you are and where you'll be.",
-    prefix: "I am",
-    hint: "Describe who you are when you hit a limit. The skills you will practice go in My system.",
+    prefix: "To close the gap, I am learning to",
+    hint: "Name the skills, habits and changes the gap asks of you, and how you take correction. Write a few sentences. The practice itself goes in My system.",
   },
   {
     pillar: "E",
@@ -72,8 +76,8 @@ export const FORGE_LINES: ForgeLine[] = [
     label: "Emotionally Anchored",
     question: "Who am I when the day gets ugly?",
     shapes: "The emotional state it takes to be that person and get there.",
-    prefix: "I am",
-    hint: "Describe who you are when emotions run high. Techniques, like a pause or a breath, go in My system.",
+    prefix: "When it gets hard, I",
+    hint: "Describe who you are when emotions run high. Write a few sentences. Techniques, like a pause or a breath, go in My system.",
   },
 ];
 
@@ -119,7 +123,9 @@ export function withPrefix(prefix: string, raw: string) {
   if (!t || !prefix) return t;
   if (t.toLowerCase().startsWith(prefix.toLowerCase() + " ")) return t;
   if (prefix === "I am" && /^i'm\s+/i.test(t)) return `I am ${t.replace(/^i'm\s+/i, "")}`;
-  const first = /^(A|An|The|Someone|Somebody|Fear|When)\b/.test(t) ? t[0].toLowerCase() + t.slice(1) : t;
+  // After a starter the sentence carries on, so a capital first word drops to lower case. "I" stays.
+  const lower = prefix === "I am" ? /^(A|An|The|Someone|Somebody|Fear|When)\b/.test(t) : /^[A-Z][a-z]/.test(t) && !/^I('|\b)/.test(t);
+  const first = lower ? t[0].toLowerCase() + t.slice(1) : t;
   return `${prefix} ${first}`;
 }
 
@@ -131,7 +137,7 @@ export function afterPrefix(prefix: string, saved: string) {
   return re.test(saved) ? saved.replace(re, "") : prefix === "I am" && /^i'm\s+/i.test(saved) ? saved.replace(/^i'm\s+/i, "") : null;
 }
 
-/** A plain combination of the five lines, for clients who want a starting point without the AI. */
+/** A plain combination of the five FORGE statements, for clients who want a starting point without the AI. */
 export function combineLines(lines: Partial<Record<LineField, string>>) {
   return FORGE_LINES.map((l) => (lines[l.field] ?? "").trim())
     .filter(Boolean)
@@ -139,12 +145,12 @@ export function combineLines(lines: Partial<Record<LineField, string>>) {
     .join(" ");
 }
 
-/** Just the five lines from a saved profile, for client components. */
+/** Just the five FORGE statements from a saved profile, for client components. */
 export function fiveLines(p: Partial<Record<LineField, string | null>> | null | undefined): Partial<Record<LineField, string>> {
   return Object.fromEntries(FORGE_LINES.map((l) => [l.field, p?.[l.field] ?? ""]));
 }
 
-/** The client's own line for each rule, from the profile, for the self-assessment and the readout. */
+/** The client's own statement for each rule, from the profile, for the self-assessment and the readout. */
 export function linesOf(profile: Partial<Record<LineField, string | null>> | null | undefined): Partial<Record<PillarKey, string>> {
   const out: Partial<Record<PillarKey, string>> = {};
   for (const l of FORGE_LINES) out[l.pillar] = profile?.[l.field] ?? "";

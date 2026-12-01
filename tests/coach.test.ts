@@ -13,13 +13,14 @@ test("the identity coach's answer is read safely", () => {
   assert.equal(parseCoachReply('{"kind":"other","note":"x"}')?.kind, "identity");
 });
 
-test("identity examples read as identities: I am, no schedules, no tasks, all five letters", () => {
-  for (const l of FORGE_LINES) assert.equal(l.prefix, "I am", `${l.pillar} starts with I am`);
+test("FORGE examples: each starts with the words that fit its rule, no schedules, no tasks, all five letters", () => {
+  assert.deepEqual(FORGE_LINES.map((l) => l.prefix), ["I am", "I know I'm on course when", "This matters to me because", "To close the gap, I am learning to", "When it gets hard, I"]);
   for (const p of EXAMPLE_PEOPLE) {
     assert.ok(p.statement.startsWith("I am ") && p.statement.split(/\s+/).length >= 50 && p.statement.split(/\s+/).length <= 140, `${p.who}: a vision paragraph, four to six sentences`);
     for (const v of Object.values(p.lines)) assert.ok(v.split(/\s+/).length >= 20, `${p.who}: each line is two or three sentences: ${v}`);
+    assert.ok(p.claim.startsWith("I am "), `${p.who}: the claim starts with I am`);
+    for (const l of FORGE_LINES) assert.ok(p.lines[l.field].startsWith(l.prefix + " "), `${p.who}: ${l.pillar} starts with "${l.prefix}": ${p.lines[l.field]}`);
     for (const s of [p.claim, ...Object.values(p.lines)]) {
-      assert.ok(s.startsWith("I am "), `${p.who}: starts with I am: ${s}`);
       // test 1, could it go on a to-do list: no schedules and no task verbs
       assert.ok(!/\b(every (day|week|morning)|each (day|week)|daily|weekly|once a)\b/i.test(s), `${p.who}: reads like a schedule: ${s}`);
       assert.ok(!/^I am (planning|keeping|asking|writing|handing|reviewing|noticing|checking)\b/.test(s), `${p.who}: reads like a task: ${s}`);
@@ -47,13 +48,17 @@ test("examples follow the seat: matching words find the written person, anything
 
 test("examples the AI writes for a seat are checked before anyone sees them", async () => {
   const { parseSeatExamples } = await import("../src/lib/ai");
-  const line = (s: string) => `I am a barista who ${s}. When the line is out the door, I still look each customer in the eye. People leave a little better than they came in.`;
-  const good = { claim: "I am a barista, and I lead from behind the counter.", statement: "I am a barista who makes every customer feel seen, even on the busiest morning.", lines: { destination: line("is the one the new hires learn from"), lineO: line("notices who is having a rough day"), why: line("works for the regulars who start their day with us"), lineG: line("asks for feedback and uses it"), lineE: line("keeps a clear head when the rush hits") } };
+  const tail = "When the line is out the door, I still look each customer in the eye. People leave a little better than they came in.";
+  const line = (s: string) => `I am a barista who ${s}. ${tail}`;
+  const start = { lineO: "I know I'm on course when", why: "This matters to me because", lineG: "To close the gap, I am learning to", lineE: "When it gets hard, I" } as const;
+  const st = (f: keyof typeof start, s: string) => `${start[f]} ${s}. ${tail}`;
+  const good = { claim: "I am a barista, and I lead from behind the counter.", statement: "I am a barista who makes every customer feel seen, even on the busiest morning.", lines: { destination: line("is the one the new hires learn from"), lineO: st("lineO", "I notice who is having a rough day"), why: st("why", "the regulars start their day with us"), lineG: st("lineG", "ask for feedback and use it"), lineE: st("lineE", "keep a clear head when the rush hits") } };
   assert.ok(parseSeatExamples(JSON.stringify(good), "barista"));
   assert.equal(parseSeatExamples(JSON.stringify({ ...good, statement: "A barista who cares." }), "barista"), null, "starts with I am");
-  assert.equal(parseSeatExamples(JSON.stringify({ ...good, lines: { ...good.lines, lineO: "I am a barista who notices." } }), "barista"), null, "two or three sentences");
-  assert.equal(parseSeatExamples(JSON.stringify({ ...good, lines: { ...good.lines, lineE: line("stays steady") } }), "barista"), null, "no banned words");
-  assert.equal(parseSeatExamples(JSON.stringify({ ...good, lines: { ...good.lines, why: line("works for my kids") } }), "barista"), null, "no invented family");
+  assert.equal(parseSeatExamples(JSON.stringify({ ...good, lines: { ...good.lines, lineO: "I know I'm on course when I notice." } }), "barista"), null, "two or three sentences");
+  assert.equal(parseSeatExamples(JSON.stringify({ ...good, lines: { ...good.lines, why: line("works for the regulars") } }), "barista"), null, "each one starts with the words for its rule");
+  assert.equal(parseSeatExamples(JSON.stringify({ ...good, lines: { ...good.lines, lineE: st("lineE", "stay steady") } }), "barista"), null, "no banned words");
+  assert.equal(parseSeatExamples(JSON.stringify({ ...good, lines: { ...good.lines, why: st("why", "I work for my kids") } }), "barista"), null, "no invented family");
   assert.equal(parseSeatExamples(JSON.stringify({ ...good, lines: { ...good.lines, destination: line("wants to run the shop someday") } }), "barista"), null, "an affirmation, never a wish");
 });
 

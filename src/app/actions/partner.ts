@@ -75,7 +75,7 @@ export async function markPartnerSent(input: { partnerId: string; message: strin
 }
 
 /**
- * A partner's answers, from their link. No account needed. One answer for each line, Rarely to Almost always,
+ * A partner's answers, from their link. No account needed. One answer for each statement, Rarely to Almost always,
  * and an example if they want. Once answered, the link only says thanks, and the person's report is written again.
  */
 export async function answerPartner(fd: FormData) {

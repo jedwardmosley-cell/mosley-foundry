@@ -5,7 +5,7 @@
 export const NAMES = {
   plan: { name: "My plan", book: "", plain: "Everything on one page: who I am, where I am, what I'm working on, my system and my progress" },
   dashboard: { name: "Today", book: "The Dashboard", plain: "Today's check-in" },
-  seat: { name: "Who I am", book: "The Driver's Seat", plain: "My seat, my five lines and My statement" },
+  seat: { name: "Who I am", book: "The Driver's Seat", plain: "My seat, my five FORGE statements and My statement" },
   rules: { name: "Where I am", book: "The Rules of the Road", plain: "Where I am today on the five rules" },
   windshield: { name: "My development opportunity", book: "The Windshield", plain: "The one thing I'm doing differently for the next 30 days", label: "My development opportunity" },
   controls: { name: "My system", book: "The Vehicle Controls", plain: "My routines, my planning time and my people" },

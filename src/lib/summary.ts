@@ -37,7 +37,7 @@ export async function developmentSummary(userId: string, name: string) {
       const s = scoresFrom(a);
       L.push(`| ${fmt(a.completedAt, { month: "short", day: "numeric", year: "numeric" })} | ${positionWord(s.F)} | ${positionWord(s.O)} | ${positionWord(s.R)} | ${positionWord(s.G)} | ${positionWord(s.E)} |`);
     }
-    L.push("", "_Your own place on the road for each rule, measured against your own lines. FORGE is a development tool, not a validated psychometric measure._");
+    L.push("", "_Your own place on the road for each rule, measured against your own FORGE statements. FORGE is a development tool, not a validated psychometric measure._");
   }
   if (d.goals.length) {
     L.push("", "## FORGE plan");

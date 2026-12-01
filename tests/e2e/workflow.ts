@@ -42,7 +42,7 @@ const openParts = async (page: Page) => { await page.waitForLoadState("networkid
 /** Walks the distance check: a road position, a real moment and the first option, for each rule in turn. */
 const runDistance = async (page: Page, positions: Record<string, number>, done: RegExp | string = /\/assessment\/check\/[a-z0-9]+\/done/) => {
   for (const k of ["F", "O", "R", "G", "E"]) {
-    await page.locator("p.section-label", { hasText: `My ${k} line` }).waitFor();
+    await page.locator("p.section-label", { hasText: `My ${k} statement` }).waitFor();
     await pickRoad(page, positions[k]);
     await Promise.all([page.waitForURL(/step=proof/), page.click('button:has-text("Next")')]);
     await page.fill('textarea[name="proof"]', `On Tuesday at the 9 am meeting I asked a question first (${k}).`);
@@ -155,7 +155,7 @@ const submitAndWait = async (page: Page, selector: string) => {
     await page.locator("text=measures you against your own future self").first().waitFor();
     // with no lines yet, the check sends them to write them first
     await Promise.all([page.waitForURL(/\/identity\?missingLines=FORGE/), page.click('button:has-text("Start: where am I?")')]);
-    await page.locator("text=Where I am measures you against your own lines").waitFor();
+    await page.locator("text=Where I am measures you against your own FORGE statements").waitFor();
     const me = await db.user.findUniqueOrThrow({ where: { email } });
     await db.profile.update({ where: { userId: me.id }, data: LINES });
     await page.goto(`${BASE}/assessment`);
@@ -163,7 +163,7 @@ const submitAndWait = async (page: Page, selector: string) => {
     // check 1: their line on top, five road positions as words, no numbers
     await page.locator("text=a leader my team trusts with bad news").first().waitFor();
     for (const w of ROAD) await page.locator("label", { hasText: w }).first().waitFor();
-    await page.locator("text=How often were you this person this week?").waitFor();
+    await page.locator("text=How often was this true of you this week?").waitFor();
     assert.ok(!/\b[1-5]\s*(of 5|\/\s*5)\b/.test(await page.locator("main").innerText()), "no numbers on the road");
     await page.screenshot({ path: `${shots}/02-assessment.png`, fullPage: false });
     // check 2: a close position with no real moment gets a note, and nothing is blocked
@@ -185,7 +185,7 @@ const submitAndWait = async (page: Page, selector: string) => {
     };
     await rest();
     // the end: positions as words, and the five positions kept for the rest of the app
-    await page.locator("h1", { hasText: "How often you were this person" }).waitFor();
+    await page.locator("h1", { hasText: "How often this was true of you" }).waitFor();
     await page.locator('[data-rule="F"]', { hasText: "Consistently" }).waitFor();
     const run = await db.distanceRun.findFirstOrThrow({ where: { userId: me.id }, include: { rules: true } });
     assert.ok(run.completedAt && run.assessmentId);
@@ -232,7 +232,7 @@ const submitAndWait = async (page: Page, selector: string) => {
     // each letter folds: open while still empty, so the five can be written
     assert.equal(await page.locator("details#f").evaluate((d) => (d as HTMLDetailsElement).open), true, "an empty letter is open");
     await page.fill('textarea[name="destination"]', "a leader my team trusts with bad news");
-    await page.fill('textarea[name="lineO"]', "a discerning leader who sees what my team needs");
+    await page.fill('textarea[name="lineO"]', "my team tells me what they need before I ask");
     // a short line gets a quiet nudge to write more
     await page.locator("details#f >> text=Keep going. What does this look like on a real day").waitFor();
     // My statement is crafted, never the five glued together: the box starts empty, with the five lines above it
@@ -248,7 +248,7 @@ const submitAndWait = async (page: Page, selector: string) => {
     await Promise.all([page.waitForURL("**/identity?saved=1"), reveal.locator('button:has-text("Save")').click()]);
     const saved = await db.profile.findFirstOrThrow({ where: { user: { email } } });
     assert.equal(saved.destination, "I am a leader my team trusts with bad news");
-    assert.equal(saved.lineO, "I am a discerning leader who sees what my team needs");
+    assert.equal(saved.lineO, "I know I'm on course when my team tells me what they need before I ask");
     const id = await db.identityProfile.findFirstOrThrow({ where: { user: { email } } });
     assert.equal(id.role, "manager");
     assert.equal(id.becoming, saved.forgeStatement, "one statement, stored where every screen reads it");
@@ -385,7 +385,7 @@ const submitAndWait = async (page: Page, selector: string) => {
     };
     await answer(jamie, { F: "Rarely", O: "Often", R: "Often", G: "Sometimes", E: "Sometimes" }, ["E", "At the budget meeting they stayed calm when the VP pushed."]);
     await partner.locator(`text=${LINES.destination}`).first().waitFor();
-    assert.equal(await partner.locator("text=How often does").count(), 5);
+    assert.equal(await partner.locator("text=How often is this true of").count(), 5);
     assert.ok(!/Consistently|Most of the time|Widest gap|On Tuesday|Sam/.test(await partner.locator("main").innerText()), "the partner sees only the lines");
     await partner.screenshot({ path: `${shots}/05b-partner.png`, fullPage: true });
     await Promise.all([partner.waitForURL(/thanks=1/), partner.click('button:has-text("Send my answers")')]);
@@ -739,11 +739,11 @@ const submitAndWait = async (page: Page, selector: string) => {
     await g.locator('button:has-text("a manager measured by what my team can do.")').first().click();
     // the examples are two or three sentences, so a line is more than a slogan
     assert.ok((await g.inputValue('textarea[name="destination"]')).startsWith("a manager measured by what my team can do. My team handles the hard calls"));
-    await g.locator("text=That's a line with something in it.").first().waitFor();
+    await g.locator("text=That's a statement with something in it.").first().waitFor();
     await Promise.all([g.waitForURL("**/start?step=1&part=3"), g.click('button:has-text("Save and continue")')]);
     // part 3: one crafted statement, with the five lines to look back at and crafted examples to borrow from
     assert.equal(await g.inputValue('textarea[name="statement"]'), "", "never the five glued together");
-    await g.locator("summary", { hasText: "Your five lines" }).waitFor();
+    await g.locator("summary", { hasText: "Your five FORGE statements" }).waitFor();
     await g.locator('summary:has-text("Examples")').first().click();
     await g.locator('button:has-text("I am a manager whose team wins without me.")').first().click();
     assert.ok((await g.inputValue('textarea[name="statement"]')).startsWith("I am a manager whose team wins without me."));
@@ -751,12 +751,12 @@ const submitAndWait = async (page: Page, selector: string) => {
     // 2. where I am: the self-assessment is inside the kickoff; the client never leaves it
     // only F was written, so the check sends them back to the five lines, inside the kickoff
     await Promise.all([g.waitForURL(/\/start\?step=1&part=2&missingLines=ORGE/), g.click('button:has-text("Start: where am I?")')]);
-    await g.locator("text=Where I am measures you against your own lines").waitFor();
+    await g.locator("text=Where I am measures you against your own FORGE statements").waitFor();
     await db.profile.update({ where: { userId: (await db.user.findUniqueOrThrow({ where: { email: gEmail } })).id }, data: { lineO: LINES.lineO, why: LINES.why, lineG: LINES.lineG, lineE: LINES.lineE } });
     await g.goto(`${BASE}/start?step=2`);
     await Promise.all([g.waitForURL(/\/assessment\/check\/[a-z0-9]+\?rule=F&step=road&from=start/), g.click('button:has-text("Start: where am I?")')]);
     await runDistance(g, { F: 4, O: 3, R: 4, G: 3, E: 2 }, /\/done\?from=start/);
-    await g.locator("h1", { hasText: "How often you were this person" }).waitFor();
+    await g.locator("h1", { hasText: "How often this was true of you" }).waitFor();
     assert.equal(await g.locator("text=/ 25").count(), 0, "no total");
     await Promise.all([g.waitForURL("**/start?step=3"), g.click('button:has-text("Make it my development opportunity")')]);
     // 3. my focus: named right here (no seat, season or start date), then five questions, the plan, who knows your plan
@@ -988,7 +988,7 @@ const submitAndWait = async (page: Page, selector: string) => {
     await g.context().clearCookies();
     await login(g, linesOnly.email, "carry-password-1");
     await g.goto(`${BASE}/identity`);
-    assert.equal(await g.inputValue('textarea[name="lineO"]'), "LINE-O-C");
+    assert.equal(await g.inputValue('textarea[name="lineO"]'), "I am LINE-O-C", "an answer written before the new starters is shown whole, so nothing is lost");
     assert.equal(await g.inputValue('textarea[name="statement"]'), "I am STATEMENT-C.");
     const b = await db.identityProfile.findUniqueOrThrow({ where: { userId: both.id } });
     assert.equal(b.becoming, "I am OLD-CLAIM-B.", "viewing changes nothing in the database");
@@ -1014,7 +1014,7 @@ const submitAndWait = async (page: Page, selector: string) => {
     await page.goto(`${BASE}/coach/${dana.id}`);
     await openParts(page);
     await page.locator("p.eyebrow", { hasText: "Where I am" }).first().waitFor();
-    await page.waitForSelector("text=Self-placed against their own lines");
+    await page.waitForSelector("text=Self-placed against their own FORGE statements");
     assert.equal(await page.locator("text=/ 25").count(), 0, "the coach sees no total either");
     await page.waitForSelector("text=The question bought me five seconds");
     await page.waitForSelector("text=Impulse control when challenged in meetings");

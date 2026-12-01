@@ -18,7 +18,7 @@ import { PARTNER_WORDS, joinNames, movement, movementNote, partnerQuestion, part
 export const metadata = { title: "Where I am" };
 
 /**
- * The results: each of the five lines with their answer (in words), what changed since last time and what partners said;
+ * The results: each of the five FORGE statements with their answer (in words), what changed since last time and what partners said;
  * then what stands out, one tap to make the widest gap the development opportunity, and asking partners.
  */
 export default async function DistanceDone({ params, searchParams }: { params: Promise<{ runId: string }>; searchParams: Promise<{ from?: string }> }) {
@@ -63,15 +63,15 @@ export default async function DistanceDone({ params, searchParams }: { params: P
 
   return (
     <>
-      <PageHeader eyebrow={`Where I am, ${fmt(run.completedAt!, { month: "long", day: "numeric" })}`} title="How often you were this person">
-        Each answer is measured against your own line.
+      <PageHeader eyebrow={`Where I am, ${fmt(run.completedAt!, { month: "long", day: "numeric" })}`} title="How often this was true of you">
+        Each answer is measured against your own statement.
       </PageHeader>
 
       {back && <p className="-mt-2 mb-5"><Link href={back.href} className="btn-primary">{back.label}</Link></p>}
 
-      {/* The five lines first: each line, their answer, what changed since last time, and what partners said. */}
+      {/* The five FORGE statements first: each line, their answer, what changed since last time, and what partners said. */}
       <section aria-labelledby="lines">
-        <h2 id="lines" className="section-label">Your five lines</h2>
+        <h2 id="lines" className="section-label">Your five FORGE statements</h2>
         <ol className="mt-2 divide-y divide-line/60 border-y border-line/60">
           {rules.map((r) => {
             const m = moveOf(r.pillar);
@@ -130,7 +130,7 @@ export default async function DistanceDone({ params, searchParams }: { params: P
       <section id="partner" className="mt-6 rounded-2xl border border-line/70 bg-card px-5 py-5">
         <h2 className="text-[17px] font-semibold text-heading">How someone else sees it</h2>
         {!asked.length && (
-          <p className="mt-2 text-[15px] text-ink-soft">Ask your accountability partner, or up to three people, for an honest view. Each one sees your five lines and answers one question for each: how often you look like that person. You&apos;ll see each message before it goes.</p>
+          <p className="mt-2 text-[15px] text-ink-soft">Ask your accountability partner, or up to three people, for an honest view. Each one sees your five FORGE statements and answers one question for each: how often you look like that person. You&apos;ll see each message before it goes.</p>
         )}
         {asked.length > 0 && (
           <ul className="mt-3 space-y-4">
@@ -146,7 +146,7 @@ export default async function DistanceDone({ params, searchParams }: { params: P
                         <summary className="cursor-pointer text-sm font-medium text-heading">The page the link opens</summary>
                         <div className="mt-2 rounded-xl border border-dashed border-line px-4 py-3.5 text-[14px] text-ink-soft">
                           <p className="font-semibold text-heading">{me} asked for your honest view</p>
-                          <p className="mt-1">Your five lines, each with: &ldquo;{partnerQuestion(me)}&rdquo; {PARTNER_WORDS.join(", ")}. An example is optional.</p>
+                          <p className="mt-1">Your five FORGE statements, each with: &ldquo;{partnerQuestion(me)}&rdquo; {PARTNER_WORDS.join(", ")}. An example is optional.</p>
                           <ul className="mt-2 list-disc space-y-0.5 pl-5">{rules.map((r) => <li key={r.pillar}>{r.line}</li>)}</ul>
                         </div>
                       </details>
@@ -167,7 +167,7 @@ export default async function DistanceDone({ params, searchParams }: { params: P
                       </details>
                     </>
                   )}
-                  {p.status === "ANSWERED" && <p className="text-[15px] text-ink"><span className="font-medium">{pn}:</span> answered. What they said is under each line above.</p>}
+                  {p.status === "ANSWERED" && <p className="text-[15px] text-ink"><span className="font-medium">{pn}:</span> answered. What they said is under each statement above.</p>}
                 </li>
               );
             })}

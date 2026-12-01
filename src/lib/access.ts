@@ -15,7 +15,7 @@ import { canCoach } from "./roles";
  *     An admin who also coaches gets coach access only: assigned participants, granted scopes.
  */
 export const SHARE_SCOPES = {
-  GOALS: "Goals, my five I am lines and My statement",
+  GOALS: "Goals, my five FORGE statements and My statement",
   ASSESSMENT: "Where I am",
   PRACTICE: "Practice completion (Done / Partial / Not yet) and cycle progress",
   REFLECTIONS: "Reflections I mark as shared",

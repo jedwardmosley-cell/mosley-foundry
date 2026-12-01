@@ -24,7 +24,7 @@ export const CLIENT_GUIDE: GuideSection[] = [
     intro: "Everything in the app follows one path in two parts. FORGE is who is behind the wheel. Discipline by Design is how you drive. The bar at the top of each screen shows the four steps.",
     steps: [
       "Who I am (FORGE). Name the seat you're in and how big a turn this is, work through the five rules of FORGE, and say it as My statement.",
-      "Where I am (FORGE). It measures how close the driver you were this week is to the person in your own five lines.",
+      "Where I am (FORGE). It measures how close the driver you were this week is to your own five FORGE statements.",
       "My development opportunity (Discipline by Design). Choose the one thing you'll work on for 30 days. Four short questions turn it into a behavior you practice and check in on every day. Then share it with one person who checks on you.",
       "My system (Discipline by Design). Add one routine that builds your development opportunity into your week.",
     ],
@@ -37,7 +37,7 @@ export const CLIENT_GUIDE: GuideSection[] = [
     intro: "After you pick your pathway, the app walks you through the four steps one screen at a time. Your coach can also go through it with you.",
     steps: [
       "Who I am, in three short parts: your seat and how big a turn, then the five rules of FORGE, then My statement. Start with F. You can finish the rest during your first week.",
-      "Take Where I am to see how often you are the person in each of your lines.",
+      "Take Where I am to see how often each of your FORGE statements was true of you this week.",
       "Choose your development opportunity, answer four short questions about it, and share the plan with one person.",
       "Add one routine that builds your development opportunity into your week.",
     ],
@@ -54,7 +54,7 @@ export const CLIENT_GUIDE: GuideSection[] = [
       "How big a turn is this? Core alignment, role transition or reinvention. None ranks above another. You choose, and you can change it later.",
       "Work through the five rules of FORGE, each in your seat. Each one shows its rule from the book and what it shapes. Open What this means to read the rule, the research behind it and the questions to think through before you write.",
       "Each answer starts with I am and describes who you are. Habits and tasks go in My system. If Help me with this is turned on, it tells you whether you wrote a goal, a habit, a value or an identity.",
-      "Your statement starts from your five lines. Edit it into one paragraph that sounds like you. This is what Today shows. Read it out loud at the start of each week.",
+      "Your statement starts from your five FORGE statements. Edit it into one paragraph that sounds like you. This is what Today shows. Read it out loud at the start of each week.",
       "With reinvention you can also create a performance identity, folded under that choice: a name, standards and an activation cue. It is a practice tool and it is still you.",
       "Earlier versions are kept. At the bottom you choose the tone for Help me with this, what it can use, and whether your coach can see your performance identity.",
     ],

@@ -96,7 +96,7 @@ export default async function WeekOneSetup({ searchParams }: { searchParams: Pro
           <p className="mt-2 text-[15px] text-ink-soft">{s.hint}</p>
           {(s.show === "E" || s.show === "G") && lineFor(s.show) && (
             <div className="mt-5 rounded-2xl px-4 py-3.5" style={{ background: "rgb(var(--pc) / 0.08)" }}>
-              <p className="section-label" style={{ color: "rgb(var(--pc))" }}>My {s.show} line</p>
+              <p className="section-label" style={{ color: "rgb(var(--pc))" }}>My {s.show} statement</p>
               <p className="mt-1.5 font-serif text-[17px] leading-snug text-heading">{lineFor(s.show)}</p>
             </div>
           )}

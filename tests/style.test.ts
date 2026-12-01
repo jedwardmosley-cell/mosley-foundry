@@ -84,12 +84,11 @@ test("the app is standalone: clients never see the workbook or worksheet named",
   }
 });
 
-test("identity examples: each role's five lines use that role's own word", async () => {
+test("FORGE examples: the first statement names the role, and each starts with the words for its rule", async () => {
   const { EXAMPLE_PEOPLE } = await import("../src/content/identityExamples");
+  const { FORGE_LINES } = await import("../src/content/forgeLines");
   for (const p of EXAMPLE_PEOPLE) {
-    for (const [field, line] of Object.entries(p.lines)) {
-      assert.ok(line.toLowerCase().includes(p.role), `${p.key} ${field} says "${p.role}": ${line}`);
-      assert.ok(line.startsWith("I am "), `${p.key} ${field} starts with I am`);
-    }
+    assert.ok(p.lines.destination.toLowerCase().includes(p.role), `${p.key} names "${p.role}"`);
+    for (const l of FORGE_LINES) assert.ok(p.lines[l.field].startsWith(l.prefix + " "), `${p.key} ${l.field} starts with "${l.prefix}"`);
   }
 });
