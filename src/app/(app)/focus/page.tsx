@@ -32,7 +32,7 @@ export default async function FocusPage() {
   return (
     <>
       <ChapterOpening image="/chapters/road-ahead.jpg" alt="The open road ahead, from behind the wheel" book={NAMES.windshield.book} title={NAMES.windshield.name} plain={NAMES.windshield.plain}>
-        The one thing you&apos;re working on for the next 30 days to live out My statement.
+        The one thing you&apos;re doing differently, on purpose, for the next 30 days to live out My statement.
       </ChapterOpening>
 
       {statement && (

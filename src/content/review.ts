@@ -13,7 +13,7 @@ import { SEGMENTS, NIRS_WEEKS, DAY30_DECISIONS, SEASON_DECISIONS } from "./progr
 import { todayHeadline } from "@/lib/todayHeadline";
 import { FEEDBACK_STATUS, FEEDBACK_SOURCES, FEEDBACK_COPY } from "./feedback";
 import { POSITIONS, PROOF_QUESTION, EVIDENCE_NOTE_FALLBACK, PARTNER_WORDS, partnerQuestion, partnerMessageWritten } from "@/lib/distance";
-import { WEEK_ONE_STATUS, SETUP_STEPS, PLAN_STEPS, WEEK_QUESTIONS_PLAN, WHO_FINDS_OUT, WEEK_QUESTIONS, AI_FEELING_NOTE, buildPlan, shareMessage, menteeMessage, weekMessage, dayThirtyMessage } from "./weekOne";
+import { WEEK_ONE_STATUS, SETUP_STEPS, PLAN_STEPS, OPPORTUNITY_IS, WEEK_QUESTIONS_PLAN, WHO_FINDS_OUT, WEEK_QUESTIONS, AI_FEELING_NOTE, buildPlan, shareMessage, menteeMessage, weekMessage, dayThirtyMessage } from "./weekOne";
 
 export type ReviewGroup = { label: string; items: string[] };
 export type ReviewSet = { key: string; title: string; where: string; file: string; draft: boolean; groups: ReviewGroup[] };
@@ -85,6 +85,7 @@ export function reviewSets(): ReviewSet[] {
       key: "weekone", title: "30 days: week 1 setup and who knows your plan", where: "30 days, week 1 setup, the weekly reflection and day 30", file: "src/content/weekOne.ts", draft: WEEK_ONE_STATUS === "draft",
       groups: [
         { label: "The earlier five questions (for opportunities already started with them)", items: SETUP_STEPS.map((x) => `${x.label}: ${x.question} ${x.hint}`) },
+        { label: "Said upfront: what a development opportunity is", items: [OPPORTUNITY_IS.line, OPPORTUNITY_IS.how, `"${OPPORTUNITY_IS.example.from}" becomes "${OPPORTUNITY_IS.example.to}."`] },
         { label: "The four questions, for any development opportunity", items: PLAN_STEPS.map((x) => `${x.label}: ${x.question} ${x.hint}`) },
         { label: "Help me with this, on the feeling", items: [AI_FEELING_NOTE] },
         { label: "Who knows your plan?", items: [WHO_FINDS_OUT.title, WHO_FINDS_OUT.hint, `When My people is empty: ${WHO_FINDS_OUT.empty} ${WHO_FINDS_OUT.emptyHint}`] },

@@ -2,7 +2,7 @@
 import { useState } from "react";
 import type { PillarKey } from "@/content/types";
 import { CYCLE_FOCUS } from "@/content/options";
-import { PLAN_KIND } from "@/content/weekOne";
+import { PLAN_KIND, OPPORTUNITY_IS } from "@/content/weekOne";
 import { TERMS } from "@/content/names";
 import { PillarMark } from "./ui";
 import { Picks } from "./Picks";
@@ -33,6 +33,11 @@ export function CycleFocusFields({ pillars, initial = "", initialTitle = "", ini
           <p className="mt-1 font-serif text-[17px] leading-snug text-heading line-clamp-4">{statement}</p>
         </div>
       )}
+      <div className="rounded-2xl border border-line px-4 py-3.5">
+        <p className="text-[15px] font-medium text-heading">{OPPORTUNITY_IS.line}</p>
+        <p className="mt-1 text-sm text-ink-soft">{OPPORTUNITY_IS.how}</p>
+        <p className="mt-2 text-sm text-ink-soft">&ldquo;{OPPORTUNITY_IS.example.from}&rdquo; becomes &ldquo;{OPPORTUNITY_IS.example.to}.&rdquo;</p>
+      </div>
       <div>
         <label htmlFor="title" className="label">What will you work on for the next 30 days to live this out?</label>
         <input id="title" name="title" required maxLength={160} defaultValue={initialTitle} placeholder="Make time with my kids four evenings a week" className="input" />
@@ -63,7 +68,7 @@ export function CycleFocusFields({ pillars, initial = "", initialTitle = "", ini
       <input type="hidden" name="kind" value={PLAN_KIND} />
       <input type="hidden" name="focus" value={initialFocus} />
       <p className="text-sm text-ink-soft">
-        Next, four short questions turn your {TERMS.opportunity} into a plan: what day 30 looks like, what you&apos;ll do, what gets in the way, and what you&apos;ll do then.
+        Next, four short questions turn your {TERMS.opportunity} into a plan: what day 30 looks like, what you&apos;ll do differently, what gets in the way, and what you&apos;ll do then.
         {initialFocus && <> You&apos;ll start from: <span className="text-ink">{initialFocus}</span></>}
       </p>
     </>

@@ -86,7 +86,7 @@ export default async function WeekOneSetup({ searchParams }: { searchParams: Pro
             <div className="mb-8 rounded-2xl bg-ink/[0.04] px-4 py-4">
               <p className="text-sm text-ink-mute">You said you want to work on</p>
               <p className="mt-1.5 flex items-start gap-2.5 font-serif text-[20px] leading-snug text-heading"><PillarMark k={cycle.pillar as PillarKey} size="sm" />&ldquo;{focusTitle(cycle)}&rdquo;</p>
-              <p className="mt-3 text-[15px] text-ink-soft">{isPlan(cycle.kind) ? "Four short questions turn that into a plan. Start with what day 30 looks like." : "Five short questions turn that into a plan. Start with the moment it matters."}</p>
+              <p className="mt-3 text-[15px] text-ink-soft">{isPlan(cycle.kind) ? "Four short questions turn that into one behavior you practice every day. Start with what day 30 looks like." : "Five short questions turn that into a plan. Start with the moment it matters."}</p>
             </div>
           ) : (
             <p className="mb-6 flex items-center gap-2 text-sm text-ink-mute"><PillarMark k={cycle.pillar as PillarKey} size="sm" /><span className="line-clamp-1">You said: &ldquo;{focusTitle(cycle)}&rdquo;</span></p>

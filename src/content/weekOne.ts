@@ -28,12 +28,22 @@ export type FocusKind = "RESPOND" | "BUILD";
 export const PLAN_KIND: FocusKind = "BUILD";
 export const PLAN_STEPS: typeof SETUP_STEPS = [
   { field: "situation", label: "Day 30", question: "What does it look like at day 30?", hint: "Picture it done, or well under way. What's different? What would someone close to you see?", placeholder: "Dinner at home four nights a week, phones in the basket." },
-  { field: "newResponse", label: "What I'll do", question: "What will you do, and when?", hint: "The thing you'll do again and again until day 30. Give it a day and a time if you can.", show: "five", placeholder: "Block four evenings on my calendar every Sunday night, and leave by 5:30 on those days." },
+  { field: "newResponse", label: "What I'll do", question: "What will you do differently, and when?", hint: "This is the behavior you'll practice, and what your daily check-in asks about. One thing you can do again and again until day 30. Give it a day and a time.", show: "five", placeholder: "Block four evenings on my calendar every Sunday night, and leave by 5:30 on those days." },
   { field: "gap", label: "In the way", question: "What usually gets in the way?", hint: "A habit, a feeling, a person, your calendar. Name it now, so it doesn't surprise you.", show: "G", placeholder: "Late calls that I say yes to without thinking." },
   { field: "ifThen", label: "When that happens", question: "When that happens, what will you do?", hint: "One thing you can do in that moment. Decide it now, while it's easy.", show: "E", placeholder: "Say \"I'll call you first thing tomorrow\" and go home." },
 ];
 export const isPlan = (kind: string | null | undefined) => kind === "BUILD";
 export const stepsFor = (kind: string | null | undefined) => (isPlan(kind) ? PLAN_STEPS : SETUP_STEPS);
+
+/**
+ * Said upfront, wherever an opportunity is chosen: the 30 days work through behavior.
+ * An opportunity is the outcome; what gets practiced and checked every day is something done differently.
+ */
+export const OPPORTUNITY_IS = {
+  line: "A development opportunity is something you'll do differently, on purpose, for 30 days.",
+  how: "Name what you want here. The next questions turn it into one behavior you practice and check in on every day.",
+  example: { from: "More time with my kids", to: "Home by 5:30 four nights a week, phones in the basket" },
+};
 
 export const FIRST_GUESS = "First guess";
 export const AI_FEELING_NOTE = "Help me with this offers words you might use. It never names the feeling for you.";

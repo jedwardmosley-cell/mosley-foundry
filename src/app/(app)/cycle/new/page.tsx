@@ -43,7 +43,7 @@ export default async function NewCycle({ searchParams }: { searchParams: Promise
   return (
     <>
       <PageHeader eyebrow="Discipline by Design" title={active.length ? "Replace my development opportunity" : "Choose your development opportunity"}>
-        The one thing you&apos;ll work on for the next 30 days to live out My statement. Then four short questions turn it into a plan.
+        The one thing you&apos;ll work on for the next 30 days to live out My statement. Four short questions turn it into a behavior you practice every day.
       </PageHeader>
       <Card>
         <form action={startCycle} className="space-y-5">
