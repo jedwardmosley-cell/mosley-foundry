@@ -7,6 +7,7 @@ import { RELATIONSHIP_ROLES } from "@/content/program";
 import { addRelationship, logRelationshipCheckIn, removeRelationship, createInvite } from "@/app/actions/participant";
 import { fmt, daysBetween, ymd } from "@/lib/dates";
 import { PageHeader, Field, Source } from "@/components/ui";
+import { PEOPLE_KINDS } from "@/content/peopleKinds";
 import { Submit } from "@/components/Submit";
 import { RelationshipFields } from "@/components/RelationshipFields";
 
@@ -24,22 +25,38 @@ export default async function NetworkPage({ searchParams }: { searchParams: Prom
   const host = (await headers()).get("host");
   const today = new Date();
   const withState = rels.map((r) => ({ ...r, overdue: !!r.nextCheckIn && daysBetween(today, r.nextCheckIn) < 0 }));
-  const has = (roles: string[]) => rels.some((r) => roles.includes(r.role));
-  const health = [
-    { ok: has(["MENTOR"]), label: "A mentor: someone further up the road" },
-    { ok: has(["ACCOUNTABILITY_PARTNER", "COACH"]), label: "Someone who checks on you" },
-    { ok: has(["MENTEE", "DIRECT_REPORT"]), label: "Someone you are developing" },
-    { ok: has(["GROUP"]), label: "A group pointed toward growth" },
-    { ok: withState.every((r) => !r.overdue), label: "Every check-in current" },
-  ];
+  // The five kinds, each with who's named. This is the one place for your people; the Vehicle Controls links here.
+  const kinds = PEOPLE_KINDS.map((k) => ({ ...k, named: rels.filter((r) => (k.roles as readonly string[]).includes(r.role)) }));
+  const named = kinds.filter((k) => k.named.length).length;
 
   return (
     <>
-      <PageHeader eyebrow="The Vehicle Controls" title="My people">
+      <PageHeader eyebrow="Part of the Vehicle Controls" title="People">
         {rels.length === 0 ? (pack.nobodyNote ?? "A life built around growth needs people built around growth.") : "The people around your growth, and how often you check in with each one."}
       </PageHeader>
 
-      {rels.length > 0 && <p className="-mt-2 mb-3 text-sm text-ink-soft">Tap a person to add a check-in or see past ones.</p>}
+      <section aria-labelledby="corner" className="mb-8">
+        <div className="mb-2 flex items-center justify-between gap-3">
+          <h2 id="corner" className="h3">Who&apos;s in your corner</h2>
+          <span className="chip">{named} of {kinds.length} named</span>
+        </div>
+        <ul className="card !p-0 divide-y divide-line/60">
+          {kinds.map((k) => (
+            <li key={k.label} className="flex items-center justify-between gap-4 px-5 py-3 sm:px-7">
+              <span className="min-w-0">
+                <span className="block text-[13px] text-ink-mute">{k.label}</span>
+                {k.named.length > 0
+                  ? <span className="block text-[15px]">{k.named.map((x) => x.name).join(", ")}</span>
+                  : <span className="block text-[15px] text-ink-mute/80">{k.line}</span>}
+              </span>
+              {k.named.length === 0 && <Link href={`/network?role=${k.add}#add`} className="btn-quiet !px-3.5 !py-1.5 text-sm shrink-0">+ Add</Link>}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {rels.length > 0 && <h2 className="h3 mb-1">Check-ins</h2>}
+      {rels.length > 0 && <p className="mb-3 text-sm text-ink-soft">Tap a person to add a check-in or see past ones.</p>}
       <div className="space-y-3">
         {withState.map((r) => (
           // Each person is one line until opened, so a long list stays short on a phone.
@@ -92,18 +109,6 @@ export default async function NetworkPage({ searchParams }: { searchParams: Prom
       </div>
 
       <div id="add" className="scroll-mt-20" />
-      {/* Who's around you, kind by kind: one tap away, under the list. */}
-      <details className="mt-6 mb-2">
-        <summary className="cursor-pointer text-sm text-link">Who&apos;s in your corner: {health.filter((h) => h.ok).length} of {health.length} <span className="text-ink-mute">(part of the <Link href="/road" className="btn-link">Vehicle Controls</Link>)</span></summary>
-        <ul className="mt-3 space-y-2.5">
-          {health.map((h) => (
-            <li key={h.label} className="flex items-start gap-2.5 text-[15px]">
-              <span className={`mt-0.5 h-5 w-5 shrink-0 rounded-full text-[11px] flex items-center justify-center ${h.ok ? "bg-navy text-white" : "border border-alert text-alert"}`}>{h.ok ? "✓" : "!"}</span>
-              <span className={h.ok ? "" : "text-ink"}>{h.label}</span>
-            </li>
-          ))}
-        </ul>
-      </details>
       <details className="card mt-6" open={rels.length === 0 || !!wantedRole}>
         <summary className="cursor-pointer h3 text-link">Add a person or group</summary>
         <form action={addRelationship} className="mt-4 grid gap-4 sm:grid-cols-2">
