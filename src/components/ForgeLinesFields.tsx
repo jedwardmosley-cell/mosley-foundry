@@ -39,7 +39,7 @@ export function FiveSides({ profile, pathway, role, level, ai, teach = {}, rules
         <p className="font-serif text-[22px] sm:text-[24px] leading-snug text-heading">{opening?.line || FORGE_OPENING.line}</p>
         {/* All the reading about FORGE sits behind one fold, so the five letters come first. */}
         <details className="mt-3 text-sm">
-          <summary className="cursor-pointer text-link font-medium">About FORGE</summary>
+          <summary className="cursor-pointer text-link font-medium">About FORGE <span className="ml-1 rounded-full bg-gold-soft px-2 py-0.5 text-[12px] font-bold text-heading">Please read</span></summary>
           <div className="mt-3 space-y-4">
             {FORGE_OPENING.about.map((t, i) => <p key={i} className={i === 0 ? "text-[16px] leading-relaxed text-ink" : "text-[15px] leading-relaxed text-ink-soft"}>{t}</p>)}
             <div>
