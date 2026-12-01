@@ -6,7 +6,10 @@ import { getContent } from "@/content";
 import type { PillarKey } from "@/content/types";
 import { NAMES, TERMS } from "@/content/names";
 import { FORGE_LINES } from "@/content/forgeLines";
-import { stepsFor } from "@/content/weekOne";
+import { stepsFor, isPlan, aiPrompt } from "@/content/weekOne";
+import { appUrl } from "@/lib/email";
+import { editionOf } from "@/lib/edition";
+import { CopyText } from "@/components/CopyText";
 import { PageHeader, PillarMark } from "@/components/ui";
 import { PrintButton } from "@/components/PrintButton";
 import { activeFocuses, checkInsFor } from "@/lib/focusData";
@@ -46,6 +49,14 @@ export default async function PlanPage() {
   const daily = commitments.filter((c) => c.area === "ROUTINES");
   const weekly = commitments.filter((c) => c.area === "WEEKLY");
   const count = (s: string) => checkIns.filter((c) => c.status === s).length;
+  const url = appUrl();
+  // The prompt for their own AI tool: only once there is a statement and an opportunity to work from.
+  const prompt = statement && cycle
+    ? aiPrompt({
+        app: editionOf(u.edition).name, url, role: identity?.role, statement, lines: lines.map((l) => profile?.[l.field] ?? "").filter(Boolean), title: focusTitle(cycle), plan: cycle.plan,
+        ...(isPlan(cycle.kind) ? { day30: cycle.situation, action: cycle.newResponse, obstacle: cycle.gap, ifThen: cycle.ifThen } : { day30: "", action: "", obstacle: "", ifThen: "" }),
+      })
+    : "";
 
   return (
     <>
@@ -115,6 +126,19 @@ export default async function PlanPage() {
           ) : <Todo>Your daily check-ins and weekly look backs show here once your {TERMS.opportunity} is set up.</Todo>}
         </Part>
       </ol>
+
+      {prompt && (
+        <section className="mt-4 card !p-5 sm:!p-6 break-inside-avoid">
+          <h2 className="font-book text-[21px] leading-tight text-heading">Take it to your AI</h2>
+          <p className="mt-2 text-[15px] text-ink-soft">Use ChatGPT, Claude, Gemini or another AI tool? Paste this in, and it will keep you on your plan and send you back here to check in. It shares your statement and your plan with that tool, so only use one you trust. It leaves out other people&apos;s names.</p>
+          <div className="mt-3 print:hidden"><CopyText text={prompt} label="Copy for my AI" /></div>
+          <details className="mt-3 print:hidden">
+            <summary className="cursor-pointer text-sm text-link">Read it first</summary>
+            <p className="mt-2 whitespace-pre-wrap rounded-2xl bg-ink/[0.04] px-4 py-3 text-[14px] leading-relaxed">{prompt}</p>
+          </details>
+          <p className="mt-3 hidden whitespace-pre-wrap text-[12px] leading-relaxed print:block">{prompt}</p>
+        </section>
+      )}
     </>
   );
 }

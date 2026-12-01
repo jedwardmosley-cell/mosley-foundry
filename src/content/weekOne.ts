@@ -123,3 +123,35 @@ export function weekMessage(week: 2 | 3 | 4, w: Record<string, string>, newRespo
 export function dayThirtyMessage(statement: string, practiced: number) {
   return `${statement.trim()}\n\n30 days: I practiced ${practiced} of them. Thanks for checking on me.`;
 }
+
+/**
+ * A prompt the client can paste into the AI tool they already use, so it keeps them on their plan between
+ * check-ins and sends them back to the app to record what happened. Built only from what they wrote.
+ * It leaves out other people's names. DRAFT FOR AUTHOR REVIEW.
+ */
+export function aiPrompt(a: { app: string; url: string; role?: string; statement: string; lines: string[]; title: string; day30: string; action: string; obstacle: string; ifThen: string; plan: string }) {
+  const out = [
+    `I'm using ${a.app}, a coaching app, to work a 30-day plan. Help me stay on it. Here is my plan, in my words.`,
+    "",
+    `WHO I AM${a.role ? ` (as ${a.role})` : ""}:`,
+    a.statement,
+    ...(a.lines.length ? ["", "MY FIVE LINES:", ...a.lines.map((l) => `- ${l}`)] : []),
+    "",
+    "WHAT I'M WORKING ON FOR 30 DAYS:",
+    a.title,
+    ...(a.day30 ? [`At day 30: ${a.day30}`] : []),
+    ...(a.action ? [`What I'll do: ${a.action}`] : []),
+    ...(a.obstacle ? [`What gets in the way: ${a.obstacle}`] : []),
+    ...(a.ifThen ? [`When that happens, I will: ${a.ifThen}`] : []),
+    ...(!a.day30 && a.plan ? [`My plan: ${a.plan}`] : []),
+    "",
+    "HOW TO HELP ME:",
+    "- When I bring you a decision, a hard day or an excuse, measure it against who I said I am and what I said I'd do. Use my words.",
+    "- Ask me one question at a time. Start with: did you do it today?",
+    "- When what gets in the way shows up, remind me what I said I'd do then.",
+    "- Don't rewrite my statement or my plan, and don't add new goals. If I want to change them, tell me to change them in the app.",
+    `- You don't keep my record. The app does. End each conversation by sending me back to ${a.app} to check in for the day, and once a week to do my look back: ${a.url}`,
+    "- One person checks on me. If I've gone quiet for a few days, tell me to contact them.",
+  ];
+  return out.join("\n");
+}
