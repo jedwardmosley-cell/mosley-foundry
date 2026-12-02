@@ -50,7 +50,10 @@ export function Shell({ user, children, journey }: { user: CurrentUser; children
         <nav className="mt-8 flex-1 space-y-0.5 overflow-y-auto" aria-label="Main">
           {(nav as NavItem[]).filter((n) => n.desktop !== false).map((n, i, all) => (
             <div key={n.href + n.label}>
-              {n.group && n.group !== all[i - 1]?.group && <p className={`mt-6 mb-1.5 px-3 text-[10.5px] font-bold ${n.group === "My plan" ? "text-gold" : "text-ink-mute"}`}>{n.group}</p>}
+              {/* A group starts with its name. When its first entry has the same name ("My plan"), the entry is the heading: a gap, no repeat. */}
+              {n.group && n.group !== all[i - 1]?.group && (n.group === n.label
+                ? <div className="mt-6" aria-hidden />
+                : <p className={`mt-6 mb-1.5 px-3 text-[10.5px] font-bold ${n.group === "My plan" ? "text-gold" : "text-ink-mute"}`}>{n.group}</p>)}
               <NavLink href={n.href} variant="side">{n.label}</NavLink>
             </div>
           ))}

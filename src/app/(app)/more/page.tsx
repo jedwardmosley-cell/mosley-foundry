@@ -41,7 +41,8 @@ export default async function MorePage() {
       <PageHeader title="More" />
       {GROUPS.map(([title, links]) => (
         <section key={title} className="mb-5">
-          <h2 className="eyebrow mb-1.5">{title}</h2>
+          {/* The first group opens with a row of the same name ("My plan"), so its heading is for screen readers only. */}
+          <h2 className={links[0][1] === title ? "sr-only" : "eyebrow mb-1.5"}>{title}</h2>
           <ul className="card !p-0 divide-y divide-line">
             {links.map(([href, label, hint]) => (
               <li key={href}>
