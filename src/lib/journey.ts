@@ -10,7 +10,7 @@ import { mondayOf } from "./dates";
  * The daily check-in opens once all four are done, so the system is built before the first check-in. The bar shows what is done and what comes next.
  */
 export const JOURNEY_STEPS = [
-  { key: "identity", label: "Who I am", next: "Claim who you are", href: "/identity" },
+  { key: "identity", label: "Who I am", next: "Write My statement", href: "/identity" },
   { key: "today", label: "Where I am", next: "See where you are on the five rules", href: "/assessment" },
   { key: "drive", label: "My development opportunity", next: "Choose the one thing you'll work on for 30 days", href: "/focus" },
   { key: "road", label: "My system", next: "Build your system", href: "/road" },

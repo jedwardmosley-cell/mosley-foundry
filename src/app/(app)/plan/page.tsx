@@ -78,7 +78,7 @@ export default async function PlanPage() {
                 </ul>
               )}
             </>
-          ) : <Todo>Name your seat, write your five FORGE statements and claim My statement.</Todo>}
+          ) : <Todo>Name your seat, then write your five FORGE statements and My statement.</Todo>}
         </Part>
 
         <Part n={2} title={NAMES.rules.name} book={NAMES.rules.book} href={run ? `/assessment/check/${run.id}/done` : "/assessment"} done={!!run}>

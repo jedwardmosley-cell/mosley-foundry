@@ -67,7 +67,7 @@ export const FIRST_EXAMPLE: Record<PathwayKey, Partial<Record<IdentityLevel, num
  * Never "I'm becoming..." The statement box starts with a fixed "I am".
  */
 export const QUESTIONS = {
-  becoming: "Who are you? Claim it.",
+  becoming: "Who are you? Write My statement.",
   situation: "What situation or chapter of life makes this change important?",
   behavior: "What behavior would demonstrate that you've become this person?",
   level: "How substantial a shift do you want to pursue?",
@@ -162,7 +162,7 @@ export const CHECKIN_IDENTITY = {
  * coach can suggest identity work without choosing a level for the client.
  */
 export const IDENTITY_EXERCISES: { title: string; text: string }[] = [
-  { title: "Claim who you are", text: "Open Who I am and write My statement as a present-tense claim that starts with I am. Read it out loud. Then choose the level that fits the size of change you want. It is your call, and you can change it later." },
+  { title: "Write My statement", text: "Open Who I am and write My statement in the present tense, starting with I am. Read it out loud. Then choose the level that fits the size of change you want. It is your call, and you can change it later." },
   { title: "The behavior that shows it", text: "Write one behavior another person could see you do if you had already become this person. Then do it once this week and write what happened." },
   { title: "Evidence of the week", text: "Look back at your check-ins this week. Where did you show up as who you said you are? Write two moments, and one where you did not." },
   { title: "Prepare for a demanding situation", text: "Pick one demanding situation coming up. Read your I am statement, then write how you will prepare for it and the first thing you will do when it starts." },

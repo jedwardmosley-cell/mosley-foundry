@@ -67,7 +67,7 @@ export default async function MyRoadPage({ searchParams }: { searchParams: Promi
         <span className="flex items-center justify-between font-book italic text-[15px] text-ink-soft">Built around who I am{identity?.role ? `, as ${withArticle(identity.role)}` : ""}<Icon name="arrow" className="h-4 w-4 text-ink-mute" /></span>
         {(identity?.becoming || profile?.forgeStatement)
           ? <span className="mt-1 font-book text-[17px] leading-snug text-heading line-clamp-1 group-hover:text-link">{profile?.forgeStatement || identity?.becoming}</span>
-          : <span className="mt-1 block text-[15px] text-ink-soft group-hover:text-link">Claim who you are first. Your design is built around it.</span>}
+          : <span className="mt-1 block text-[15px] text-ink-soft group-hover:text-link">Write My statement first. Your design is built around it.</span>}
         {focuses.length > 0 && <span className="mt-1 block text-sm text-ink-soft">Your development opportunity right now: {focuses.map((f) => focusTitle(f)).join(", ")}</span>}
       </Link>
 

@@ -220,7 +220,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         {/* Who's behind the wheel: a quote from the client's own book. */}
         <Link href="/identity" className="group block py-6">
           <p className="flex items-center justify-between font-book italic text-[16px] text-ink-soft">{d.identity?.role ? `Who I am, as ${withArticle(d.identity.role)}` : "Who I am"}<Icon name="arrow" className="h-4 w-4 text-ink-mute" /></p>
-          <blockquote className="mt-3 border-l-2 border-ink/20 pl-4 font-book text-[21px] sm:text-[23px] leading-[1.35] text-heading line-clamp-4 group-hover:text-link">{statement || "Claim who you are."}</blockquote>
+          <blockquote className="mt-3 border-l-2 border-ink/20 pl-4 font-book text-[21px] sm:text-[23px] leading-[1.35] text-heading line-clamp-4 group-hover:text-link">{statement || "Write My statement."}</blockquote>
           {d.identity?.level === "REINVENT" && d.identity.personaName && <p className="mt-2 pl-[19px] text-xs text-ink-mute">Performance identity: <span className="text-ink">{d.identity.personaName}</span></p>}
         </Link>
 
