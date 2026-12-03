@@ -322,6 +322,8 @@
 #mf .mf-sessions .mf-sn { font-family: var(--sans); font-stretch: 125%; font-weight: 800; font-size: 14px; letter-spacing: .04em; color: var(--brass-deep); }
 #mf .mf-sessions h3 { font-family: var(--sans); font-stretch: 125%; font-weight: 700; font-size: 21px; line-height: 1.2; color: var(--navy); margin-top: 6px; }
 #mf .mf-sessions p { font-size: 16px; margin-top: 8px; color: var(--ink); }
+#mf .mf-sessions a.mf-uses-tool { text-decoration: none; border-color: var(--brass); }
+#mf .mf-sessions a.mf-uses-tool:hover { background: var(--brass-light); }
 #mf .mf-sessions .mf-uses-tool { display: inline-block; margin-top: 12px; font-family: var(--sans); font-size: 12px; font-weight: 600; color: var(--navy); border: 1px solid var(--line); background: var(--paper); border-radius: 999px; padding: 4px 10px; }
 #mf .mf-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 40px; }
 #mf .mf-options > div { border: 1px solid var(--line); border-top: 3px solid var(--navy); border-radius: 6px; padding: 24px; background: var(--paper); }
@@ -341,6 +343,7 @@
         <a href="#mf-pilot">The program</a>
         <a href="#mf-check">Gut check</a>
         <a href="#mf-build">What I build</a>
+        <a href="/tracker">Tracker</a>
         <a href="/about">About</a>
         <a class="mf-btn" href="/contact">Talk to Jason</a>
       </nav>
@@ -373,12 +376,12 @@
         <li><b>It drives accountability</b><span>Every commitment gets an owner and a date in the Follow-Through Tracker, with a check-in every week. Nothing depends on memory or good intentions.</span></li>
       </ul>
       <ol class="mf-sessions">
-        <li><span class="mf-sn">SESSION 1</span><h3>Map your own work</h3><p>Together, we map one process each person owns. We see where their time goes, where work waits, and which steps fit AI. That's their starting point.</p><span class="mf-uses-tool">ProcessIQ</span></li>
+        <li><span class="mf-sn">SESSION 1</span><h3>Map your own work</h3><p>Together, we map one process each person owns. We see where their time goes, where work waits, and which steps fit AI. That's their starting point.</p><a class="mf-uses-tool" href="/processiq">ProcessIQ</a></li>
         <li><span class="mf-sn">SESSION 2</span><h3>Get good answers</h3><p>Prompting on the exact steps people flagged in session 1, not generic examples.</p></li>
         <li><span class="mf-sn">SESSION 3</span><h3>Put it on your files</h3><p>The tools start working with each person's documents, email, and SharePoint.</p></li>
         <li><span class="mf-sn">SESSION 4</span><h3>Automate the repeat work</h3><p>Approved actions from ProcessIQ become workflows for the handoffs and follow-ups people do every week.</p><span class="mf-uses-tool">Power Automate</span></li>
         <li><span class="mf-sn">SESSION 5</span><h3>Build a team agent</h3><p>The group picks the process most people flagged, and we design and build an agent for it together.</p><span class="mf-uses-tool">Copilot Studio</span></li>
-        <li><span class="mf-sn">SESSION 6</span><h3>Show results, plan what's next</h3><p>Teams show what they built. We compare usage and time to session 1, and plan the next team.</p><span class="mf-uses-tool">Follow-Through Tracker</span></li>
+        <li><span class="mf-sn">SESSION 6</span><h3>Show results, plan what's next</h3><p>Teams show what they built. We compare usage and time to session 1, and plan the next team.</p><a class="mf-uses-tool" href="/tracker">Follow-Through Tracker</a></li>
       </ol>
       <p class="mf-proof"><b>Between every session.</b> Each person's approved actions go into the Follow-Through Tracker, with a check-in every week until the new way of working sticks. <a href="/tracker">See the Tracker</a></p>
       <p class="mf-proof"><b>What we need from your IT team.</b> Copilot and Power Automate licenses for the group, a test environment, and one IT contact. Agents and automations are built inside your Microsoft 365, under your IT rules.</p>
@@ -514,6 +517,9 @@
     <div class="mf-wrap">
       <div><p class="mf-foot-line">Mosley Foundry. Fractional AI adoption for teams that already have the tools.</p><span>&copy; <span class="mf-year">2026</span> Mosley Foundry, Chicago, IL</span></div>
       <nav aria-label="Footer">
+        <a href="/processiq">ProcessIQ</a>
+        <a href="/tracker">Tracker</a>
+        <a href="/about">About</a>
         <a href="/contact">Contact</a>
         <a href="https://www.linkedin.com/in/jedwardmosley" target="_blank" rel="noopener">LinkedIn</a>
       </nav>
