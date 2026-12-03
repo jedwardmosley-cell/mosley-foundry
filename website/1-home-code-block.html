@@ -311,6 +311,26 @@
 #mf .mf-hero .mf-says + .mf-lede { margin-top: 18px; }
 
 @media (prefers-reduced-motion: reduce) { #mf *, #mf *::before, #mf *::after { transition: none !important; animation: none !important; } }
+
+/* v11: six-session program */
+#mf .mf-pillars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 40px); margin-top: 40px; }
+#mf .mf-pillars li { border-top: 3px solid var(--brass); padding-top: 16px; }
+#mf .mf-pillars b { display: block; font-family: var(--sans); font-stretch: 125%; font-weight: 700; font-size: clamp(20px, 2vw, 24px); color: var(--navy); }
+#mf .mf-pillars span { display: block; margin-top: 8px; font-size: 17px; color: var(--ink); }
+#mf .mf-sessions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 48px; counter-reset: s; }
+#mf .mf-sessions li { background: var(--stone); border-radius: 6px; padding: 22px 22px 24px; }
+#mf .mf-sessions .mf-sn { font-family: var(--sans); font-stretch: 125%; font-weight: 800; font-size: 14px; letter-spacing: .04em; color: var(--brass-deep); }
+#mf .mf-sessions h3 { font-family: var(--sans); font-stretch: 125%; font-weight: 700; font-size: 21px; line-height: 1.2; color: var(--navy); margin-top: 6px; }
+#mf .mf-sessions p { font-size: 16px; margin-top: 8px; color: var(--ink); }
+#mf .mf-sessions .mf-uses-tool { display: inline-block; margin-top: 12px; font-family: var(--sans); font-size: 12px; font-weight: 600; color: var(--navy); border: 1px solid var(--line); background: var(--paper); border-radius: 999px; padding: 4px 10px; }
+#mf .mf-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 40px; }
+#mf .mf-options > div { border: 1px solid var(--line); border-top: 3px solid var(--navy); border-radius: 6px; padding: 24px; background: var(--paper); }
+#mf .mf-options > div.mf-opt-main { border-top-color: var(--brass); }
+#mf .mf-options .mf-sn { font-family: var(--sans); font-weight: 600; font-size: 14px; color: var(--brass-deep); }
+#mf .mf-options h3 { font-family: var(--sans); font-stretch: 125%; font-weight: 700; font-size: clamp(22px, 2.2vw, 28px); color: var(--navy); margin-top: 4px; }
+#mf .mf-options p { font-size: 17px; margin-top: 10px; }
+@media (max-width: 900px) { #mf .mf-sessions { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) { #mf .mf-pillars, #mf .mf-sessions, #mf .mf-options { grid-template-columns: minmax(0, 1fr); } }
 </style>
 <div id="mf">
 
@@ -318,7 +338,7 @@
     <div class="mf-wrap">
       <a class="mf-logo" href="#mf-top">Mosley Foundry</a>
       <nav class="mf-links" aria-label="Sections">
-        <a href="#mf-pilot">The pilot</a>
+        <a href="#mf-pilot">The program</a>
         <a href="#mf-build">What I build</a>
         <a href="/about">About</a>
         <a class="mf-btn" href="/contact">Talk to Jason</a>
@@ -333,12 +353,37 @@
       <ul class="mf-tags" aria-label="Tools I work with"><li>Microsoft 365</li><li>SharePoint</li><li>Power Automate</li><li>Notion</li><li>Claude Code</li><li>Gemini</li></ul>
       <div class="mf-ctas">
         <a class="mf-btn" href="/contact">Talk to Jason</a>
-        <a class="mf-link" href="#mf-pilot">See the 60-day pilot</a>
+        <a class="mf-link" href="#mf-pilot">See the six sessions</a>
       </div>
       <p class="mf-proof"><b>In production now.</b> ChangePilot, the agent system I built in Microsoft 365, passed 8 of 8 test scenarios. Two people use it on their teams today.</p>
     </div>
     <div class="mf-hero-photo">
       <img src="https://images.squarespace-cdn.com/content/v1/6ae0085634be725153bde62b/a922de5e-6681-43c3-a7d5-b2d9b2c3ae7b/IMG_2970.jpeg?format=1000w" alt="Jason Mosley, founder of Mosley Foundry" width="733" height="1100">
+    </div>
+  </section>
+
+  <section class="mf-band mf-ruled" id="mf-pilot">
+    <div class="mf-wrap">
+      <h2 class="mf-h2">AI adoption happens one person at a time.</h2>
+      <p class="mf-lede">Training gets people excited for a week. My program changes how each person works, then turns what they find into tools the whole team uses. Six 3-hour working sessions over 60 days, for groups of 12 to 25. Each session also comes with an extra hour of hands-on help at no added cost.</p>
+      <ul class="mf-pillars">
+        <li><b>It measures impact</b><span>We map where each person starts in session 1. At the end you see what changed in their time and their use of the tools, not a satisfaction survey.</span></li>
+        <li><b>It changes behavior</b><span>Between sessions, people use AI on their own work, then bring back what worked and what didn't. The habit forms in the reps.</span></li>
+        <li><b>It drives accountability</b><span>Every commitment gets an owner and a date in the Follow-Through Tracker, which checks in every week. Nothing depends on memory or good intentions.</span></li>
+      </ul>
+      <ol class="mf-sessions">
+        <li><span class="mf-sn">SESSION 1</span><h3>Map your own work</h3><p>Together, we map one process each person owns. We see where their time goes, where work waits, and which steps fit AI. That's their starting point.</p><span class="mf-uses-tool">ProcessIQ</span></li>
+        <li><span class="mf-sn">SESSION 2</span><h3>Get good answers</h3><p>Prompting on the exact steps people flagged in session 1, not generic examples.</p></li>
+        <li><span class="mf-sn">SESSION 3</span><h3>Put it on your files</h3><p>The tools start working with each person's documents, email, and SharePoint.</p></li>
+        <li><span class="mf-sn">SESSION 4</span><h3>Automate the repeat work</h3><p>Approved actions from ProcessIQ become workflows for the handoffs and follow-ups people do every week.</p><span class="mf-uses-tool">Power Automate</span></li>
+        <li><span class="mf-sn">SESSION 5</span><h3>Build a team agent</h3><p>The group picks the process most people flagged, and we design and build an agent for it together.</p><span class="mf-uses-tool">Copilot Studio</span></li>
+        <li><span class="mf-sn">SESSION 6</span><h3>Show results, plan what's next</h3><p>Teams show what they built. We compare usage and time to session 1, and plan the next team.</p><span class="mf-uses-tool">Follow-Through Tracker</span></li>
+      </ol>
+      <p class="mf-proof"><b>Between every session.</b> Each person's approved actions go into the Follow-Through Tracker, which checks in weekly until the new way of working sticks.</p>
+      <div class="mf-options">
+        <div class="mf-opt-main"><span class="mf-sn">Full program</span><h3>From $24,000</h3><p>All six 3-hour sessions over 60 days, a team agent built in session 5, and the Tracker running the whole way. Best when you want the change to last and a result you can take to leadership.</p></div>
+        <div><span class="mf-sn">Pilot</span><h3>$10,000</h3><p>For up to 20 people. Three 3-hour sessions, plus the baseline and a results readout. The Tracker runs between sessions, and you can grow into the full program later.</p></div>
+      </div>
     </div>
   </section>
 
@@ -357,34 +402,6 @@
     <div class="mf-wrap mf-record">
       <h2 class="mf-h2">I've done both at the same time.</h2>
       <p class="mf-sentence">At a major financial institution, I directed an engineering team through a full cloud migration and led the workforce adoption side of the same change. Across a <span class="mf-n" data-count="12">12</span>-hospital system, I trained <span class="mf-n" data-count="300" data-suffix="+">300+</span> leaders to run new strategy deployment routines in their own hospitals. I grew a six-person leadership pilot <span class="mf-n" data-count="10" data-suffix="x">10x</span> because people asked for it. And ChangePilot, the agent system I built, passed <span class="mf-n" data-count="8" data-suffix=" of 8">8 of 8</span> test scenarios and is now in production.</p>
-    </div>
-  </section>
-
-  <section class="mf-band mf-stone" id="mf-uses">
-    <div class="mf-wrap">
-      <h2 class="mf-h2">Where AI earns its keep</h2>
-      <p class="mf-lede">Your calendar already sends reminders. I build the work it can't do: agents that read across projects, compare what people say against what the plans show, and hand your managers the decisions that need them.</p>
-      <ul class="mf-uses2">
-        <li><b>Portfolio reporting you can defend</b><span>An agent pulls status from every project, flags where the dates and the green-yellow-red color don't agree, and drafts the portfolio report with the sponsor's next questions already answered.</span></li>
-        <li><b>Dependencies that don't surprise you</b><span>Agents read plans and decision logs across the portfolio, catch when one project's slip breaks another's milestone, and route it to the owner before the steering meeting.</span></li>
-        <li><b>Commitments someone actually checks</b><span>What people commit to in meetings lands in a tracker with an owner and a date. A second agent checks later whether anything moved and tells the manager which ones need a conversation.</span></li>
-        <li><b>Rollouts you can see coming</b><span>Before a change goes live, agents compare training, open issues, and early usage by team, and tell you which teams aren't ready yet and why.</span></li>
-      </ul>
-      <p class="mf-small mf-uses-note">Built on the tools you already have, with a person approving anything that changes a record.</p>
-    </div>
-  </section>
-
-  <section class="mf-band" id="mf-pilot">
-    <div class="mf-wrap mf-split">
-      <div>
-        <h2 class="mf-h2">The 60-day pilot</h2>
-        <p class="mf-lede">One team, one piece of work that eats their week, and a clear starting point. We build it and we get it used, in the same 60 days.</p>
-      </div>
-      <ol class="mf-timeline">
-        <li><span class="mf-when">Week 1</span><div><p>I map the work with the people who do it, and we write down where you're starting: who uses the AI tools today and the number your sponsor cares about.</p></div></li>
-        <li><span class="mf-when">Weeks 2 to 8</span><div><p>I design the workflow and build it with your IT team. Managers use it on real work, and I check in weekly on what's actually getting used and why.</p></div></li>
-        <li><span class="mf-when">Day 60</span><div><p>You see adoption and your sponsor's number next to where you started, and what to roll out next.</p></div></li>
-      </ol>
     </div>
   </section>
 
@@ -428,7 +445,21 @@
     </div>
   </section>
 
-  <section class="mf-band mf-stone" id="mf-words">
+  <section class="mf-band mf-stone" id="mf-uses">
+    <div class="mf-wrap">
+      <h2 class="mf-h2">Where AI earns its keep</h2>
+      <p class="mf-lede">Your calendar already sends reminders. I build the work it can't do: agents that read across projects, compare what people say against what the plans show, and hand your managers the decisions that need them.</p>
+      <ul class="mf-uses2">
+        <li><b>Portfolio reporting you can defend</b><span>An agent pulls status from every project, flags where the dates and the green-yellow-red color don't agree, and drafts the portfolio report with the sponsor's next questions already answered.</span></li>
+        <li><b>Dependencies that don't surprise you</b><span>Agents read plans and decision logs across the portfolio, catch when one project's slip breaks another's milestone, and route it to the owner before the steering meeting.</span></li>
+        <li><b>Commitments someone actually checks</b><span>What people commit to in meetings lands in a tracker with an owner and a date. A second agent checks later whether anything moved and tells the manager which ones need a conversation.</span></li>
+        <li><b>Rollouts you can see coming</b><span>Before a change goes live, agents compare training, open issues, and early usage by team, and tell you which teams aren't ready yet and why.</span></li>
+      </ul>
+      <p class="mf-small mf-uses-note">Built on the tools you already have, with a person approving anything that changes a record.</p>
+    </div>
+  </section>
+
+  <section class="mf-band" id="mf-words">
     <div class="mf-wrap">
       <h2 class="mf-h2">What leaders say</h2>
       <div class="mf-quotes">
@@ -449,7 +480,7 @@
     </div>
   </section>
 
-  <section class="mf-band" id="mf-about">
+  <section class="mf-band mf-stone" id="mf-about">
     <div class="mf-wrap mf-about">
       <h2 class="mf-h2">Who you'd be working with</h2>
       <p style="max-width:40em">I'm Jason Mosley. I've spent more than fifteen years in organizational development and change, and now I build AI workflows and agents too.</p>
@@ -460,7 +491,7 @@
   <section class="mf-band mf-close" id="mf-contact">
     <div class="mf-wrap">
       <h2 class="mf-h2">Ready to try this with one team? Great, I got you covered.</h2>
-      <p class="mf-lede">Tell me which team and what eats their week. We'll set up a 60-day pilot and agree up front on what we'll measure.</p>
+      <p class="mf-lede">Tell me which team and what eats their week. We'll choose the pilot or the full program and agree up front on what we'll measure.</p>
       <div class="mf-ctas"><a class="mf-btn" href="/contact">Talk to Jason</a></div>
       <p class="mf-small">Or email <a href="mailto:jason.mosley@mosleyfoundry.com">jason.mosley@mosleyfoundry.com</a></p>
     </div>
