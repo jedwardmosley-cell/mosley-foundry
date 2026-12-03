@@ -339,6 +339,7 @@
       <a class="mf-logo" href="#mf-top">Mosley Foundry</a>
       <nav class="mf-links" aria-label="Sections">
         <a href="#mf-pilot">The program</a>
+        <a href="#mf-check">Gut check</a>
         <a href="#mf-build">What I build</a>
         <a href="/about">About</a>
         <a class="mf-btn" href="/contact">Talk to Jason</a>
@@ -380,10 +381,21 @@
         <li><span class="mf-sn">SESSION 6</span><h3>Show results, plan what's next</h3><p>Teams show what they built. We compare usage and time to session 1, and plan the next team.</p><span class="mf-uses-tool">Follow-Through Tracker</span></li>
       </ol>
       <p class="mf-proof"><b>Between every session.</b> Each person's approved actions go into the Follow-Through Tracker, which checks in weekly until the new way of working sticks.</p>
+      <p class="mf-proof"><b>What we need from your IT team.</b> Copilot and Power Automate licenses for the group, a test environment, and one IT contact. Agents and automations are built inside your Microsoft 365, under your IT rules.</p>
       <div class="mf-options">
         <div class="mf-opt-main"><span class="mf-sn">Full program</span><h3>From $24,000</h3><p>All six 3-hour sessions over 60 days, a team agent built in session 5, and the Tracker running the whole way. Best when you want the change to last and a result you can take to leadership.</p></div>
         <div><span class="mf-sn">Pilot</span><h3>$10,000</h3><p>For up to 20 people. Three 3-hour sessions, plus the baseline and a results readout. The Tracker runs between sessions, and you can grow into the full program later.</p></div>
       </div>
+    </div>
+  </section>
+
+  <section class="mf-band mf-ruled" id="mf-check">
+    <div class="mf-wrap mf-split">
+      <div>
+        <h2 class="mf-h2">Is your team ready to use what you bought?</h2>
+        <p class="mf-lede">Five questions, two minutes. You'll see where your team stands and which session to start with.</p>
+      </div>
+      <div class="mf-qbox"><div class="mf-qbar"><i></i></div><div class="mf-qstage" aria-live="polite"></div></div>
     </div>
   </section>
 
@@ -574,6 +586,20 @@
     CH: ['Leading Through Change', '5', 'People are going through the motions. The work is sorting what’s yours to decide and moving the team from compliance to buy-in.'],
     AI: ['Practical AI for Leaders', '6', 'The tools are there, but the habits aren’t. Hands-on practice with everyday tasks, and managers equipped to lead the change, will get usage growing.']
   };
+  Q = [
+    { q: "How many people on your team use Copilot at least once a week?", a: [["Almost no one", "S1"], ["A few early adopters", "S2"], ["Most people, for simple things", "S4"], ["Nearly everyone, and they'd miss it", "S5"]] },
+    { q: "When someone tries AI on real work, what usually happens?", a: [["They don't try", "S1"], ["The answer is generic, so they give up", "S2"], ["It helps with writing, not with the process", "S4"], ["It works, and they want more", "S5"]] },
+    { q: "Where does most of your team's week go?", a: [["Honestly, we don't know", "S1"], ["Rewriting the same reports and emails", "S2"], ["Chasing status and follow-ups", "S4"], ["Handoffs between teams", "S5"]] },
+    { q: "How does your IT team feel about automations and agents?", a: [["We haven't asked", "IT"], ["They've said no so far", "IT"], ["Open, if we follow their rules", ""], ["Already on board", "S5"]] },
+    { q: "Has anyone on the team built a workflow or agent yet?", a: [["No one", "S1"], ["One person tried, and it didn't spread", "S2"], ["A few personal automations", "S4"], ["Yes, and other teams want one", "S5"]] }
+  ];
+  R = {
+    S1: ["Map the work first", "Start with session 1", "Nobody uses AI well on work they haven't looked at. Each person maps one process they own, and you get a clear baseline for time and tool use."],
+    S2: ["Get better answers", "Start with session 2", "People tried it, got generic answers, and stopped. Practice on the exact steps they do every week turns that around fast."],
+    S4: ["Automate the repeat work", "Start with session 4", "People use the tools on their own, but the same handoffs and follow-ups still eat the week. That's where Power Automate pays off."],
+    S5: ["Build a team agent", "Start with session 5", "Your team is ahead of most. The next step is one agent the whole team uses, built around the process most people flagged."],
+    IT: ["Bring IT in first", "Start with your IT team", "Your people are ready to automate, but nothing gets built until IT is on board. We start with a short checklist: licenses, a test environment, and one contact."]
+  };
   var stage = root.querySelector('.mf-qstage'), bar = root.querySelector('.mf-qbar i');
   if (!stage) return;
   var n = 0, tally = {};
@@ -586,10 +612,11 @@
   };
   var renderR = function () {
     bar.style.width = '100%';
-    var best = 'AC', bs = -1;
-    ['AC', 'HC', 'LO', 'CH', 'AI', 'KY'].forEach(function (k) { if ((tally[k] || 0) > bs) { bs = tally[k] || 0; best = k; } });
+    var best = 'S1', bs = -1;
+    ['S1', 'S2', 'S4', 'S5'].forEach(function (k) { if ((tally[k] || 0) > bs) { bs = tally[k] || 0; best = k; } });
+    if (tally.IT && (best === 'S4' || best === 'S5')) best = 'IT';
     var r = R[best];
-    stage.innerHTML = '<div class="mf-result"><p class="mf-qmeta">Start with session ' + r[1] + '</p><h3>' + r[0] + '</h3><p>' + r[2] + '</p>' +
+    stage.innerHTML = '<div class="mf-result"><p class="mf-qmeta">' + r[1] + '</p><h3>' + r[0] + '</h3><p>' + r[2] + '</p>' +
       '<div class="mf-ctas"><a class="mf-btn" href="' + CAL + '" target="_blank" rel="noopener">Talk it through</a><button type="button" class="mf-reset">Take it again</button></div></div>';
   };
   stage.addEventListener('click', function (e) {
