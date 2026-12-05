@@ -65,6 +65,7 @@ Plain names lead. The book's chapter name is a small subtitle. Names live in `sr
 - **My system has two halves:** My routines (The Vehicle Controls, the fixed scheduled things) and
   My people. There is no limit per kind of person. The app does not use the word "council".
   The Center Console is a part of the car in the book. It is never a name for the people.
+  It is the book name under Set the Tone.
 - **Terms the author may still change:** "development opportunity" and the page name "My plan".
   The author is weighing "development plan" against coaching-market language.
 

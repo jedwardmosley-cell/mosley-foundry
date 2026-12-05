@@ -14,7 +14,7 @@ export const NAMES = {
   mirrors: { name: "My week", book: "The Mirrors", plain: "Look back at the week and plan the next one" },
   alignment: { name: "Day 30", book: "Wheel Alignment", plain: "Decide what comes next" },
   kickoff: { name: "Getting started", book: "Getting in the Driver's Seat", plain: "Setting up, four steps" },
-  tone: { name: "Set the Tone", book: "", plain: "How you talk to yourself and to others" },
+  tone: { name: "Set the Tone", book: "The Center Console", plain: "How you talk to yourself and to others" },
   glovebox: { name: "The Glove Box", book: "", plain: "Your power statements, kept within reach" },
 } as const;
 
