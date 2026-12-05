@@ -113,7 +113,7 @@ export default async function PlanPage() {
             <dl className="space-y-2">
               <div><dt className="text-xs text-ink-mute">Daily routine</dt><dd className="text-[15px]">{daily.map((c) => [c.title, c.when].filter(Boolean).join(", ")).join("; ") || "Not set yet"}</dd></div>
               <div><dt className="text-xs text-ink-mute">Weekly planning time</dt><dd className="text-[15px]">{weekly.map((c) => [c.title, c.when].filter(Boolean).join(", ")).join("; ") || "Not set yet"}</dd></div>
-              <div><dt className="text-xs text-ink-mute">My council</dt><dd className="text-[15px]">{people.map((p) => p.name).join(", ") || "Nobody yet"}</dd></div>
+              <div><dt className="text-xs text-ink-mute">My people</dt><dd className="text-[15px]">{people.map((p) => p.name).join(", ") || "Nobody yet"}</dd></div>
             </dl>
           ) : <Todo>Set a daily routine, a weekly planning time and the people who check on you.</Todo>}
         </Part>

@@ -79,7 +79,7 @@ export default async function TonePage({ searchParams }: { searchParams: Promise
 
   return (
     <>
-      <ChapterOpening image="/chapters/center-console.jpg" alt="The center console: the climate dials and the shifter" title={NAMES.tone.name} plain={NAMES.tone.plain}>
+      <ChapterOpening image="/chapters/center-console.jpg" alt="The center console: the climate dials and the shifter" book={NAMES.tone.book} title={NAMES.tone.name} plain={NAMES.tone.plain}>
         How you talk to yourself, and to the people around you, sets the tone before anything else happens. Use it when your own words start to limit you, and before a conversation that matters.
         {/* Why it matters sits behind one tap, so the practice comes first. */}
         <details className="mt-3">

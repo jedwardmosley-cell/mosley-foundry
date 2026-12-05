@@ -68,7 +68,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   // Two development opportunities: each shows its own day below, so the headline belongs to neither.
   if (!kickoffStep && inProgress.length > 1) Object.assign(head, { title: "Today.", line: "Practice your plans, then check in. A few taps is enough." });
   if (kickoffStep) Object.assign(head, { mood: "start", label: `Getting started, step ${kickoffStep} of 4`, title: "Build your system first", line: kickoff?.key === "road" && journey.roadMissing.length ? `Still needed: ${journey.roadMissing.join(", ")}. Your daily check-in opens once your system is set up.` : "Your daily check-in opens once your system is set up." });
-  // The rest of today, beyond the check-in: routines set for this weekday, people on the council who are due, and the weekly look back.
+  // The rest of today, beyond the check-in: routines set for this weekday, people who are due, and the weekly look back.
   const weekday = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(new Date().toLocaleDateString("en-US", { weekday: "short", timeZone: d.profile.timezone || "UTC" }));
   const routinesToday = d.commitments
     .filter((c) => c.active && (c.cadence === "DAILY" || c.cadence === "WEEKLY"))
@@ -78,7 +78,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const peopleDue = d.relationships.filter((r) => r.nextCheckIn && daysBetween(new Date(), r.nextCheckIn) <= 0);
   const agenda = [
     ...routinesToday.map(({ c, sc }) => ({ key: c.id, href: `/road#area-${c.area}`, kind: "Routine", text: c.title, side: timeToText(sc.time) })),
-    ...peopleDue.map((r) => ({ key: r.id, href: "/road#people", kind: "My council", text: `Check in with ${r.name}`, side: daysBetween(new Date(), r.nextCheckIn!) < 0 ? "Overdue" : "Today" })),
+    ...peopleDue.map((r) => ({ key: r.id, href: "/road#people", kind: "My people", text: `Check in with ${r.name}`, side: daysBetween(new Date(), r.nextCheckIn!) < 0 ? "Overdue" : "Today" })),
     ...(!kickoffStep && d.cycle && !journey.lookedBack ? [{ key: "week", href: "/reflect", kind: "My week", text: "Look back on the week, then plan the next one", side: "This week" }] : []),
   ];
   const mapNodes = systemMapNodes(d.commitments.filter((c) => c.active), d.relationships, "/road");
@@ -145,7 +145,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
               <div className="mt-6">
                 <div role="status" className="rounded-2xl bg-ink/[0.04] px-5 py-4">
                   <p className="font-book text-[21px] leading-tight text-heading">Checked in for today.</p>
-                  <p className="mt-1 text-[15px] text-ink-soft">{agenda.length ? "The rest of your day is below: your routines and your council." : "Your system is below. Is there someone to reach out to today?"}</p>
+                  <p className="mt-1 text-[15px] text-ink-soft">{agenda.length ? "The rest of your day is below: your routines and your people." : "Your system is below. Is there someone to reach out to today?"}</p>
                 </div>
                 <details className="mt-3" id="today-checkin">
                   <summary className="cursor-pointer text-sm text-link">Change today&apos;s check-in</summary>
@@ -235,7 +235,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         {!kickoffStep && (
           <section className="border-t border-line/70 py-6" aria-label="My system">
             <p className="flex items-baseline justify-between"><span className="font-book italic text-[16px] text-ink-soft">My system</span><Link href="/road" className="text-sm btn-link">Open</Link></p>
-            <p className="mt-1 font-book text-[20px] leading-snug text-heading">{mapNodes.length ? `${d.relationships.length} on your council, ${mapNodes.length - d.relationships.length} ${mapNodes.length - d.relationships.length === 1 ? "routine" : "routines"}` : "Build the support around you"}</p>
+            <p className="mt-1 font-book text-[20px] leading-snug text-heading">{mapNodes.length ? `${d.relationships.length} ${d.relationships.length === 1 ? "person" : "people"}, ${mapNodes.length - d.relationships.length} ${mapNodes.length - d.relationships.length === 1 ? "routine" : "routines"}` : "Build the support around you"}</p>
             <div className="mt-3"><SystemMap name={u.name} nodes={mapNodes} /></div>
             <p className="mt-2 text-[14px] text-ink-soft">Add as many as you need: more than one mentor, more than one group, several people you develop. Tap a dashed point to fill an open seat.</p>
           </section>
