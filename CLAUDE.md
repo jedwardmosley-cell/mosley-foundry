@@ -38,12 +38,12 @@ Plain names lead. The book's chapter name is a small subtitle. Names live in `sr
 | 1 | Who I am | The Driver's Seat | `/identity` |
 | 2 | Where I am | The Rules of the Road | `/assessment` |
 | 3 | My development opportunity | The Windshield | `/focus`, `/cycle/new`, `/cycle/setup`, `/cycle` |
-| 4 | My system | The Vehicle Controls and The Center Council | `/road` |
+| 4 | My system | The Vehicle Controls | `/road` |
 | 5 | My progress | | Today `/dashboard`, My week `/reflect` |
 
 - **My plan** (`/plan`) shows all five on one page, prints, and has a "Copy for my AI" prompt.
-- **Today** (`/dashboard`) is the day's agenda: the check-in, routines for this weekday, people on the
-  council who are due, the weekly look back, and the diagram of the system with open seats.
+- **Today** (`/dashboard`) is the day's agenda: the check-in, routines for this weekday, people
+  who are due, the weekly look back, and the diagram of the system with open seats.
 - **Tools** sit off the main path: Set the Tone, The Glove Box, Help me with this, journal, library, feedback.
 
 ## Decisions already made
@@ -63,7 +63,8 @@ Plain names lead. The book's chapter name is a small subtitle. Names live in `sr
 - **The accountability partner** knows your plan, checks on you, tells you the truth and notices the wins.
   Never reduce them to "who finds out when you fail".
 - **My system has two halves:** My routines (The Vehicle Controls, the fixed scheduled things) and
-  My council (The Center Council, the people). There is no limit per kind of person.
+  My people. There is no limit per kind of person. The app does not use the word "council".
+  The Center Console is a part of the car in the book. It is never a name for the people.
 - **Terms the author may still change:** "development opportunity" and the page name "My plan".
   The author is weighing "development plan" against coaching-market language.
 
@@ -71,7 +72,6 @@ Plain names lead. The book's chapter name is a small subtitle. Names live in `sr
 
 - Drafts waiting for the author in Content review: the four questions, the week names, ideas by seat,
   the rewritten FORGE examples, the reworded O and G questions, the "said upfront" box, the AI prompt.
-- Set the Tone still uses the book's center console photo, which now sits beside The Center Council.
 - Not set up yet: outgoing email, two-step sign-in, a database backup check, the Renewal Amazon link,
   a pilot start date. The author planned to make the repository private.
 

@@ -39,7 +39,7 @@ export async function savePlan(fd: FormData) {
   redirect("/cycle/setup?step=share");
 }
 
-/** Adds someone to My council from the "Who knows your plan?" step. */
+/** Adds someone to My people from the "Who knows your plan?" step. */
 export async function addFindsOutPerson(fd: FormData) {
   const u = await requireUser("PARTICIPANT");
   const d = parse(z.object({ name: z.string().trim().min(1, "Enter a name").max(120), role: z.enum(FINDS_OUT_ROLES) }), fd);
@@ -71,7 +71,7 @@ export async function markShared(input: z.input<typeof shareSchema>): Promise<{ 
     : await db.developmentCycle.findFirst({ where: { userId: u.id, status: { in: ["ACTIVE", "COMPLETED"] } }, orderBy: { startDate: "desc" } });
   if (!c) return { error: "No 30 days in progress." };
   const person = await db.relationship.findFirst({ where: { id: d.data.to, ownerId: u.id, active: true } });
-  if (!person) return { error: "That person is not in My council." };
+  if (!person) return { error: "That person is not in My people." };
   const log = JSON.parse(c.sharedLog || "[]") as { at: string; to: string; kind: string }[];
   log.push({ at: new Date().toISOString(), to: person.id, kind: d.data.kind });
   await db.developmentCycle.update({
