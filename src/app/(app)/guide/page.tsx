@@ -10,7 +10,7 @@ export const metadata = { title: "Guide" };
 function Sections({ prefix, sections }: { prefix: string; sections: GuideSection[] }) {
   return (
     // One list, every section closed, so the whole guide fits on a screen or two. A link to a section opens it.
-    <div className="card !p-0 divide-y divide-line/60">
+    <div className="card !p-0 overflow-hidden divide-y divide-line/60">
       {sections.map((s, i) => (
         <details key={s.id} id={`${prefix}-${s.id}`} className="group scroll-mt-20 px-5 py-4 sm:px-7">
           <summary className="cursor-pointer list-none flex items-center gap-3">

@@ -40,7 +40,7 @@ export async function PeopleSection({ userId, wantedRole }: { userId: string; wa
           <h3 id="corner" className="h3">Who&apos;s in your corner</h3>
           <span className="chip">{rels.length} named</span>
         </div>
-        <ul className="card !p-0 divide-y divide-line/60">
+        <ul className="card !p-0 overflow-hidden divide-y divide-line/60">
           {kinds.map((k) => (
             <li key={k.label} className="flex items-center justify-between gap-4 px-5 py-3 sm:px-7">
               <span className="min-w-0">

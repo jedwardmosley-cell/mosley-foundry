@@ -5,11 +5,12 @@
 /*
  * Design system. The original colors (warm paper, navy, the Mosley Foundry gold and the five rule colors)
  * with the open-road setup: Overpass (road-sign lineage) for the app, Newsreader for the client's own words
- * and the book, flat cards, sentence-case labels, and one center line in gold for progress.
+ * and the book. Each thing on a page sits in its own rounded tile on the paper ground, labels are in
+ * sentence case, and one center line in gold shows progress.
  */
 :root {
   color-scheme: light dark;
-  --paper: 245 241 234;  --card: 255 253 249;  --surface: 255 255 255;  --line: 230 223 211;
+  --paper: 240 235 227;  --card: 255 253 249;  --surface: 255 255 255;  --line: 230 223 211;
   --ink: 28 34 45;  --ink-soft: 78 86 100;  --ink-mute: 95 101 113;
   --navy: 30 47 74;  --navy-deep: 18 29 50;  --heading: 19 31 53;  --link: 37 62 101;
   /* The center line: the logo's gold, as a road marking. A shape, never text. */
@@ -75,8 +76,11 @@ summary { -webkit-tap-highlight-color: transparent; }
 }
 
 @layer components {
-  /* Chapter pages: no boxes. A section of the page starts at a thin rule, the way a book breaks a chapter. */
-  .card { @apply py-6 sm:py-7; border-top: 1px solid rgb(var(--line)); }
+  /* Tiles: each thing on a page is its own rounded tile on the paper ground. Dark pages get a faint edge, since a shadow can't show on black. */
+  .card { @apply rounded-[24px] bg-card p-5 sm:p-6; border: 1px solid rgb(var(--line) / 0.55); box-shadow: 0 1px 2px rgb(var(--shadow) / 0.04), 0 14px 28px -20px rgb(var(--shadow) / 0.3); }
+  .card + .card { @apply mt-3.5; }
+  /* A tile inside a tile is a plain section again. */
+  .card .card { @apply rounded-none bg-transparent px-0 shadow-none; border-width: 1px 0 0; }
   /* Labels in sentence case, and only where they tell you something. */
   .section-label { @apply font-book italic text-[16px] text-ink-soft; }
   .eyebrow { @apply font-book italic text-[16px] text-ink-soft; }
@@ -91,7 +95,7 @@ summary { -webkit-tap-highlight-color: transparent; }
   .step-n { @apply mr-2.5 font-extrabold text-gold; }
   .section-title { @apply block font-book text-[24px] sm:text-[27px] leading-tight text-heading mb-4; }
   .input {
-    @apply w-full rounded-[10px] bg-field px-4 py-3 text-[15px] text-ink placeholder:text-ink-mute transition;
+    @apply w-full rounded-[14px] bg-field px-4 py-3 text-[15px] text-ink placeholder:text-ink-mute transition;
     border: 1px solid transparent;
   }
   .input:hover { border-color: rgb(var(--line)); }
@@ -99,8 +103,8 @@ summary { -webkit-tap-highlight-color: transparent; }
   .textarea { @apply input min-h-[96px] leading-relaxed; }
   /* iPhone zooms the page in when you type into a box with text under 16px, and it stays zoomed. Phones get 16px. */
   @media (max-width: 639px) { input, textarea, select { font-size: 16px !important; } }
-  /* Buttons are cut like road signs: small corners, bold type, one solid color. */
-  .btn { @apply inline-flex items-center justify-center gap-2 text-center rounded-[10px] px-5 py-3 text-[15px] font-bold transition focus:outline-none focus-visible:ring-4 focus-visible:ring-lane/60 disabled:opacity-50 active:translate-y-px; }
+  /* Buttons are full pills: bold type, one solid color. */
+  .btn { @apply inline-flex items-center justify-center gap-2 text-center rounded-full px-6 py-3 text-[15px] font-bold transition focus:outline-none focus-visible:ring-4 focus-visible:ring-lane/60 disabled:opacity-50 active:translate-y-px; }
   .btn-primary { @apply btn text-white bg-navy hover:bg-navy-deep; }
   .btn-quiet { @apply btn bg-ink/[0.07] text-heading hover:bg-ink/[0.11]; }
   .btn-link { @apply text-link font-bold decoration-transparent underline underline-offset-4 transition-colors hover:decoration-link/60; }
@@ -109,13 +113,13 @@ summary { -webkit-tap-highlight-color: transparent; }
   .quote { @apply font-serif text-ink-soft border-l-4 border-lane pl-4; }
   .source { @apply text-xs text-ink-mute; }
   /* What used to glow is now a plain surface: the hero sits on the ground, the center line carries it. */
-  .glow { border-top: 1px solid rgb(var(--line)); }
-  .tile { @apply py-4; border-top: 1px solid rgb(var(--line)); }
+  .glow { @apply card; }
+  .tile { @apply rounded-[20px] bg-card p-4; border: 1px solid rgb(var(--line) / 0.55); }
   /* A segmented control: equal choices in one track. */
   .seg { @apply grid gap-1 rounded-xl bg-field p-1; }
   .seg-opt { @apply block rounded-lg py-2.5 text-center font-book text-[18px] text-ink-soft transition; }
   /* A field with fixed words in front, like "This is about me as". */
-  .inputbox { @apply flex rounded-[10px] bg-field transition; border: 1px solid transparent; }
+  .inputbox { @apply flex rounded-[14px] bg-field transition; border: 1px solid transparent; }
   .inputbox:hover { border-color: rgb(var(--line)); }
   .inputbox:focus-within { @apply bg-surface; border-color: rgb(var(--navy) / 0.6); box-shadow: 0 0 0 3px rgb(var(--lane) / 0.45); }
   /* A choice card. Selected: white surface with a green edge. */
@@ -134,7 +138,7 @@ summary { -webkit-tap-highlight-color: transparent; }
  * Set on the app's outer frame for people in that edition; every color below it follows.
  */
 .edition-renewal {
-  --paper: 248 243 232;  --card: 255 252 245;  --surface: 255 255 255;  --line: 232 222 204;
+  --paper: 243 237 224;  --card: 255 252 245;  --surface: 255 255 255;  --line: 232 222 204;
   --ink: 24 30 32;  --ink-soft: 70 78 80;  --ink-mute: 92 98 100;
   --navy: 26 70 76;  --navy-deep: 14 40 44;  --heading: 18 42 46;  --link: 26 86 94;
   --lane: 232 160 20;

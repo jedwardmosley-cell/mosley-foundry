@@ -43,7 +43,7 @@ export default async function MorePage() {
         <section key={title} className="mb-5">
           {/* The first group opens with a row of the same name ("My plan"), so its heading is for screen readers only. */}
           <h2 className={links[0][1] === title ? "sr-only" : "eyebrow mb-1.5"}>{title}</h2>
-          <ul className="card !p-0 divide-y divide-line">
+          <ul className="card !p-0 overflow-hidden divide-y divide-line">
             {links.map(([href, label, hint]) => (
               <li key={href}>
                 <Link href={href} className="block px-5 py-3 hover:bg-paper sm:flex sm:items-baseline sm:justify-between sm:gap-3">

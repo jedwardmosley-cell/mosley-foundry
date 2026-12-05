@@ -555,7 +555,7 @@ const submitAndWait = async (page: Page, selector: string) => {
   await check("7e. Who I am: three equal kinds, one statement on Today, behavior on My road, history kept", async () => {
     const me = await db.user.findUniqueOrThrow({ where: { email } });
     await page.goto(`${BASE}/dashboard`);
-    await page.waitForSelector(`main a:has-text("Who I am, as a manager") >> text=I am a leader my team trusts with bad news, because I see what they need`);
+    await page.waitForSelector(`main section[aria-label="Who I am"]:has-text("Who I am, as a manager") >> text=I am a leader my team trusts with bad news, because I see what they need`);
     await page.goto(`${BASE}/identity`);
     await openAll(page);
     assert.ok(!(await page.content()).includes("Identity shift"), "one activity, one name");
@@ -568,7 +568,7 @@ const submitAndWait = async (page: Page, selector: string) => {
     assert.equal(id.becoming, "I am someone who follows through on what I say.");
     assert.equal((await db.profile.findUniqueOrThrow({ where: { userId: me.id } })).forgeStatement, id.becoming);
     await page.goto(`${BASE}/dashboard`);
-    await page.waitForSelector(`main a:has-text("Who I am") >> text=I am someone who follows through on what I say.`);
+    await page.waitForSelector(`main section[aria-label="Who I am"] >> text=I am someone who follows through on what I say.`);
     // keep it close: a phone wallpaper of My statement, and a page to print
     const wall = await page.request.get(`${BASE}/statement/wallpaper?size=phone&theme=dark&download=1`);
     assert.equal(wall.status(), 200);
