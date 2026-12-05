@@ -51,7 +51,7 @@ export const WHO_FINDS_OUT = {
   title: "Who knows your plan?",
   hint: "Pick at least one person. They know what you said you'd do, check on you, tell you the truth and notice the wins. Setup is done when someone knows.",
   empty: "Who knows what you said you'd do, and checks on you?",
-  emptyHint: "My council is empty. Add one person now. They don't need the app. You'll send them your plan by text or email.",
+  emptyHint: "No one is in My people yet. Add one person now. They don't need the app. You'll send them your plan by text or email.",
 };
 /** The roles that can be the one who knows your plan. */
 export const FINDS_OUT_ROLES = ["ACCOUNTABILITY_PARTNER", "MENTOR", "COACH", "GROUP"] as const;

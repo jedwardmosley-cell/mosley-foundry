@@ -88,7 +88,7 @@ export function reviewSets(): ReviewSet[] {
         { label: "Said upfront: what a development opportunity is", items: [OPPORTUNITY_IS.line, OPPORTUNITY_IS.how, `"${OPPORTUNITY_IS.example.from}" becomes "${OPPORTUNITY_IS.example.to}."`] },
         { label: "The four questions, for any development opportunity", items: PLAN_STEPS.map((x) => `${x.label}: ${x.question} ${x.hint}`) },
         { label: "Help me with this, on the feeling", items: [AI_FEELING_NOTE] },
-        { label: "Who knows your plan?", items: [WHO_FINDS_OUT.title, WHO_FINDS_OUT.hint, `When My council is empty: ${WHO_FINDS_OUT.empty} ${WHO_FINDS_OUT.emptyHint}`] },
+        { label: "Who knows your plan?", items: [WHO_FINDS_OUT.title, WHO_FINDS_OUT.hint, `When My people is empty: ${WHO_FINDS_OUT.empty} ${WHO_FINDS_OUT.emptyHint}`] },
         { label: "Weeks 2 to 4", items: Object.values(WEEK_QUESTIONS).map((w) => `${w.title}: ${w.question}`) },
         { label: "Weeks 2 to 4", items: Object.values(WEEK_QUESTIONS_PLAN).map((w) => `${w.title}: ${w.question}`) },
         { label: "Messages, with an example", items: [
