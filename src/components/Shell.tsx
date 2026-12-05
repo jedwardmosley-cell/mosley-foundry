@@ -7,20 +7,20 @@ import { signOut } from "@/app/actions/auth";
 import { editionOf } from "@/lib/edition";
 
 // Client menu. The plan and its five parts come first, in order; the tools sit together below.
-// On the phone, the bar up top covers the setup steps, so the tab bar holds Today, My plan, People, Coach and More.
+// On the phone, the bar up top covers the setup steps, so the tab bar holds Today, My plan, My system, My coach and More.
 const PARTICIPANT_NAV: NavItem[] = [
   { href: "/dashboard", label: "Today", mobile: true, tabOrder: 1 },
   { href: "/plan", label: "My plan", mobile: true, tabOrder: 2, group: "My plan" },
   { href: "/identity", label: "Who I am", group: "My plan" },
   { href: "/assessment", label: "Where I am", group: "My plan" },
   { href: "/focus", label: "My development opportunity", group: "My plan" },
-  { href: "/road", label: "My system", group: "My plan" },
-  { href: "/road#people", label: "My council", tab: "Council", mobile: true, tabOrder: 3, group: "My plan" },
+  { href: "/road", label: "My system", mobile: true, tabOrder: 3, group: "My plan" },
+  { href: "/road#people", label: "My council", group: "My plan" },
   { href: "/reflect", label: "My week", group: "My plan" },
   { href: "/tone", label: "Set the Tone", group: "Tools" },
   { href: "/glovebox", label: "The Glove Box", group: "Tools" },
   { href: "/companion", label: "Help me with this", group: "Tools" },
-  { href: "/coaching", label: "Coaching", tab: "Coach", mobile: true, tabOrder: 4, group: "Support" },
+  { href: "/coaching", label: "Coaching", tab: "My coach", mobile: true, tabOrder: 4, group: "Support" },
   { href: "/more", label: "More", mobile: true, tabOrder: 5, desktop: false },
   { href: "/more", label: "More", group: "Support" },
 ];
@@ -76,7 +76,7 @@ export function Shell({ user, children, journey }: { user: CurrentUser; children
 
       {/* Phone: a solid menu bar along the bottom, clear of the home indicator. Clients also get a round button for Help me with this. */}
       <div className="md:hidden fixed bottom-0 inset-x-0 z-30 flex items-center gap-2 border-t border-line/60 bg-paper px-3 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
-        <nav aria-label="Primary" className="flex-1 min-w-0 flex overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden px-1 rounded-full border border-line/50 bg-card shadow-[0_16px_40px_-14px_rgb(0_0_0/0.35)]">
+        <nav aria-label="Primary" className="flex-1 min-w-0 flex overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden px-1 max-[359px]:px-0.5 rounded-full border border-line/50 bg-card shadow-[0_16px_40px_-14px_rgb(0_0_0/0.35)]">
           {(nav as NavItem[]).filter((n) => n.mobile).sort((a, b) => (a.tabOrder ?? 0) - (b.tabOrder ?? 0)).map((n) => (
             <NavLink key={n.href} href={n.href} variant="tab">{n.tab ?? n.label}</NavLink>
           ))}
