@@ -92,12 +92,23 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const focusName = solo ? focusTitle(solo) : "";
   const weekLine = solo && soloPos ? `Week ${numberWord(soloPos.week).toLowerCase()}: ${cycleWeeks(solo.template, pack).weeks[soloPos.week - 1]?.phase.toLowerCase() ?? ""}${solo.seasonMonth ? `, month ${solo.seasonMonth} of 3` : ""}` : "";
 
+  const checkInForm = (
+    <CheckInForm chapter existing={d.todayCheckIn} hasCoach={d.coaches.length > 0} identityLevel={d.identity?.level} focuses={inProgress}
+      lines={inProgress.length > 1 ? Object.fromEntries(inProgress.map((f) => {
+        const c = d.focuses.find((x) => x.id === f.id)!;
+        return [f.id, <CenterLine key={f.id} compact start={c.startDate} day={f.day} cycleId={f.id} rows={d.checkIns} justSaved={!!checked} label={focusTitle(c)} />];
+      })) : undefined} />
+  );
+  const inCycle = !!(d.cycle && week && pos);
+  // The tile under the top area always has something in it: the setup steps, the check-in, day 30, or a way back in.
+  const hasMain = !!kickoff || !inCycle || inProgress.length > 0 || finishedFocuses.length > 0;
+
   return (
     <div>
-      {setup === "done" && <p role="status" className="notice mb-5">Your development opportunity is set up. Your plan is on its way to the person who checks on you.</p>}
+      {setup === "done" && <p role="status" className="notice mb-4">Your development opportunity is set up. Your plan is on its way to the person who checks on you.</p>}
       {/* Mid-cycle and not set up yet: an invitation. During the kickoff the page below says it instead. */}
       {!kickoff && notSetUp && !cyclePosition(notSetUp.startDate).finished && (
-        <Link href={`/cycle/setup?step=${setupStep(notSetUp)}`} className="mb-6 flex items-center gap-4 border-y border-line/70 py-3 transition hover:text-link">
+        <Link href={`/cycle/setup?step=${setupStep(notSetUp)}`} className="card mb-4 flex items-center gap-4 transition hover:text-link">
           <span className="flex-1">
             <span className="block font-book text-[19px] text-heading">Finish setting up {d.focuses.length > 1 ? `"${focusTitle(notSetUp)}"` : "your development opportunity"}</span>
             <span className="block text-sm text-ink-soft">A few short questions, your plan, then share it with one person.</span>
@@ -106,145 +117,135 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         </Link>
       )}
 
-      {/* The day, set like a chapter opening: the day, the road ahead, the title, then the check-in. */}
+      {/* The day. A dark top area with the gauges faint behind it: the day, the opportunity and the 30 days. The day's one job sits in the tile that overlaps it. */}
       <section aria-label="Today">
-        <p className="flex items-baseline justify-between gap-3">
-          <span className="font-book text-[30px] sm:text-[34px] leading-none text-heading">{dayTitle}</span>
-          <span className="text-[13px] text-ink-mute">{fmt(new Date(), { weekday: "short", month: "short", day: "numeric" })}</span>
-        </p>
-        {/* The gauges: the pencil drawing on a light page, the dark version on a dark one. */}
-        <div className="mt-4 -mx-4 sm:mx-0 aspect-[16/5] sm:aspect-[4/1] sm:rounded-2xl bg-ink/10 bg-cover bg-center dark:hidden" style={{ backgroundImage: "url(/chapters/dashboard-light.jpg)" }} role="img" aria-label="The gauges on the dashboard" />
-        <div className="mt-4 -mx-4 sm:mx-0 aspect-[16/5] sm:aspect-[4/1] sm:rounded-2xl bg-ink/10 bg-cover bg-center hidden dark:block" style={{ backgroundImage: "url(/chapters/dashboard-dark.jpg)" }} role="img" aria-label="The gauges on the dashboard" />
-
-        {kickoff ? (
-          <div className="mt-6">
-            <p className="font-book italic text-[18px] text-ink-soft">{head.line}</p>
-            <ol className="mt-5 divide-y divide-line/60 border-y border-line/60">
-              {JOURNEY_STEPS.map((s, i) => (
-                <li key={s.key} className={`flex items-baseline gap-4 py-3 ${journey.done[s.key] ? "text-ink-mute" : s.key === kickoff.key ? "text-heading" : "text-ink-soft"}`}>
-                  <span className="w-5 shrink-0 font-book text-[17px]">{journey.done[s.key] ? <Icon name="check" className="h-4 w-4" /> : i + 1}</span>
-                  <span className={`font-book text-[20px] ${s.key === kickoff.key ? "border-b-2 border-gold" : ""}`}>{s.label}</span>
-                  {journey.done[s.key] && <span className="sr-only"> (done)</span>}
-                </li>
-              ))}
-            </ol>
-            <Link href={`/start?step=${kickoffStep}`} className="mt-6 btn-primary w-full">Next: {kickoff.next}</Link>
+        <div className={`relative -mx-4 overflow-hidden rounded-b-[32px] bg-navy-deep px-5 pt-6 text-white sm:mx-0 sm:rounded-[32px] sm:px-8 sm:pt-8 ${hasMain ? "pb-16" : "pb-8"}`}>
+          <div aria-hidden className="absolute inset-0 bg-cover opacity-25" style={{ backgroundImage: "url(/chapters/dashboard-dark.jpg)", backgroundPosition: "center 20%" }} />
+          <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-navy-deep/40 via-navy-deep/80 to-navy-deep" />
+          <div className="relative">
+            <p className="text-[13px] text-white/70">{fmt(new Date(), { weekday: "short", month: "short", day: "numeric" })}</p>
+            <p className="mt-1 font-book text-[42px] leading-none sm:text-[50px]">{dayTitle}</p>
+            {kickoff ? (
+              <p className="mt-3 font-book italic text-[18px] text-white/75">{head.line}</p>
+            ) : solo && soloPos ? (
+              <>
+                <Link href={`/cycle?id=${solo.id}`} className="mt-4 block max-w-xl font-book text-[21px] leading-[1.22] decoration-white/50 underline-offset-4 hover:underline">{focusName}</Link>
+                <p className="mt-1.5 max-w-xl font-book italic text-[16px] leading-snug text-white/70">{solo.title && solo.plan ? solo.plan : weekLine}</p>
+                <div className="mt-5"><CenterLine onDark start={solo.startDate} day={soloPos.day} cycleId={solo.id} rows={d.checkIns} justSaved={!!checked} label="My 30 days" /></div>
+                {solo.title && solo.plan && <p className="mt-2 text-[13px] text-white/60">{weekLine}</p>}
+              </>
+            ) : (
+              <p className="mt-3 font-book italic text-[18px] text-white/75">{head.line}</p>
+            )}
           </div>
-        ) : d.cycle && week && pos ? (
-          <>
-            {solo && soloPos && (
-              <div className="mt-5">
-                <Link href={`/cycle?id=${solo.id}`} className={`block font-book text-heading hover:text-link ${focusName.length <= 48 ? "uppercase text-[26px] leading-[1.1] tracking-[0.01em]" : "text-[24px] leading-tight"}`}>{focusName}</Link>
-                <p className="mt-2 font-book italic text-[18px] text-ink-soft">{solo.title && solo.plan ? solo.plan : weekLine}</p>
-                <div className="mt-5"><CenterLine start={solo.startDate} day={soloPos.day} cycleId={solo.id} rows={d.checkIns} justSaved={!!checked} label="My 30 days" /></div>
-                {solo.title && solo.plan && <p className="mt-2 text-[13px] text-ink-mute">{weekLine}</p>}
-              </div>
+        </div>
+
+        {hasMain && (
+          <div className="card relative -mt-10">
+            {kickoff ? (
+              <>
+                <ol className="divide-y divide-line/60">
+                  {JOURNEY_STEPS.map((s, i) => (
+                    <li key={s.key} className={`flex items-baseline gap-4 py-3 first:pt-0 ${journey.done[s.key] ? "text-ink-mute" : s.key === kickoff.key ? "text-heading" : "text-ink-soft"}`}>
+                      <span className="w-5 shrink-0 font-book text-[17px]">{journey.done[s.key] ? <Icon name="check" className="h-4 w-4" /> : i + 1}</span>
+                      <span className={`font-book text-[20px] ${s.key === kickoff.key ? "border-b-2 border-lane" : ""}`}>{s.label}</span>
+                      {journey.done[s.key] && <span className="sr-only"> (done)</span>}
+                    </li>
+                  ))}
+                </ol>
+                <Link href={`/start?step=${kickoffStep}`} className="mt-4 btn-primary w-full">Next: {kickoff.next}</Link>
+              </>
+            ) : inCycle ? (
+              <>
+                {/* Checked in: say so, say what's next, and keep the form one tap away. Otherwise the form is the tile's one job. */}
+                {inProgress.length > 0 && doneToday && (
+                  <>
+                    <div role="status">
+                      <p className="font-book text-[21px] leading-tight text-heading">Checked in for today.</p>
+                      <p className="mt-1 text-[15px] text-ink-soft">{agenda.length ? "The rest of your day is below: your routines and your people." : "Your system is below. Is there someone to reach out to today?"}</p>
+                    </div>
+                    <details className="mt-3" id="today-checkin">
+                      <summary className="cursor-pointer text-sm font-bold text-link">Change today&apos;s check-in</summary>
+                      <div className="mt-4">{checkInForm}</div>
+                    </details>
+                  </>
+                )}
+                {inProgress.length > 0 && !doneToday && checkInForm}
+                {finishedFocuses.map((f, i) => (
+                  <Link key={f.id} href={`/cycle?id=${f.id}`} className={`btn-primary w-full ${i > 0 || inProgress.length > 0 ? "mt-4" : ""}`}>Open day 30{d.focuses.length > 1 ? `: ${focusTitle(f)}` : ""}</Link>
+                ))}
+              </>
+            ) : (
+              <Link href="/start" className="btn-primary w-full">Pick up where I left off</Link>
             )}
-            {/* Checked in: say so, say what's next, and keep the form one tap away. Otherwise the form is the page's one job. */}
-            {inProgress.length > 0 && doneToday && (
-              <div className="mt-6">
-                <div role="status" className="rounded-2xl bg-ink/[0.04] px-5 py-4">
-                  <p className="font-book text-[21px] leading-tight text-heading">Checked in for today.</p>
-                  <p className="mt-1 text-[15px] text-ink-soft">{agenda.length ? "The rest of your day is below: your routines and your people." : "Your system is below. Is there someone to reach out to today?"}</p>
-                </div>
-                <details className="mt-3" id="today-checkin">
-                  <summary className="cursor-pointer text-sm text-link">Change today&apos;s check-in</summary>
-                  <div className="mt-4">
-                    <CheckInForm chapter existing={d.todayCheckIn} hasCoach={d.coaches.length > 0} identityLevel={d.identity?.level} focuses={inProgress}
-                  lines={inProgress.length > 1 ? Object.fromEntries(inProgress.map((f) => {
-                    const c = d.focuses.find((x) => x.id === f.id)!;
-                    return [f.id, <CenterLine key={f.id} compact start={c.startDate} day={f.day} cycleId={f.id} rows={d.checkIns} justSaved={!!checked} label={focusTitle(c)} />];
-                  })) : undefined} />
-                  </div>
-                </details>
-              </div>
-            )}
-            {inProgress.length > 0 && !doneToday && (
-              <div className="mt-6">
-                <CheckInForm chapter existing={d.todayCheckIn} hasCoach={d.coaches.length > 0} identityLevel={d.identity?.level} focuses={inProgress}
-                  lines={inProgress.length > 1 ? Object.fromEntries(inProgress.map((f) => {
-                    const c = d.focuses.find((x) => x.id === f.id)!;
-                    return [f.id, <CenterLine key={f.id} compact start={c.startDate} day={f.day} cycleId={f.id} rows={d.checkIns} justSaved={!!checked} label={focusTitle(c)} />];
-                  })) : undefined} />
-              </div>
-            )}
-            {finishedFocuses.map((f) => (
-              <Link key={f.id} href={`/cycle?id=${f.id}`} className="mt-5 btn-primary w-full">Open day 30{d.focuses.length > 1 ? `: ${focusTitle(f)}` : ""}</Link>
-            ))}
-          </>
-        ) : (
-          <Link href="/start" className="mt-6 btn-primary w-full">Pick up where I left off</Link>
+          </div>
         )}
       </section>
 
       {!kickoffStep && agenda.length > 0 && (
         <section className="mt-8" aria-label="Also today">
-          <p className="font-book italic text-[16px] text-ink-soft">Also today</p>
-          <ul className="mt-1 divide-y divide-line/50 border-y border-line/70">
-            {agenda.map((x) => (
-              <li key={x.key}>
-                <Link href={x.href} className="flex items-start gap-4 py-3 transition hover:text-link">
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[12px] font-bold text-gold">{x.kind}</span>
-                    <span className="mt-0.5 block font-book text-[18px] leading-snug text-heading line-clamp-2">{x.text}</span>
-                  </span>
-                  {x.side && <span className="mt-[18px] shrink-0 whitespace-nowrap text-[13px] text-ink-mute">{x.side}</span>}
-                </Link>
-              </li>
-            ))}
+          <h2 className="px-1 font-book text-[22px] leading-tight text-heading">Also today</h2>
+          <ul className="mt-2.5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {agenda.map((x) => <TodayTile {...x} key={x.key} />)}
           </ul>
         </section>
       )}
 
       {coachItems.length > 0 && (
         <section className="mt-8" aria-label="From your coach">
-          <p className="flex items-baseline justify-between"><span className="font-book italic text-[16px] text-ink-soft">From your coach</span><Link href="/coaching" className="text-sm btn-link">Open</Link></p>
-          <ul className="mt-1 divide-y divide-line/50 border-y border-line/70">
-            {coachItems.map((x) => (
-              <li key={x.key}>
-                <Link href={x.href} className="flex items-start gap-4 py-3 transition hover:text-link">
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[12px] font-bold text-gold">{x.kind}</span>
-                    <span className="mt-0.5 block font-book text-[18px] leading-snug text-heading line-clamp-2">{x.text}</span>
-                  </span>
-                  {x.side && <span className="mt-[18px] shrink-0 whitespace-nowrap text-[13px] text-ink-mute">{x.side}</span>}
-                </Link>
-              </li>
-            ))}
+          <p className="flex items-baseline justify-between px-1"><span className="font-book text-[22px] leading-tight text-heading">From your coach</span><Link href="/coaching" className="text-sm btn-link">Open</Link></p>
+          <ul className="mt-2.5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {coachItems.map((x) => <TodayTile {...x} key={x.key} wide={x.key === "s"} />)}
           </ul>
         </section>
       )}
 
-      {/* The rest of the page, like the back half of a chapter: the statement as a quote, what this week needs, then the system. */}
-      <div className="mt-10 border-t border-line/70">
-        {/* Who's behind the wheel: a quote from the client's own book. */}
-        <Link href="/identity" className="group block py-6">
-          <p className="flex items-center justify-between font-book italic text-[16px] text-ink-soft">{d.identity?.role ? `Who I am, as ${withArticle(d.identity.role)}` : "Who I am"}<Icon name="arrow" className="h-4 w-4 text-ink-mute" /></p>
-          <blockquote className="mt-3 border-l-2 border-ink/20 pl-4 font-book text-[21px] sm:text-[23px] leading-[1.35] text-heading line-clamp-4 group-hover:text-link">{statement || "Write My statement."}</blockquote>
-          {d.identity?.level === "REINVENT" && d.identity.personaName && <p className="mt-2 pl-[19px] text-xs text-ink-mute">Performance identity: <span className="text-ink">{d.identity.personaName}</span></p>}
+      {/* Who's behind the wheel: a quote from the client's own book. */}
+      <section className="mt-8" aria-label="Who I am">
+        <p className="flex items-baseline justify-between px-1"><span className="font-book text-[22px] leading-tight text-heading">{d.identity?.role ? `Who I am, as ${withArticle(d.identity.role)}` : "Who I am"}</span><Link href="/identity" className="text-sm btn-link">Open</Link></p>
+        <Link href="/identity" className="card group mt-2.5 block">
+          <blockquote className="border-l-[3px] border-lane pl-4 font-book text-[20px] sm:text-[22px] leading-[1.35] text-heading line-clamp-5 group-hover:text-link">{statement || "Write My statement."}</blockquote>
+          {d.identity?.level === "REINVENT" && d.identity.personaName && <p className="mt-3 text-xs text-ink-mute">Performance identity: <span className="text-ink">{d.identity.personaName}</span></p>}
         </Link>
+      </section>
 
-        {thisWeekNeeds && (
-          <Link href="/reflect" className="block border-t border-line/70 py-5 transition hover:text-link">
-            <p className="font-book italic text-[16px] text-ink-soft">This week needs, from My week</p>
-            <p className="mt-1 font-book text-[19px] leading-snug text-heading">{thisWeekNeeds}</p>
+      {thisWeekNeeds && (
+        <section className="mt-8" aria-label="This week needs">
+          <p className="px-1 font-book text-[22px] leading-tight text-heading">This week needs</p>
+          <Link href="/reflect" className="card mt-2.5 block transition hover:text-link">
+            <p className="font-book text-[19px] leading-snug text-heading">{thisWeekNeeds}</p>
+            <p className="mt-1 text-[13px] text-ink-mute">From My week</p>
           </Link>
-        )}
+        </section>
+      )}
 
-        {/* My system on the front page: the person in the middle, with what they do and who is around them. Open seats show as dashed points. */}
-        {!kickoffStep && (
-          <section className="border-t border-line/70 py-6" aria-label="My system">
-            <p className="flex items-baseline justify-between"><span className="font-book italic text-[16px] text-ink-soft">My system</span><Link href="/road" className="text-sm btn-link">Open</Link></p>
-            <p className="mt-1 font-book text-[20px] leading-snug text-heading">{mapNodes.length ? `${d.relationships.length} ${d.relationships.length === 1 ? "person" : "people"}, ${mapNodes.length - d.relationships.length} ${mapNodes.length - d.relationships.length === 1 ? "routine" : "routines"}` : "Build the support around you"}</p>
-            <div className="mt-3"><SystemMap name={u.name} nodes={mapNodes} /></div>
-            <p className="mt-2 text-[14px] text-ink-soft">Add as many as you need: more than one mentor, more than one group, several people you develop. Tap a dashed point to fill an open seat.</p>
-          </section>
-        )}
-
-      </div>
+      {/* My system on the front page: the person in the middle, with what they do and who is around them. Open seats show as dashed points. */}
+      {!kickoffStep && (
+        <section className="mt-8" aria-label="My system">
+          <p className="flex items-baseline justify-between px-1"><span className="font-book text-[22px] leading-tight text-heading">My system</span><Link href="/road" className="text-sm btn-link">Open</Link></p>
+          <div className="card mt-2.5 !px-3">
+            <p className="px-2 font-book text-[20px] leading-snug text-heading">{mapNodes.length ? `${d.relationships.length} ${d.relationships.length === 1 ? "person" : "people"}, ${mapNodes.length - d.relationships.length} ${mapNodes.length - d.relationships.length === 1 ? "routine" : "routines"}` : "Build the support around you"}</p>
+            <div className="mt-2"><SystemMap name={u.name} nodes={mapNodes} /></div>
+            <p className="mt-2 px-2 text-[14px] text-ink-soft">Add as many as you need: more than one mentor, more than one group, several people you develop. Tap a dashed point to fill an open seat.</p>
+          </div>
+        </section>
+      )}
 
       <FaithCheckIn chapter={/dashboard/i} />
     </div>
+  );
+}
+
+/** One thing on today's agenda, as a tile: what kind of thing it is, what it says, and when. */
+function TodayTile({ href, kind, text, side, wide = false }: { href: string; kind: string; text: string; side: string; wide?: boolean }) {
+  return (
+    <li className={wide ? "col-span-2 sm:col-span-3" : ""}>
+      <Link href={href} className={`card flex h-full flex-col !p-4 transition hover:text-link ${wide ? "" : "min-h-[148px]"}`}>
+        <span className="block text-[12px] font-bold text-gold">{kind}</span>
+        <span className="mt-1.5 block font-book text-[18px] leading-[1.22] text-heading line-clamp-4">{text}</span>
+        {side && <span className={`mt-auto block pt-3 text-[13px] ${side === "Overdue" ? "font-bold text-alert" : "text-ink-mute"}`}>{side}</span>}
+      </Link>
+    </li>
   );
 }
 

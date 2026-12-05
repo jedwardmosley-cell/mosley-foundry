@@ -72,7 +72,7 @@ export default async function MyRoadPage({ searchParams }: { searchParams: Promi
       </Link>
 
       <SectionHead title="My routines" sub="The Vehicle Controls. The fixed things: what you do on a schedule, so you don't have to decide each time." />
-      <div className="card !p-0 divide-y divide-line/60">
+      <div className="card !p-0 overflow-hidden divide-y divide-line/60">
         {BLUEPRINT_AREAS.map((area) => {
           if (area.key === "ACCOUNTABILITY" || PEOPLE_AREAS.includes(area.key)) return null;
           const mine = items.filter((i) => i.area === area.key);

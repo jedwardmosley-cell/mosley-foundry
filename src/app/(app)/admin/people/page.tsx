@@ -65,7 +65,7 @@ export default async function People({ searchParams }: { searchParams: Promise<{
       <section>
         <h2 className="h2 mb-1">Everyone</h2>
         <p className="mb-4 text-sm text-ink-soft">Turning an account off signs the person out everywhere and stops them signing in. Nothing they saved is removed, and you can turn it back on. Deleting removes the account and everything in it for good.</p>
-        <div className="card !p-0 divide-y divide-line/60">
+        <div className="card !p-0 overflow-hidden divide-y divide-line/60">
           {people.map((u) => {
             const coaches = u.coaching.map((c) => plain(c.coach.name));
             const self = u.id === a.id;

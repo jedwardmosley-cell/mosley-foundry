@@ -24,7 +24,7 @@ export function ChapterOpening({ title, book, plain, image, alt, kicker, childre
     <header className="mb-6 sm:mb-8">
       {kicker && <p className="font-book text-[24px] leading-none text-heading">{kicker}</p>}
       {/* A short banner: enough to set the scene, so the page's own content starts on the first screen. */}
-      <div className={`${kicker ? "mt-4" : ""} -mx-4 sm:mx-0 aspect-[3/1] sm:aspect-[4/1] sm:rounded-2xl bg-ink/10 bg-cover bg-center`} style={{ backgroundImage: `url(${image})` }} role="img" aria-label={alt} />
+      <div className={`${kicker ? "mt-4" : ""} -mx-4 sm:mx-0 aspect-[3/1] sm:aspect-[4/1] rounded-b-[28px] sm:rounded-[28px] bg-ink/10 bg-cover bg-center`} style={{ backgroundImage: `url(${image})` }} role="img" aria-label={alt} />
       <h1 className="mt-4 font-book text-[28px] sm:text-[32px] leading-[1.1] text-heading text-balance">{title}</h1>
       {book && <p className="mt-1 text-[12px] font-bold text-gold">{book}</p>}
       {plain && <p className="mt-1 font-book italic text-[17px] text-ink-soft">{plain}</p>}

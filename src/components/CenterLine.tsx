@@ -9,8 +9,8 @@ type Row = { date: string; cycleId: string | null; status: string; cycle2Id?: st
  * The app's one bold device, and the home of its one motion: after a check-in is saved (`justSaved`),
  * today's dash fills in.
  */
-export function CenterLine({ start, day, cycleId, rows, justSaved = false, compact = false, label }: {
-  start: Date; day: number; cycleId: string; rows: Row[]; justSaved?: boolean; compact?: boolean; label: string;
+export function CenterLine({ start, day, cycleId, rows, justSaved = false, compact = false, onDark = false, label }: {
+  start: Date; day: number; cycleId: string; rows: Row[]; justSaved?: boolean; compact?: boolean; /** On Today's dark top area: the bare road and today's mark are drawn in white. */ onDark?: boolean; label: string;
 }) {
   const byDate = new Map(rows.map((r) => [r.date, r]));
   const days = Array.from({ length: 30 }, (_, i) => {
@@ -25,11 +25,11 @@ export function CenterLine({ start, day, cycleId, rows, justSaved = false, compa
         const isToday = d.n === day;
         const filled = d.status === "DONE" || d.status === "PARTIAL";
         return (
-          <span key={d.n} className={`relative block ${isToday ? (compact ? "h-[12px]" : "h-[18px]") : h} rounded-[1px] bg-ink/[0.10] overflow-hidden`}>
+          <span key={d.n} className={`relative block ${isToday ? (compact ? "h-[12px]" : "h-[18px]") : h} rounded-[1px] ${onDark ? "bg-white/[0.16]" : "bg-ink/[0.10]"} overflow-hidden`}>
             {filled && (
               <span className={`absolute inset-x-0 bottom-0 bg-lane ${d.status === "PARTIAL" ? "w-1/2" : "w-full"} ${isToday ? h : "h-full"} ${isToday && justSaved ? "lane-fill" : ""}`} />
             )}
-            {isToday && <span className={`absolute inset-x-0 top-0 bg-ink ${filled ? (compact ? "h-[7px]" : "h-[11px]") : "h-full"}`} />}
+            {isToday && <span className={`absolute inset-x-0 top-0 ${onDark ? "bg-white" : "bg-ink"} ${filled ? (compact ? "h-[7px]" : "h-[11px]") : "h-full"}`} />}
           </span>
         );
       })}
