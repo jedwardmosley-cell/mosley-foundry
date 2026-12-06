@@ -1,4 +1,7 @@
 import { FaithCheckIn } from "@/components/FaithCheckIn";
+import { Submit } from "@/components/Submit";
+import { setCommitmentsDone } from "@/app/actions/participant";
+import { AGREED_WORDS } from "@/content/agreed";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
@@ -50,7 +53,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const now = new Date();
   const openExercises = d.exercises.filter((x) => x.status !== "DONE").slice(0, 5);
   const nextSession = [...d.sessions].reverse().find((x) => x.scheduledAt >= now) ?? null;
-  const lastCommitments = d.sessions.find((x) => x.scheduledAt < now && x.commitments) ?? null;
+  // The latest agreement shows until the client marks it done.
+  const latestAgreed = d.sessions.find((x) => x.scheduledAt < now && x.commitments) ?? null;
+  const lastCommitments = latestAgreed && !latestAgreed.commitmentsDoneAt ? latestAgreed : null;
 
 
   const statement = d.profile.forgeStatement || d.identity?.becoming || d.profile.destination || "";
@@ -61,8 +66,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const coachItems = [
     nextSession && { key: "s", href: "/coaching", icon: "clock", kind: "Session", text: `With ${nextSession.coach.name.split(" (")[0]}`, side: fmtIn(nextSession.scheduledAt, d.profile.timezone, SESSION_TIME) },
     ...openExercises.map((x) => ({ key: x.id, href: "/coaching", icon: "pencil", kind: "Exercise", text: x.title, side: x.dueOn ? `Due ${fmt(x.dueOn)}` : "New" })),
-    lastCommitments && { key: "c", href: "/coaching", icon: "check", kind: "You agreed", text: lastCommitments.commitments, side: fmt(lastCommitments.scheduledAt) },
-  ].filter(Boolean) as { key: string; href: string; icon: IconName; kind: string; text: string; side: string }[];
+    lastCommitments && { key: "c", href: "/coaching", icon: "check", kind: "You agreed", text: lastCommitments.commitments, side: fmt(lastCommitments.scheduledAt), doneId: lastCommitments.id },
+  ].filter(Boolean) as { key: string; href: string; icon: IconName; kind: string; text: string; side: string; doneId?: string }[];
 
   const head = todayHeadline({ cycle: !!(d.cycle && pos), finished: !!pos?.finished, day: pos?.day ?? 0 });
   // Two development opportunities: each shows its own day below, so the headline belongs to neither.
@@ -237,7 +242,23 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 }
 
 /** One thing on today's agenda, as a tile: what kind of thing it is, what it says, and when. */
-function TodayTile({ href, kind, text, side, wide = false }: { href: string; kind: string; text: string; side: string; wide?: boolean }) {
+function TodayTile({ href, kind, text, side, wide = false, doneId }: { href: string; kind: string; text: string; side: string; wide?: boolean; doneId?: string }) {
+  // What the client agreed with their coach: the card opens Coaching, and one button marks it done.
+  if (doneId) return (
+    <li>
+      <div className="card flex h-full min-h-[148px] flex-col !p-4">
+        <Link href={href} className="block transition hover:text-link">
+          <span className="block text-[12px] font-bold text-gold">{kind}</span>
+          <span className="mt-1.5 block font-book text-[18px] leading-[1.22] text-heading line-clamp-4">{text}</span>
+        </Link>
+        <form action={setCommitmentsDone} className="mt-auto flex items-center justify-between gap-2 pt-3">
+          <input type="hidden" name="id" value={doneId} /><input type="hidden" name="done" value="1" />
+          <span className="text-[13px] text-ink-mute">{side}</span>
+          <Submit className="rounded-full bg-field px-3.5 py-1.5 text-[13px] font-bold text-heading transition hover:bg-navy hover:text-white">{AGREED_WORDS.done}</Submit>
+        </form>
+      </div>
+    </li>
+  );
   return (
     <li className={wide ? "col-span-2 sm:col-span-3" : ""}>
       <Link href={href} className={`card flex h-full flex-col !p-4 transition hover:text-link ${wide ? "" : "min-h-[148px]"}`}>

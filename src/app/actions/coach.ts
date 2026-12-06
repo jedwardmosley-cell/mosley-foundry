@@ -50,7 +50,9 @@ export async function scheduleSession(fd: FormData) {
 export async function saveSessionNotes(fd: FormData) {
   const d = parse(z.object({ id: z.string(), participantId: z.string(), coachNotes: text(8000), commitments: text(4000) }), fd);
   const c = await coachFor(d.participantId);
-  await db.coachingSession.updateMany({ where: { id: d.id, coachId: c.id }, data: { coachNotes: d.coachNotes, commitments: d.commitments } });
+  // New wording is a new agreement: the client's "done" mark belonged to the old one.
+  const was = await db.coachingSession.findFirst({ where: { id: d.id, coachId: c.id }, select: { commitments: true } });
+  await db.coachingSession.updateMany({ where: { id: d.id, coachId: c.id }, data: { coachNotes: d.coachNotes, commitments: d.commitments, ...(was && was.commitments !== d.commitments ? { commitmentsDoneAt: null } : {}) } });
   revalidatePath(`/coach/${d.participantId}`);
   redirect(`/coach/${d.participantId}?saved=notes#sessions`);
 }
@@ -157,7 +159,7 @@ export async function saveSessionWrapUp(fd: FormData) {
   const existing = w.draft.sessionId ? await db.coachingSession.findFirst({ where: { id: w.draft.sessionId, coachId: c.id, participantId: d.participantId } }) : null;
   if (existing) {
     const notes = existing.coachNotes ? `${existing.coachNotes}\n\n${d.coachNotes}` : d.coachNotes;
-    await db.coachingSession.update({ where: { id: existing.id }, data: { coachNotes: notes, commitments: d.commitments || existing.commitments } });
+    await db.coachingSession.update({ where: { id: existing.id }, data: { coachNotes: notes, commitments: d.commitments || existing.commitments, ...(d.commitments && d.commitments !== existing.commitments ? { commitmentsDoneAt: null } : {}) } });
   } else {
     await db.coachingSession.create({ data: { coachId: c.id, participantId: d.participantId, scheduledAt: new Date(), coachNotes: d.coachNotes, commitments: d.commitments } });
   }

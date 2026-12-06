@@ -1,7 +1,8 @@
 import { requireUser } from "@/lib/auth";
 import { fromMyCoaches } from "@/lib/access";
 import { db } from "@/lib/db";
-import { respondExercise, saveSessionPrep } from "@/app/actions/participant";
+import { respondExercise, saveSessionPrep, setCommitmentsDone } from "@/app/actions/participant";
+import { AGREED_WORDS } from "@/content/agreed";
 import { fmt } from "@/lib/dates";
 import { fmtIn } from "@/lib/zone";
 import { zoneOf } from "@/lib/userZone";
@@ -63,6 +64,13 @@ export default async function CoachingPage() {
                 <p className="font-medium text-heading">{when(s.scheduledAt)}, {s.coach.name}</p>
                 {s.agenda && <p className="mt-1"><span className="text-ink-mute">Agenda: </span>{s.agenda}</p>}
                 {s.commitments && <p className="mt-1"><span className="text-ink-mute">Agreed commitments: </span>{s.commitments}</p>}
+                {s.commitments && (
+                  <form action={setCommitmentsDone} className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                    <input type="hidden" name="id" value={s.id} /><input type="hidden" name="done" value={s.commitmentsDoneAt ? "0" : "1"} />
+                    {s.commitmentsDoneAt && <span className="text-ink-mute">{AGREED_WORDS.doneOn} {fmt(s.commitmentsDoneAt)}</span>}
+                    <Submit className="btn-link">{s.commitmentsDoneAt ? AGREED_WORDS.undo : AGREED_WORDS.done}</Submit>
+                  </form>
+                )}
                 {s.participantPrep && <p className="mt-1"><span className="text-ink-mute">My prep: </span>{s.participantPrep}</p>}
               </li>
             ))}
