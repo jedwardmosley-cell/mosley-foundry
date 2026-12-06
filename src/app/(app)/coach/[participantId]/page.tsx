@@ -16,6 +16,7 @@ import { exerciseMenu } from "@/lib/exercises";
 import { cycleWeeks, cyclePosition, practiceSummary } from "@/lib/cycle";
 import { scoresFrom } from "@/lib/forge";
 import { RELATIONSHIP_ROLES, SEGMENTS, CHECKIN_STATUS, DAY30_DECISIONS } from "@/content/program";
+import { AGREED_WORDS } from "@/content/agreed";
 import { fmt } from "@/lib/dates";
 import { fmtIn, toWallTime, SESSION_TIME } from "@/lib/zone";
 import { zoneOf } from "@/lib/userZone";
@@ -255,6 +256,7 @@ export default async function CoachParticipant({ params, searchParams }: { param
               <p className="font-book text-[19px] text-heading">{fmtIn(ss.scheduledAt, zone, { weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit" })}{ss.scheduledAt > new Date() && <span className="ml-2 align-middle text-[12px] font-bold text-gold">Upcoming</span>}</p>
               {ss.agenda && <p className="mt-0.5 text-sm text-ink-soft">Agenda: {ss.agenda}</p>}
               {ss.participantPrep && <p className="mt-2 rounded-xl bg-ink/[0.04] px-3 py-2 text-[15px]"><span className="text-ink-mute">{first}&apos;s prep note: </span>{ss.participantPrep}</p>}
+              {ss.commitments && ss.commitmentsDoneAt && <p className="mt-1 text-sm text-ink-mute">{first} {AGREED_WORDS.coachSees} {fmt(ss.commitmentsDoneAt)}.</p>}
               <details className="mt-2">
                 <summary className="cursor-pointer text-sm text-link">Notes and commitments</summary>
                 <form action={saveSessionNotes} className="mt-3 grid gap-3 md:grid-cols-2">

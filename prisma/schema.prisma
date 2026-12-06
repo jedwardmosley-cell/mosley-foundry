@@ -372,6 +372,7 @@ model CoachingSession {
   coachNotes      String   @default("") // coach-private
   commitments     String   @default("") // agreed commitments, visible to participant
   participantPrep String   @default("") // participant's own prep note, visible to coach once written
+  commitmentsDoneAt DateTime? // the client marked the agreed commitments done; cleared when the coach rewrites them
   createdAt       DateTime @default(now())
 }
 

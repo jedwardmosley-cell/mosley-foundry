@@ -9,6 +9,7 @@ import { FORGE_LINES_STATUS, FORGE_LINES, PRACTICE_STARTERS, PRACTICE_STARTERS_S
 import { LEVELS, IDENTITY_LEVELS, PICKS_STATUS, SITUATION_PICKS, BEHAVIOR_PICKS, QUALITY_PICKS, PERSONA_SITUATION_PICKS, CUE_PICKS, STANDARD_PICKS } from "./identity";
 import { CYCLE_FOCUS, CHECKIN_TAGS, BLUEPRINT_PICKS, RELATIONSHIP_PURPOSE, FOCUS_IDEAS, FOCUS_IDEAS_STATUS, type OptionList } from "./options";
 import { GUIDE_STATUS, CLIENT_GUIDE } from "./guide";
+import { AGREED_STATUS, AGREED_WORDS } from "./agreed";
 import { SEGMENTS, NIRS_WEEKS, DAY30_DECISIONS, SEASON_DECISIONS } from "./program";
 import { todayHeadline } from "@/lib/todayHeadline";
 import { FEEDBACK_STATUS, FEEDBACK_SOURCES, FEEDBACK_COPY } from "./feedback";
@@ -77,6 +78,10 @@ export function reviewSets(): ReviewSet[] {
     { key: "blueprint", title: "My system picks", where: "My system, add to an area", file: "src/content/options.ts", draft: anyDraft(BLUEPRINT_PICKS), groups: lists(BLUEPRINT_PICKS) },
     { key: "people", title: "Relationship purposes", where: "People", file: "src/content/options.ts", draft: anyDraft(RELATIONSHIP_PURPOSE), groups: lists(RELATIONSHIP_PURPOSE) },
     { key: "tags", title: "Check-in tags", where: "Today, add detail", file: "src/content/options.ts", draft: CHECKIN_TAGS.status === "draft", groups: [{ label: "Where?", items: CHECKIN_TAGS.options }] },
+    {
+      key: "agreed", title: "You agreed: marking coach commitments done", where: "Today (From your coach), Coaching, and the coach's client page", file: "src/content/agreed.ts", draft: AGREED_STATUS === "draft",
+      groups: [{ label: "Wording", items: [AGREED_WORDS.done, `${AGREED_WORDS.doneOn} (date)`, AGREED_WORDS.undo, `(First name) ${AGREED_WORDS.coachSees} (date).`] }],
+    },
     {
       key: "feedback", title: "My feedback", where: "Where I am, My feedback", file: "src/content/feedback.ts", draft: FEEDBACK_STATUS === "draft",
       groups: [{ label: "Sources", items: Object.values(FEEDBACK_SOURCES) }, { label: "Wording", items: Object.values(FEEDBACK_COPY) }],

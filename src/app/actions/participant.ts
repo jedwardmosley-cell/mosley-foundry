@@ -563,6 +563,15 @@ export async function respondExercise(fd: FormData) {
   revalidatePath("/coaching");
 }
 
+/** The client marks the commitments from a session done, or takes the mark back. The "You agreed" card leaves Today once marked. */
+export async function setCommitmentsDone(fd: FormData) {
+  const u = await participant();
+  const d = parse(z.object({ id: z.string(), done: z.enum(["1", "0"]) }), fd);
+  await db.coachingSession.updateMany({ where: { id: d.id, participantId: u.id }, data: { commitmentsDoneAt: d.done === "1" ? new Date() : null } });
+  revalidatePath("/dashboard");
+  revalidatePath("/coaching");
+}
+
 export async function saveSessionPrep(fd: FormData) {
   const u = await participant();
   const d = parse(z.object({ id: z.string(), participantPrep: text(4000) }), fd);
