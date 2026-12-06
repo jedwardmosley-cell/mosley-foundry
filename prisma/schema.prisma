@@ -52,6 +52,7 @@ model User {
   assessments                   Assessment[]
   goals                         DevelopmentGoal[]
   commitments                   Commitment[]
+  routineLogs                   RoutineLog[]
   relationships                 Relationship[]       @relation("RelOwner")
   linkedRelations               Relationship[]       @relation("RelLinked")
   cycles                        DevelopmentCycle[]
@@ -177,6 +178,22 @@ model Commitment {
   startsOn  DateTime?
   active    Boolean   @default(true)
   createdAt DateTime  @default(now())
+  logs      RoutineLog[]
+}
+
+// What the client said about a routine on the day: did it, or didn't. No row means no answer.
+model RoutineLog {
+  id           String     @id @default(cuid())
+  userId       String
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  commitmentId String
+  commitment   Commitment @relation(fields: [commitmentId], references: [id], onDelete: Cascade)
+  date         String // YYYY-MM-DD in the participant's day
+  did          Boolean
+  createdAt    DateTime   @default(now())
+
+  @@unique([commitmentId, date])
+  @@index([userId, date])
 }
 
 // ---------- Accountability network ----------

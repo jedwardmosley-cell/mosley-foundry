@@ -1,4 +1,8 @@
 import { FaithCheckIn } from "@/components/FaithCheckIn";
+import { routineWeek, checkInWeek, weekDates } from "@/lib/routineRecord";
+import { RECORD_WORDS } from "@/content/routineRecord";
+import { todayIn } from "@/lib/zone";
+import { zoneOf } from "@/lib/userZone";
 import { requireUser } from "@/lib/auth";
 import { NAMES } from "@/content/names";
 import { db } from "@/lib/db";
@@ -7,7 +11,7 @@ import { saveWeekly, skipWeekSend } from "@/app/actions/participant";
 import { cyclePosition } from "@/lib/cycle";
 import { weekQuestionsFor, MOVING_CHOICES, REAL_CHOICES, WORKING_CHOICES, GAP_CHOICES, FIRST_GUESS, weekMessage } from "@/content/weekOne";
 import { ShareSend } from "@/components/ShareSend";
-import { mondayOf, fmt } from "@/lib/dates";
+import { mondayOf, fmt, ymd } from "@/lib/dates";
 import { PageHeader, ChapterOpening, Card, Field, Privacy } from "@/components/ui";
 import { Submit } from "@/components/Submit";
 import { Fold } from "@/components/Fold";
@@ -51,6 +55,16 @@ export default async function ReflectPage() {
     </div>
   );
   const held = new Set(JSON.parse(current?.held ?? "[]") as string[]);
+  // The week as it was recorded on the day, so the look back doesn't rest on memory.
+  const today = todayIn(await zoneOf(u)).date;
+  const weekEnd = weekDates(weekOf)[6];
+  const [routineLogs, weekCheckIns, peopleSeen] = await Promise.all([
+    db.routineLog.findMany({ where: { userId: u.id, date: { gte: weekOf, lte: weekEnd } }, select: { commitmentId: true, date: true, did: true } }),
+    db.dailyCheckIn.findMany({ where: { userId: u.id, date: { gte: weekOf, lte: weekEnd } }, select: { date: true, status: true } }),
+    db.relationshipCheckIn.findMany({ where: { relationship: { ownerId: u.id }, happened: true, occurredOn: { gte: new Date(`${weekOf}T00:00:00`) } }, orderBy: { occurredOn: "asc" }, select: { occurredOn: true, relationship: { select: { name: true } } } }),
+  ]);
+  const routineLines = new Map(routineWeek(commitments, routineLogs, weekOf, today).map((r) => [r.id, r.line]));
+  const opportunityLine = cycle ? checkInWeek(weekCheckIns, weekOf, today, ymd(cycle.startDate)) : "";
   // Set the Tone: the week's closed-door phrases, as a pattern to notice. Check-ins count only if the client turned that on.
   const weekStart = new Date(`${weekOf}T00:00:00`);
   const [toneWeek, toneProfile] = await Promise.all([
@@ -178,6 +192,17 @@ export default async function ReflectPage() {
               <p className="mt-1 font-book text-[19px] leading-snug text-heading">{lastNext}</p>
             </div>
           )}
+          <section aria-label={RECORD_WORDS.heading} className="rounded-[16px] bg-field px-4 py-3.5">
+            <p className="font-book text-[18px] leading-tight text-heading">{RECORD_WORDS.heading}</p>
+            <p className="mt-0.5 text-[13px] text-ink-mute">{RECORD_WORDS.intro}</p>
+            <dl className="mt-3 space-y-2.5 text-[15px]">
+              {opportunityLine && <div><dt className="text-[13px] text-ink-mute">{RECORD_WORDS.opportunity}</dt><dd>{opportunityLine}</dd></div>}
+              {commitments.filter((c) => routineLines.has(c.id)).map((c) => (
+                <div key={c.id}><dt className="text-[13px] text-ink-mute">{c.title}</dt><dd>{routineLines.get(c.id)}</dd></div>
+              ))}
+              <div><dt className="text-[13px] text-ink-mute">{RECORD_WORDS.people}</dt><dd>{peopleSeen.length ? peopleSeen.map((x) => `${x.relationship.name}, ${fmt(x.occurredOn, { weekday: "short" })}`).join(". ") + "." : RECORD_WORDS.noPeople}</dd></div>
+            </dl>
+          </section>
           <fieldset>
             <legend className="label">Did I do what I said I was going to do?</legend>
             <div className="flex flex-wrap gap-4">

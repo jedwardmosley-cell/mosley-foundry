@@ -1,5 +1,7 @@
 import "server-only";
 import { db } from "./db";
+import { ymd } from "./dates";
+import { routineWeek, mondayOfYmd } from "./routineRecord";
 import type { CurrentUser } from "./auth";
 import { canCoach } from "./roles";
 
@@ -140,8 +142,15 @@ export async function getCoachView(coach: CurrentUser, participantId: string) {
         select: { plan: true, situation: true, feeling: true, oldResponse: true, newResponse: true, gap: true, weekAnswers: true } })
     : null;
 
+  // The routine record follows My system: shared with the routines, or not at all.
+  const monday = mondayOfYmd(ymd());
+  const routineLogs = has("BLUEPRINT") && commitments.length
+    ? await db.routineLog.findMany({ where: { userId: participantId, date: { gte: monday } }, select: { commitmentId: true, date: true, did: true } })
+    : [];
+  const routineRecord = has("BLUEPRINT") ? routineWeek(commitments, routineLogs, monday, ymd()) : [];
+
   await audit(coach, "coach.view", participantId, [...scopes].join(","));
-  return { participant, scopes: [...scopes], profile, goals, assessment, cycle, practice, weekly, commitments, relationships, eqi, identity, plan, feedback };
+  return { participant, scopes: [...scopes], profile, goals, assessment, cycle, practice, weekly, commitments, routineRecord, relationships, eqi, identity, plan, feedback };
 }
 
 /** Coach-side data the coach created: sessions and assigned exercises. Participant responses honor responseShared. */
