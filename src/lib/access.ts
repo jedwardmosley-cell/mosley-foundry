@@ -34,6 +34,15 @@ export class ForbiddenError extends Error {
   }
 }
 
+/**
+ * What a client sees from a coach: sessions and assigned exercises from the coaches they have now.
+ * A coach who is no longer theirs can't open or clear those records, so the client doesn't see them either.
+ * Nothing is deleted: if the coach comes back, so do the records.
+ */
+export function fromMyCoaches(participantId: string) {
+  return { participantId, coach: { coachOf: { some: { participantId, active: true } } } };
+}
+
 export async function isActiveCoachOf(coachId: string, participantId: string) {
   const a = await db.coachAssignment.findUnique({
     where: { coachId_participantId: { coachId, participantId } },

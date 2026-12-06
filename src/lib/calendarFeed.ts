@@ -1,4 +1,5 @@
 import "server-only";
+import { fromMyCoaches } from "@/lib/access";
 import { db } from "./db";
 import { buildCalendar, routineEvent, icsDate, icsByDay, type CalEvent } from "./ics";
 import { addDays } from "./dates";
@@ -17,7 +18,7 @@ export async function calendarFor(userId: string, appUrl: string, now = new Date
     db.user.findUnique({ where: { id: userId }, select: { createdAt: true } }),
     db.commitment.findMany({ where: { userId, active: true }, orderBy: { createdAt: "asc" } }),
     db.relationship.findMany({ where: { ownerId: userId, active: true, nextCheckIn: { not: null } }, select: { id: true, name: true, role: true, nextCheckIn: true } }),
-    db.coachingSession.findMany({ where: { participantId: userId, scheduledAt: { gte: addDays(now, -30) } }, select: { id: true, scheduledAt: true, coach: { select: { name: true } } } }),
+    db.coachingSession.findMany({ where: { ...fromMyCoaches(userId), scheduledAt: { gte: addDays(now, -30) } }, select: { id: true, scheduledAt: true, coach: { select: { name: true } } } }),
   ]);
   const events: CalEvent[] = [];
 

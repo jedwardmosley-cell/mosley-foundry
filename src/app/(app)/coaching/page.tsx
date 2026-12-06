@@ -1,4 +1,5 @@
 import { requireUser } from "@/lib/auth";
+import { fromMyCoaches } from "@/lib/access";
 import { db } from "@/lib/db";
 import { respondExercise, saveSessionPrep } from "@/app/actions/participant";
 import { fmt } from "@/lib/dates";
@@ -13,8 +14,8 @@ export default async function CoachingPage() {
   const u = await requireUser("PARTICIPANT");
   const zone = await zoneOf(u); // the client sees session times in their own time
   const [sessions, exercises] = await Promise.all([
-    db.coachingSession.findMany({ where: { participantId: u.id }, orderBy: { scheduledAt: "desc" }, include: { coach: { select: { name: true } } } }),
-    db.assignedExercise.findMany({ where: { participantId: u.id }, orderBy: { createdAt: "desc" }, include: { coach: { select: { name: true } } } }),
+    db.coachingSession.findMany({ where: fromMyCoaches(u.id), orderBy: { scheduledAt: "desc" }, include: { coach: { select: { name: true } } } }),
+    db.assignedExercise.findMany({ where: fromMyCoaches(u.id), orderBy: { createdAt: "desc" }, include: { coach: { select: { name: true } } } }),
   ]);
   // What's ahead comes first: the next sessions and the open exercises. What's done folds away underneath.
   const now = new Date();
