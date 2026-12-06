@@ -5,7 +5,7 @@
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { PrismaClient } from "@prisma/client";
-import { getCoachView, grantedScopes, ForbiddenError } from "../src/lib/access";
+import { getCoachView, grantedScopes, ForbiddenError, fromMyCoaches } from "../src/lib/access";
 import { cohortReport, MIN_GROUP } from "../src/lib/reports";
 import type { CurrentUser } from "../src/lib/auth";
 
@@ -142,4 +142,21 @@ test("coach views are audited", async () => {
   const before = await db.auditEvent.count({ where: { actorId: coach.id, targetUserId: dana.id } });
   await getCoachView(coach, dana.id);
   assert.equal(await db.auditEvent.count({ where: { actorId: coach.id, targetUserId: dana.id } }), before + 1);
+});
+
+test("a client sees sessions and exercises only from the coaches they have now", async () => {
+  const mine = async () => ({
+    sessions: await db.coachingSession.count({ where: fromMyCoaches(dana.id) }),
+    exercises: await db.assignedExercise.count({ where: fromMyCoaches(dana.id) }),
+  });
+  const start = await mine();
+  assert.ok(start.sessions > 0 && start.exercises > 0, "the seed gives Dana a session and an exercise");
+  const link = { coachId_participantId: { coachId: coach.id, participantId: dana.id } };
+  try {
+    await db.coachAssignment.update({ where: link, data: { active: false } });
+    assert.deepEqual(await mine(), { sessions: 0, exercises: 0 }, "a former coach's records don't show");
+  } finally {
+    await db.coachAssignment.update({ where: link, data: { active: true } });
+  }
+  assert.deepEqual(await mine(), start, "nothing was deleted: they come back with the coach");
 });

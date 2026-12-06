@@ -1,4 +1,5 @@
 import "server-only";
+import { fromMyCoaches } from "@/lib/access";
 import Anthropic from "@anthropic-ai/sdk";
 import { getContent } from "@/content";
 import { getForgeSource } from "@/content/forgeSource";
@@ -102,7 +103,7 @@ export async function participantContext(userId: string) {
     db.developmentGoal.findMany({ where: { userId, status: "ACTIVE" } }),
     db.developmentCycle.findFirst({ where: { userId, status: "ACTIVE" } }),
     db.dailyCheckIn.findMany({ where: { userId }, orderBy: { date: "desc" }, take: 7, select: { date: true, status: true } }),
-    db.coachingSession.findMany({ where: { participantId: userId }, orderBy: { scheduledAt: "desc" }, take: 2, select: { scheduledAt: true, agenda: true, commitments: true } }),
+    db.coachingSession.findMany({ where: fromMyCoaches(userId), orderBy: { scheduledAt: "desc" }, take: 2, select: { scheduledAt: true, agenda: true, commitments: true } }),
     db.eqiPriority.findMany({ where: { userId }, select: { label: true, practice: true, pillar: true } }),
     db.relationship.findMany({ where: { ownerId: userId, active: true }, select: { name: true, role: true, purpose: true, nextCheckIn: true } }),
   ]);
