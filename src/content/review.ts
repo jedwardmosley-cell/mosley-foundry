@@ -92,7 +92,7 @@ export function reviewSets(): ReviewSet[] {
       ],
     },
     {
-      key: "routineAreas", title: "My routines: area names and descriptions", where: "My system, My plan, the coach's client page, the export", file: "src/content/program.ts", draft: ROUTINE_AREAS_STATUS === "draft",
+      key: "routineAreas", title: "My routines: area descriptions", where: "My system, My plan, the coach's client page, the export", file: "src/content/program.ts", draft: ROUTINE_AREAS_STATUS === "draft",
       groups: BLUEPRINT_AREAS.filter((a) => ["ROUTINES", "WEEKLY", "RELATIONSHIPS", "LEARNING", "LEADERSHIP", "REVIEW"].includes(a.key)).map((a) => ({ label: a.label, items: [a.hint] })),
     },
     {

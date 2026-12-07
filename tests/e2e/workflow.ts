@@ -282,10 +282,10 @@ const submitAndWait = async (page: Page, selector: string) => {
     await page.goto(`${BASE}/blueprint`);
     await page.waitForURL("**/road");
     await page.goto(`${BASE}/road`);
-    const routines = page.locator("section", { hasText: "Daily routines" });
+    const routines = page.locator("section", { hasText: "Personal commitments and routines" });
     // each area folds: closed until you open it
     assert.equal(await routines.locator("details").first().evaluate((d) => (d as HTMLDetailsElement).open), false, "areas start closed");
-    await routines.locator("summary", { hasText: "Daily routines" }).click();
+    await routines.locator("summary", { hasText: "Personal commitments and routines" }).click();
     await routines.locator("summary", { hasText: "Add to this area" }).click();
     await routines.locator('button:has-text("Journaling")').click(); // quick pick fills the field
     assert.equal(await routines.locator('input[name="title"]').inputValue(), "Journaling");
@@ -295,8 +295,8 @@ const submitAndWait = async (page: Page, selector: string) => {
     await Promise.all([page.waitForLoadState("networkidle"), routines.locator('button[type="submit"]:has-text("Add")').click()]);
     await page.waitForSelector("text=Fifteen quiet minutes before email");
     await page.waitForSelector("text=Weekdays, 6:30 am");
-    const weekly = page.locator("section", { hasText: "Weekly planning" });
-    await weekly.locator("summary", { hasText: "Weekly planning" }).click();
+    const weekly = page.locator("section", { hasText: "Weekly planning and reflection" });
+    await weekly.locator("summary", { hasText: "Weekly planning and reflection" }).click();
     await weekly.locator("summary", { hasText: "Add to this area" }).click();
     await weekly.locator('input[name="title"]').fill("Plan the week ahead");
     await weekly.locator('select[name="whenDays"]').selectOption("Sunday");
