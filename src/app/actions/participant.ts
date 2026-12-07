@@ -358,6 +358,9 @@ export async function saveWeekly(fd: FormData) {
   });
   await saveLookAgain(u.id, fd);
   revalidatePath("/reflect");
+  revalidatePath("/dashboard");
+  // Back to the top of My week, where a notice says it went through.
+  redirect("/reflect?saved=1#saved");
 }
 
 const lookSchema = z.object({

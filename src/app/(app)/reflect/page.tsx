@@ -1,6 +1,7 @@
 import { FaithCheckIn } from "@/components/FaithCheckIn";
 import { routineWeek, checkInWeek, weekDates } from "@/lib/routineRecord";
 import { RECORD_WORDS } from "@/content/routineRecord";
+import { SAVED_WORDS } from "@/content/saved";
 import { todayIn } from "@/lib/zone";
 import { zoneOf } from "@/lib/userZone";
 import { requireUser } from "@/lib/auth";
@@ -21,7 +22,8 @@ import { mirrorsFromBook } from "@/lib/mirrors";
 
 export const metadata = { title: "My week" };
 
-export default async function ReflectPage() {
+export default async function ReflectPage({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
+  const { saved } = await searchParams;
   const u = await requireUser("PARTICIPANT");
   const { pack } = await getContent();
   const weekOf = mondayOf();
@@ -114,6 +116,12 @@ export default async function ReflectPage() {
           <p className="section-label">A question for this week</p>
           <p className="mt-1.5 font-serif text-[18px] leading-snug text-heading">{book.question}</p>
         </section>
+      )}
+      {saved && (
+        <p id="saved" role="status" className="notice mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 scroll-mt-24 !text-[15px]">
+          <span className="font-bold text-heading">{SAVED_WORDS.weekSaved}</span>
+          <Link href="/dashboard" className="btn-link">{SAVED_WORDS.weekNext}</Link>
+        </p>
       )}
       {askSend && partner && cycle && lookWeek && (
         <Card className="mb-5">

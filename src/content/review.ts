@@ -10,6 +10,7 @@ import { LEVELS, IDENTITY_LEVELS, PICKS_STATUS, SITUATION_PICKS, BEHAVIOR_PICKS,
 import { CYCLE_FOCUS, CHECKIN_TAGS, BLUEPRINT_PICKS, RELATIONSHIP_PURPOSE, FOCUS_IDEAS, FOCUS_IDEAS_STATUS, type OptionList } from "./options";
 import { GUIDE_STATUS, CLIENT_GUIDE } from "./guide";
 import { AGREED_STATUS, AGREED_WORDS } from "./agreed";
+import { SAVED_STATUS, SAVED_WORDS } from "./saved";
 import { ROUTINE_RECORD_STATUS, ROUTINE_ANSWERS, RECORD_WORDS } from "./routineRecord";
 import { SEGMENTS, NIRS_WEEKS, DAY30_DECISIONS, SEASON_DECISIONS } from "./program";
 import { todayHeadline } from "@/lib/todayHeadline";
@@ -79,6 +80,10 @@ export function reviewSets(): ReviewSet[] {
     { key: "blueprint", title: "My system picks", where: "My system, add to an area", file: "src/content/options.ts", draft: anyDraft(BLUEPRINT_PICKS), groups: lists(BLUEPRINT_PICKS) },
     { key: "people", title: "Relationship purposes", where: "People", file: "src/content/options.ts", draft: anyDraft(RELATIONSHIP_PURPOSE), groups: lists(RELATIONSHIP_PURPOSE) },
     { key: "tags", title: "Check-in tags", where: "Today, add detail", file: "src/content/options.ts", draft: CHECKIN_TAGS.status === "draft", groups: [{ label: "Where?", items: CHECKIN_TAGS.options }] },
+    {
+      key: "saved", title: "After a save: what the button and My week say", where: "Every save button, and the top of My week", file: "src/content/saved.ts", draft: SAVED_STATUS === "draft",
+      groups: [{ label: "Wording", items: Object.values(SAVED_WORDS) }],
+    },
     {
       key: "routineRecord", title: "Routines: the day's answer and the week's record", where: "Today (routine cards), My week, and the coach's client page", file: "src/content/routineRecord.ts", draft: ROUTINE_RECORD_STATUS === "draft",
       groups: [
