@@ -95,7 +95,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const peopleDue = d.relationships.filter((r) => r.nextCheckIn && daysBetween(new Date(), r.nextCheckIn) <= 0);
   const agenda = [
     ...routinesToday.map(({ c, sc }) => ({ key: c.id, href: `/road#area-${c.area}`, kind: "Routine", text: c.title, side: timeToText(sc.time), routine: { id: c.id, did: saidToday.get(c.id) } })),
-    ...fastsToday.map((f) => ({ key: f.id, href: "/road#stopping", kind: stopping.kind, text: f.title, side: f.endsOn ? `${STOPPING_COMMON.endsOn} ${fmt(new Date(`${f.endsOn}T12:00:00`))}` : "", fast: { id: f.id, kept: f.logs[0]?.kept } })),
+    ...fastsToday.map((f) => ({ key: f.id, href: "/road?open=stopping#stopping", kind: stopping.kind, text: f.title, side: f.endsOn ? `${STOPPING_COMMON.endsOn} ${fmt(new Date(`${f.endsOn}T12:00:00`))}` : "", fast: { id: f.id, kept: f.logs[0]?.kept } })),
     ...peopleDue.map((r) => ({ key: r.id, href: "/road#people", kind: "My people", text: `Check in with ${r.name}`, side: daysBetween(new Date(), r.nextCheckIn!) < 0 ? "Overdue" : "Today" })),
     ...(!kickoffStep && d.cycle && !journey.lookedBack ? [{ key: "week", href: "/reflect", kind: "My week", text: "Look back on the week, then plan the next one", side: "This week" }] : []),
   ];

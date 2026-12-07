@@ -13,7 +13,6 @@ import { AGREED_STATUS, AGREED_WORDS } from "./agreed";
 import { SAVED_STATUS, SAVED_WORDS } from "./saved";
 import { THREE_NOTE_STATUS, THREE_NOTE_OPENING } from "./threeNote";
 import { STOPPING_STATUS, STOPPING_WORDS, STOPPING_COMMON, STOPPING_PICKS } from "./stopping";
-import { BLUEPRINT_AREAS, ROUTINE_AREAS_STATUS } from "./program";
 import { ROUTINE_RECORD_STATUS, ROUTINE_ANSWERS, RECORD_WORDS } from "./routineRecord";
 import { SEGMENTS, NIRS_WEEKS, DAY30_DECISIONS, SEASON_DECISIONS } from "./program";
 import { todayHeadline } from "@/lib/todayHeadline";
@@ -90,10 +89,6 @@ export function reviewSets(): ReviewSet[] {
         { label: "Both editions", items: Object.values(STOPPING_COMMON) },
         { label: "Quick picks", items: STOPPING_PICKS },
       ],
-    },
-    {
-      key: "routineAreas", title: "My routines: area descriptions", where: "My system, My plan, the coach's client page, the export", file: "src/content/program.ts", draft: ROUTINE_AREAS_STATUS === "draft",
-      groups: BLUEPRINT_AREAS.filter((a) => ["ROUTINES", "WEEKLY", "RELATIONSHIPS", "LEARNING", "LEADERSHIP", "REVIEW"].includes(a.key)).map((a) => ({ label: a.label, items: [a.hint] })),
     },
     {
       key: "threeNote", title: "Where I am: the note about the middle answer", where: "Where I am, above the Start button", file: "src/content/threeNote.ts", draft: THREE_NOTE_STATUS === "draft",

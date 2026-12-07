@@ -63,8 +63,8 @@ Plain names lead. The book's chapter name is a small subtitle. Names live in `sr
 - **The accountability partner** knows your plan, checks on you, tells you the truth and notices the wins.
   Never reduce them to "who finds out when you fail".
 - **My system has two halves:** My routines (The Vehicle Controls, the fixed scheduled things) and
-  My people. A third part sits between them: **What I'm stopping** (in The Road to Renewal, **What I'm fasting
-  from**, with The Fast Lane under it; Both Hands never says "fast"). It is private: it reaches a coach only
+  My people. The last row of My routines, folded like the areas, is **Habits I'm stopping**
+  (in The Road to Renewal, **What I'm fasting from**; Both Hands never says "fast"). It is private: it reaches a coach only
   through its own share, and never the AI, the calendar, My plan or the map. Daily answer Kept it / Slipped, no counts.
   There is no limit per kind of person. The app does not use the word "council".
   The Center Console is a part of the car in the book. It is never a name for the people.

@@ -5,7 +5,6 @@ import { NavLink } from "./NavLink";
 import { BrandMark } from "./BrandMark";
 import { signOut } from "@/app/actions/auth";
 import { editionOf } from "@/lib/edition";
-import { stoppingWords } from "@/content/stopping";
 
 // Client menu. The plan and its five parts come first, in order; the tools sit together below.
 // On the phone, the bar up top covers the setup steps, so the tab bar holds Today, My plan, My system, My coach and More.
@@ -43,8 +42,7 @@ const ADMIN_NAV = [
 export function Shell({ user, children, journey }: { user: CurrentUser; children: ReactNode; journey?: ReactNode }) {
   // The edition sets the name and the colors. Everything else is the same app.
   const ed = editionOf(user.edition);
-  // What I'm stopping sits in My system, named for the edition.
-  const participantNav = PARTICIPANT_NAV.flatMap((n) => n.href === "/road#people" ? [{ href: "/road#stopping", label: stoppingWords(user.edition).name, group: "My plan" }, n] : [n]);
+  const participantNav = PARTICIPANT_NAV;
   const nav = user.role === "COACH" ? [...COACH_NAV, GUIDE_TAB] : user.role === "ADMIN" ? (user.alsoCoach ? [...ADMIN_NAV, ...COACH_NAV, GUIDE_TAB] : [...ADMIN_NAV, GUIDE_TAB]) : participantNav;
   return (
     <div className={`min-h-screen md:flex ${ed.className}`}>
