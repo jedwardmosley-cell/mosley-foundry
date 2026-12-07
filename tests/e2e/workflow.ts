@@ -226,11 +226,19 @@ const submitAndWait = async (page: Page, selector: string) => {
     await page.goto(`${BASE}/identity`);
     const p = await db.profile.findFirst({ where: { user: { email } } });
     assert.equal(p?.priorityPillar, "E");
+    // every part of Who I am is a long button, folded until tapped
+    for (const part of ["seat", "kind", "forge", "statement-part"]) {
+      assert.equal(await page.locator(`details#${part}`).evaluate((d) => (d as HTMLDetailsElement).open), false, `${part} starts folded`);
+      await page.locator(`details#${part} > summary`).click();
+    }
     await page.locator('button:has-text("manager")').first().click();
     assert.equal(await page.inputValue('input[name="role"]'), "manager");
     await page.locator("label", { hasText: "Core alignment" }).click();
-    // each letter folds: open while still empty, so the five can be written
-    assert.equal(await page.locator("details#f").evaluate((d) => (d as HTMLDetailsElement).open), true, "an empty letter is open");
+    // each letter is a long button, folded until tapped, even while empty
+    assert.equal(await page.locator("details#f").evaluate((d) => (d as HTMLDetailsElement).open), false, "an empty letter starts folded");
+    await page.locator("details#f > summary >> text=Not written yet").waitFor();
+    await page.locator("details#f > summary").click();
+    await page.locator("details#o > summary").click();
     await page.fill('textarea[name="destination"]', "a leader my team trusts with bad news");
     await page.fill('textarea[name="lineO"]', "my team tells me what they need before I ask");
     // a short line gets a quiet nudge to write more

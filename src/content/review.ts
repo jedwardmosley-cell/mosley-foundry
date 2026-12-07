@@ -4,7 +4,7 @@
  * To approve a set, change its status constant in the file named under "Lives in" to "approved".
  */
 import { IDENTITY_EXAMPLES_STATUS, EXAMPLE_PEOPLE, IDENTITY_TESTS } from "./identityExamples";
-import { WHO_I_AM_STATUS, ROLE_PICKS, KIND_NOTE, WHO_TITLE, WHO_INTRO, WHO_HEADINGS, FORGE_OPENING } from "./whoIAm";
+import { WHO_I_AM_STATUS, ROLE_PICKS, KIND_NOTE, WHO_TITLE, WHO_INTRO, WHO_HEADINGS, WHO_NOT_DONE, FORGE_OPENING } from "./whoIAm";
 import { FORGE_LINES_STATUS, FORGE_LINES, PRACTICE_STARTERS, PRACTICE_STARTERS_STATUS } from "./forgeLines";
 import { LEVELS, IDENTITY_LEVELS, PICKS_STATUS, SITUATION_PICKS, BEHAVIOR_PICKS, QUALITY_PICKS, PERSONA_SITUATION_PICKS, CUE_PICKS, STANDARD_PICKS } from "./identity";
 import { CYCLE_FOCUS, CHECKIN_TAGS, BLUEPRINT_PICKS, RELATIONSHIP_PURPOSE, FOCUS_IDEAS, FOCUS_IDEAS_STATUS, type OptionList } from "./options";
@@ -48,6 +48,7 @@ export function reviewSets(): ReviewSet[] {
         { label: "Note under the kinds", items: [KIND_NOTE] },
         { label: "Page title and intro", items: [WHO_TITLE, WHO_INTRO] },
         { label: "Headings", items: Object.values(WHO_HEADINGS) },
+        { label: "On a folded part with no answer yet (draft)", items: [WHO_NOT_DONE] },
         { label: "FORGE opening", items: [FORGE_OPENING.line, ...FORGE_OPENING.about, FORGE_OPENING.why, ...FORGE_OPENING.model, FORGE_OPENING.order.lead, ...FORGE_OPENING.order.steps.map((x) => `${x.name} ${x.text}`), FORGE_OPENING.research.lead, ...FORGE_OPENING.research.items.map((x) => `${x.name} ${x.text}`), FORGE_OPENING.checksIntro, FORGE_OPENING.checksExample, FORGE_OPENING.next] },
       ],
     },
