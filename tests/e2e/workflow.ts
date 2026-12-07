@@ -226,6 +226,11 @@ const submitAndWait = async (page: Page, selector: string) => {
     await page.goto(`${BASE}/identity`);
     const p = await db.profile.findFirst({ where: { user: { email } } });
     assert.equal(p?.priorityPillar, "E");
+    // every part of Who I am is a long button, folded until tapped
+    for (const part of ["seat", "kind", "forge", "statement-part"]) {
+      assert.equal(await page.locator(`details#${part}`).evaluate((d) => (d as HTMLDetailsElement).open), false, `${part} starts folded`);
+      await page.locator(`details#${part} > summary`).click();
+    }
     await page.locator('button:has-text("manager")').first().click();
     assert.equal(await page.inputValue('input[name="role"]'), "manager");
     await page.locator("label", { hasText: "Core alignment" }).click();

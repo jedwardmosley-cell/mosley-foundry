@@ -22,6 +22,7 @@ import { fmt } from "@/lib/dates";
 import { PageHeader, ChapterOpening, Card } from "@/components/ui";
 import { Submit } from "@/components/Submit";
 import { Fold } from "@/components/Fold";
+import { OpenFromLink } from "@/components/OpenFromLink";
 import { StatementReveal } from "@/components/StatementReveal";
 import { Picks } from "@/components/Picks";
 import { IdentitySpectrum } from "@/components/IdentitySpectrum";
@@ -72,7 +73,8 @@ export default async function IdentityPage({ searchParams }: { searchParams: Pro
       {needLines.length > 0 && <p role="status" className="mb-4 notice">Where I am measures you against your own FORGE statements. Write your {needLines.join(", ")} {needLines.length === 1 ? "line" : "lines"} first, then come back.</p>}
       {saved && <p role="status" className="mb-4 notice">Saved. Next, <Link href="/assessment" className="btn-link">see where you are</Link>.</p>}
 
-      <form action={saveWhoIAm} className="space-y-5">
+      <OpenFromLink />
+      <form action={saveWhoIAm} className="space-y-3.5">
         <Part id="seat" title="Your seat" answer={role ? `As ${withArticle(role)}` : ""}>
           <label htmlFor="role" className="sr-only">{WHO_HEADINGS.role}</label>
           <div className="flex items-center inputbox">
@@ -176,20 +178,20 @@ export default async function IdentityPage({ searchParams }: { searchParams: Pro
 }
 
 /**
- * One part of Who I am. Closed, it shows what you've answered; open, it's where you work on it.
- * A part with no answer yet starts open, so a new client sees what to fill in.
+ * One part of Who I am, drawn as a long button like the five letters. It starts folded and shows what you've
+ * answered, or that it's still open. Tap to work on it. A link to the part opens it.
  */
 function Part({ id, title, answer, children }: { id: string; title: string; answer: string; children: React.ReactNode }) {
   return (
-    <details id={id} open={!answer} className="group/part scroll-mt-24 border-t border-line/70 py-5">
-      <summary className="flex cursor-pointer list-none items-start gap-3">
+    <details id={id} className="group/part scroll-mt-24 overflow-hidden rounded-[24px] border border-line/70 bg-card shadow-[0_1px_2px_rgb(var(--shadow)/0.05)]">
+      <summary className="flex cursor-pointer list-none items-start gap-3 px-5 py-5 sm:px-6">
         <span className="min-w-0 flex-1">
           <span className="block font-book text-[23px] leading-tight text-heading">{title}</span>
-          {answer && <span className="mt-1 text-[15px] text-ink-soft line-clamp-2 group-open/part:hidden">{answer}</span>}
+          <span className="mt-1 text-[15px] text-ink-soft line-clamp-2 group-open/part:hidden">{answer || "Not done yet"}</span>
         </span>
         <span aria-hidden className="mt-2.5 h-2.5 w-2.5 shrink-0 rotate-45 border-b-[1.6px] border-r-[1.6px] border-ink-mute transition group-open/part:-rotate-[135deg] group-open/part:mt-3.5" />
       </summary>
-      <div className="pt-4">{children}</div>
+      <div className="border-t border-line/60 px-5 pb-6 pt-4 sm:px-6">{children}</div>
     </details>
   );
 }
