@@ -32,10 +32,11 @@ test("days outside the fast never show, and today shows only once answered", () 
   assert.deepEqual(fastWeek([fast({ startsOn: MON })], [], MON, MON), [], "nothing to say yet: left out");
 });
 
-test("each edition has its own words: stopping, or fasting with The Fast Lane", () => {
-  assert.equal(stoppingWords("BOTH_HANDS").name, "What I'm stopping");
-  assert.ok(!/fast/i.test(Object.values(stoppingWords("BOTH_HANDS")).join(" ")), "Both Hands never says fast");
-  assert.equal(stoppingWords("RENEWAL").name, "What I'm fasting from");
-  assert.equal(stoppingWords("RENEWAL").book, "The Fast Lane");
-  assert.equal(stoppingWords(null).name, "What I'm stopping", "unknown edition: Both Hands");
+test("The Fast Lane heads both editions; the plain name under it is stopping, or fasting in Renewal", () => {
+  assert.equal(stoppingWords("BOTH_HANDS").name, "The Fast Lane");
+  assert.equal(stoppingWords("RENEWAL").name, "The Fast Lane");
+  assert.equal(stoppingWords("BOTH_HANDS").sub, "What I'm stopping");
+  assert.ok(!/fasting/i.test(Object.values(stoppingWords("BOTH_HANDS")).join(" ")), "Both Hands never says fasting");
+  assert.equal(stoppingWords("RENEWAL").sub, "What I'm fasting from");
+  assert.equal(stoppingWords(null).sub, "What I'm stopping", "unknown edition: Both Hands");
 });

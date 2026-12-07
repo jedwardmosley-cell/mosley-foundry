@@ -51,7 +51,7 @@ export async function developmentSummary(userId: string, name: string) {
   const fasts = await db.fast.findMany({ where: { userId }, orderBy: { createdAt: "asc" } });
   if (fasts.length) {
     const user = await db.user.findUnique({ where: { id: userId }, select: { edition: true } });
-    L.push("", `## ${stoppingWords(user?.edition).name}`);
+    L.push("", `## ${stoppingWords(user?.edition).name}: ${stoppingWords(user?.edition).sub}`);
     for (const f of fasts) L.push(`- ${f.title}: from ${f.startsOn}${f.endedOn ? `, ended ${f.endedOn}` : f.endsOn ? ` until ${f.endsOn}` : ""}`);
   }
   if (d.relationships.length) {

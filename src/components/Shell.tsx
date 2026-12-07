@@ -44,7 +44,7 @@ export function Shell({ user, children, journey }: { user: CurrentUser; children
   // The edition sets the name and the colors. Everything else is the same app.
   const ed = editionOf(user.edition);
   // What I'm stopping sits in My system, named for the edition.
-  const participantNav = PARTICIPANT_NAV.flatMap((n) => n.href === "/road#people" ? [{ href: "/road#stopping", label: stoppingWords(user.edition).name, group: "My plan" }, n] : [n]);
+  const participantNav = PARTICIPANT_NAV.flatMap((n) => n.href === "/road#people" ? [{ href: "/road?open=stopping#stopping", label: stoppingWords(user.edition).name, group: "My plan" }, n] : [n]);
   const nav = user.role === "COACH" ? [...COACH_NAV, GUIDE_TAB] : user.role === "ADMIN" ? (user.alsoCoach ? [...ADMIN_NAV, ...COACH_NAV, GUIDE_TAB] : [...ADMIN_NAV, GUIDE_TAB]) : participantNav;
   return (
     <div className={`min-h-screen md:flex ${ed.className}`}>

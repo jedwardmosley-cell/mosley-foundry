@@ -1,6 +1,6 @@
 /**
- * What I'm stopping. The same feature in both editions with different words: "fasting" reads as spiritual,
- * so Both Hands on the Wheel says "stopping" and The Road to Renewal says "fasting", with The Fast Lane under it.
+ * The Fast Lane: the same heading in both editions. Under it, the plain name differs, since "fasting" reads as
+ * spiritual: Both Hands on the Wheel says "What I'm stopping" and The Road to Renewal says "What I'm fasting from".
  * Wording by the build team. Draft until the author approves it.
  */
 import type { EditionKey } from "@/lib/edition";
@@ -8,10 +8,10 @@ import type { EditionKey } from "@/lib/edition";
 export const STOPPING_STATUS: "draft" | "approved" = "draft";
 
 type Words = {
-  /** The section's plain name, in the side list and on My system. */
+  /** The heading, in the side list, on My system and to a coach. */
   name: string;
-  /** The small name under it. Empty: none. */
-  book: string;
+  /** The plain name under the heading. */
+  sub: string;
   /** One line under the name. */
   plain: string;
   /** The gold word on Today's tile and in My week. */
@@ -27,8 +27,8 @@ type Words = {
 
 export const STOPPING_WORDS: Record<EditionKey, Words> = {
   BOTH_HANDS: {
-    name: "What I'm stopping",
-    book: "",
+    name: "The Fast Lane",
+    sub: "What I'm stopping",
     plain: "Something I've decided to stop doing, for a set time or for good. I answer each day on Today.",
     kind: "Stopping",
     what: "What I'm stopping",
@@ -37,8 +37,8 @@ export const STOPPING_WORDS: Record<EditionKey, Words> = {
     empty: "Nothing here yet. Name one thing you've decided to stop.",
   },
   RENEWAL: {
-    name: "What I'm fasting from",
-    book: "The Fast Lane",
+    name: "The Fast Lane",
+    sub: "What I'm fasting from",
     plain: "What I'm setting aside, for a season or for good. I answer each day on Today.",
     kind: "Fasting",
     what: "What I'm fasting from",
@@ -58,6 +58,9 @@ export const STOPPING_COMMON = {
   until: "Until (optional)",
   untilHint: "Leave it empty to keep going until you end it.",
   forGood: "No end date",
+  /** Shown on the folded heading. */
+  running: "running",
+  none: "None yet",
   endsOn: "Until",
   started: "Started",
   end: "End it",

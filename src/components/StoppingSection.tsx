@@ -16,7 +16,7 @@ const day = (ymd: string) => fmt(new Date(`${ymd}T12:00:00`));
  * My system, third part: what the client has decided to stop. Named for the edition ("stopping", or a fast in
  * The Road to Renewal). Private by default. The day's answer is given on Today, never here.
  */
-export async function StoppingSection({ user }: { user: CurrentUser }) {
+export async function StoppingSection({ user, open = false }: { user: CurrentUser; open?: boolean }) {
   const words = stoppingWords(user.edition);
   const today = todayIn(await zoneOf(user)).date;
   const fasts = await db.fast.findMany({ where: { userId: user.id }, orderBy: { createdAt: "asc" } });
@@ -25,11 +25,17 @@ export async function StoppingSection({ user }: { user: CurrentUser }) {
 
   return (
     <section id="stopping" className="scroll-mt-24" aria-label={words.name}>
-      <div className="mb-4">
-        <h2 className="h2">{words.name}</h2>
-        {words.book && <p className="mt-0.5 text-[13px] font-bold text-gold">{words.book}</p>}
-        <p className="mt-1 text-sm text-ink-soft">{words.plain}</p>
-      </div>
+      {/* Folded by default, like the routine areas. It opens when a link points here or when something was just changed. */}
+      <details className="group" open={open}>
+      <summary className="mb-4 flex cursor-pointer list-none items-start gap-3">
+        <span className="min-w-0 flex-1">
+          <span className="h2 block">{words.name}</span>
+          <span className="mt-0.5 block text-[13px] font-bold text-gold">{words.sub}</span>
+        </span>
+        <span className="mt-2 shrink-0 text-[14px] text-ink-mute">{running.length ? `${running.length} ${W.running}` : W.none}</span>
+        <span aria-hidden className="mt-3 h-2.5 w-2.5 shrink-0 rotate-45 border-b-[1.6px] border-r-[1.6px] border-ink-mute transition group-open:-rotate-[135deg]" />
+      </summary>
+      <p className="-mt-2 mb-4 text-sm text-ink-soft">{words.plain}</p>
       <div className="card">
         {running.length === 0 ? (
           <p className="text-[15px] text-ink-soft">{words.empty}</p>
@@ -73,6 +79,7 @@ export async function StoppingSection({ user }: { user: CurrentUser }) {
           </ul>
         </details>
       )}
+      </details>
     </section>
   );
 }
