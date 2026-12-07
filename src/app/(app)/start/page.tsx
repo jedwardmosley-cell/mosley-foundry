@@ -158,7 +158,7 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
             {needLines.length > 0
               ? <p role="status" className="notice">Where I am measures you against your own FORGE statements. Write your {needLines.join(", ")} line{needLines.length > 1 ? "s" : ""} first, then come back.</p>
               : <p className="text-sm text-ink-soft">Start with F. If you get stuck, save what you have and finish the rest later.</p>}
-            <FiveSides own={own} profile={profile} pathway={pathway} role={role} level={identity?.level ?? ""} ai={ai} opening={forge?.intro} guide={forge?.guide?.rules ?? {}} teach={forge?.cards ?? {}} rules={Object.fromEntries(pack.pillars.map((p) => [p.key, p.short]))} faith={pack.faith?.forge ?? {}} />
+            <FiveSides own={own} profile={profile} pathway={pathway} role={role} level={identity?.level ?? ""} ai={ai} opening={forge?.intro} guide={forge?.guide?.rules ?? {}} teach={forge?.cards ?? {}} rules={Object.fromEntries(pack.pillars.map((p) => [p.key, p.short]))} faith={pack.faith?.forge ?? {}} openLetters={needLines} />
             <Submit>Save and continue</Submit>
           </form>
         </Card>

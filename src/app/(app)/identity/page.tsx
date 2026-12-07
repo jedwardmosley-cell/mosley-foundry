@@ -96,7 +96,7 @@ export default async function IdentityPage({ searchParams }: { searchParams: Pro
         </Part>
 
         <Part id="forge" title={WHO_HEADINGS.forge} answer={written === 5 ? "All five written" : written ? `${written} of 5 written` : ""}>
-          <FiveSides own={own} profile={profile} pathway={pathway} role={role} level={level} ai={ai} teach={forge?.cards ?? {}} rules={rules} opening={forge?.intro} guide={forge?.guide?.rules ?? {}} faith={pack.faith?.forge ?? {}} />
+          <FiveSides own={own} profile={profile} pathway={pathway} role={role} level={level} ai={ai} teach={forge?.cards ?? {}} rules={rules} opening={forge?.intro} guide={forge?.guide?.rules ?? {}} faith={pack.faith?.forge ?? {}} openLetters={needLines} />
         </Part>
 
         <Part id="statement-part" title="My statement" answer={statement}>

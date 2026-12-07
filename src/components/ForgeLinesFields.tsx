@@ -12,6 +12,7 @@ import { Picks } from "./Picks";
 import { HelpMeWrite } from "./HelpMeWrite";
 import { IdentityCoach } from "./IdentityCoach";
 import { GuideText } from "./GuideText";
+import { OpenFromLink } from "./OpenFromLink";
 import { exampleGroups, IDENTITY_EXAMPLES_STATUS, IDENTITY_TESTS, type ExamplePerson } from "@/content/identityExamples";
 
 type Saved = Partial<Record<LineField, string>> | null | undefined;
@@ -22,7 +23,7 @@ type Teach = Partial<Record<PillarKey, Partial<ForgeCard>>>;
  * the book's rule line and the part of identity it shapes. "What this means" opens the teaching
  * from forge-source.md. Then the question, the I am line and one example.
  */
-export function FiveSides({ profile, pathway, role, level, ai, teach = {}, rules = {}, opening, guide = {}, faith = {}, own }: {
+export function FiveSides({ profile, pathway, role, level, ai, teach = {}, rules = {}, opening, guide = {}, faith = {}, own, openLetters = [] }: {
   profile: Saved; pathway: PathwayKey; role: string; level: string; ai: boolean;
   /** Examples written for this person's own seat, when the written ones don't cover it. */
   own?: ExamplePerson | null; teach?: Teach; rules?: Partial<Record<PillarKey, string>>;
@@ -32,9 +33,12 @@ export function FiveSides({ profile, pathway, role, level, ai, teach = {}, rules
   guide?: Partial<Record<PillarKey, { md: string }>>;
   /** The Road to Renewal: each letter as a posture before God, with its questions. Empty in Both Hands. */
   faith?: Partial<Record<PillarKey, { name: string; text: string[]; questions: string[] }>>;
+  /** Letters to show open, such as the ones Where I am sent the client back to write. All others start folded. */
+  openLetters?: string[];
 }) {
   return (
-    <div className="space-y-2">
+    <div>
+      <OpenFromLink />
       <div className="pb-4">
         <p className="font-serif text-[22px] sm:text-[24px] leading-snug text-heading">{opening?.line || FORGE_OPENING.line}</p>
         {/* All the reading about FORGE sits behind one fold, so the five letters come first. */}
@@ -75,10 +79,10 @@ export function FiveSides({ profile, pathway, role, level, ai, teach = {}, rules
         const rule = t?.rule || rules[l.pillar] || "";
         const tone = { "--pc": `var(${PILLAR_FILL[l.pillar].cssVar})` } as CSSProperties;
         const written = (profile?.[l.field] ?? "").trim();
-        // Each letter folds on its own. Open while it's still empty; once written it folds, showing its line. Tap to work on it again.
+        // Each letter is a long button, folded until tapped. Folded, it shows its line, or that it isn't written yet.
         return (
-          <details key={l.field} id={l.pillar.toLowerCase()} style={tone} open={!written} className="group/letter scroll-mt-24 border-t border-line/60 py-4">
-            <summary className="flex cursor-pointer list-none items-start gap-3.5">
+          <details key={l.field} id={l.pillar.toLowerCase()} style={tone} open={openLetters.includes(l.pillar)} className="group/letter mt-3 scroll-mt-24 overflow-hidden rounded-[20px] border border-line/70 bg-card shadow-[0_1px_2px_rgb(var(--shadow)/0.05)]">
+            <summary className="flex cursor-pointer list-none items-start gap-3.5 px-4 py-4 sm:px-5">
               <PillarMark k={l.pillar} />
               <span className="min-w-0 flex-1">
                 <span className="block font-book text-[21px] leading-tight text-heading">{l.label}</span>
@@ -87,7 +91,7 @@ export function FiveSides({ profile, pathway, role, level, ai, teach = {}, rules
               </span>
               <span aria-hidden className="mt-1.5 h-2.5 w-2.5 shrink-0 rotate-45 border-b-[1.6px] border-r-[1.6px] border-ink-mute transition group-open/letter:-rotate-[135deg] group-open/letter:mt-3" />
             </summary>
-            <div className="pt-3">
+            <div className="border-t border-line/60 px-4 pb-5 pt-3 sm:px-5">
             <p className="text-sm text-ink-soft">{l.shapes}</p>
 
             {/* The Road to Renewal: the FORGE Process for this letter, and its three questions before God. */}
