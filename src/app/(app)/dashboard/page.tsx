@@ -1,6 +1,8 @@
 import { FaithCheckIn } from "@/components/FaithCheckIn";
 import { Submit } from "@/components/Submit";
-import { setCommitmentsDone } from "@/app/actions/participant";
+import { setCommitmentsDone, logRoutine } from "@/app/actions/participant";
+import { ROUTINE_ANSWERS } from "@/content/routineRecord";
+import { todayIn } from "@/lib/zone";
 import { AGREED_WORDS } from "@/content/agreed";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -80,9 +82,12 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     .map((c) => ({ c, sc: scheduleOf(c) }))
     .filter(({ sc }) => sc.days.includes(weekday))
     .sort((a, b) => (a.sc.time || "99").localeCompare(b.sc.time || "99"));
+  // What the client already said about today's routines. No row means no answer yet.
+  const todayLogs = routinesToday.length ? await db.routineLog.findMany({ where: { userId: u.id, date: todayIn(d.profile.timezone).date }, select: { commitmentId: true, did: true } }) : [];
+  const saidToday = new Map(todayLogs.map((l) => [l.commitmentId, l.did]));
   const peopleDue = d.relationships.filter((r) => r.nextCheckIn && daysBetween(new Date(), r.nextCheckIn) <= 0);
   const agenda = [
-    ...routinesToday.map(({ c, sc }) => ({ key: c.id, href: `/road#area-${c.area}`, kind: "Routine", text: c.title, side: timeToText(sc.time) })),
+    ...routinesToday.map(({ c, sc }) => ({ key: c.id, href: `/road#area-${c.area}`, kind: "Routine", text: c.title, side: timeToText(sc.time), routine: { id: c.id, did: saidToday.get(c.id) } })),
     ...peopleDue.map((r) => ({ key: r.id, href: "/road#people", kind: "My people", text: `Check in with ${r.name}`, side: daysBetween(new Date(), r.nextCheckIn!) < 0 ? "Overdue" : "Today" })),
     ...(!kickoffStep && d.cycle && !journey.lookedBack ? [{ key: "week", href: "/reflect", kind: "My week", text: "Look back on the week, then plan the next one", side: "This week" }] : []),
   ];
@@ -242,7 +247,36 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 }
 
 /** One thing on today's agenda, as a tile: what kind of thing it is, what it says, and when. */
-function TodayTile({ href, kind, text, side, wide = false, doneId }: { href: string; kind: string; text: string; side: string; wide?: boolean; doneId?: string }) {
+function TodayTile({ href, kind, text, side, wide = false, doneId, routine }: { href: string; kind: string; text: string; side: string; wide?: boolean; doneId?: string; routine?: { id: string; did?: boolean } }) {
+  // A routine set for today: two answers, each one tap. The chosen one fills in; tapping it again takes it back.
+  if (routine) {
+    const answer = (did: boolean, label: string) => {
+      const chosen = routine.did === did;
+      // One small form per answer, so the answer travels as a plain field.
+      return (
+        <form action={logRoutine} className="flex-1">
+          <input type="hidden" name="id" value={routine.id} /><input type="hidden" name="did" value={chosen ? "" : did ? "1" : "0"} />
+          <button type="submit" aria-pressed={chosen}
+            className={`w-full rounded-full px-2 py-1.5 text-[13px] font-bold transition ${chosen ? "bg-navy text-white" : "bg-field text-ink-soft hover:text-heading"}`}>{label}</button>
+        </form>
+      );
+    };
+    return (
+      <li>
+        <div className="card flex h-full min-h-[148px] flex-col !p-4">
+          <Link href={href} className="block transition hover:text-link">
+            <span className="block text-[12px] font-bold text-gold">{kind}</span>
+            <span className="mt-1.5 block font-book text-[18px] leading-[1.22] text-heading line-clamp-4">{text}</span>
+            {side && <span className="mt-1.5 block text-[13px] text-ink-mute">{side}</span>}
+          </Link>
+          <div className="mt-auto flex gap-1.5 pt-3">
+            {answer(true, ROUTINE_ANSWERS.did)}
+            {answer(false, ROUTINE_ANSWERS.didnt)}
+          </div>
+        </div>
+      </li>
+    );
+  }
   // What the client agreed with their coach: the card opens Coaching, and one button marks it done.
   if (doneId) return (
     <li>

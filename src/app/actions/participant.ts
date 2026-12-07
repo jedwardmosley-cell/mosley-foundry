@@ -10,6 +10,8 @@ import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { bool, parse, pillarKey, score, text } from "@/lib/validation";
 import { addDays, ymd } from "@/lib/dates";
+import { todayIn } from "@/lib/zone";
+import { zoneOf } from "@/lib/userZone";
 import { PATHWAYS, BLUEPRINT_AREAS, RELATIONSHIP_ROLES, DAY30_DECISIONS, SEASON_DECISIONS, type Day30Decision } from "@/content/program";
 import { seasonForNewCycle } from "@/lib/season";
 import { activeFocuses } from "@/lib/focusData";
@@ -123,6 +125,23 @@ export async function updateCommitmentSchedule(fd: FormData) {
   const when = [d.whenDays, fmtTime(d.whenTime)].filter(Boolean).join(", ");
   await db.commitment.updateMany({ where: { id: d.id, userId: u.id }, data: { days: days.join(","), time: d.whenTime, when } });
   revalidatePath("/road");
+}
+
+/**
+ * Today's answer for a routine: did it, or didn't. Tapping the chosen answer again takes it back.
+ * The day is always the client's own today, so the record is made on the day and never filled in later.
+ */
+export async function logRoutine(fd: FormData) {
+  const u = await participant();
+  const d = parse(z.object({ id: z.string(), did: z.enum(["1", "0", ""]) }), fd);
+  const c = await db.commitment.findFirst({ where: { id: d.id, userId: u.id, active: true }, select: { id: true } });
+  if (!c) throw new Error("Not found");
+  const date = todayIn(await zoneOf(u)).date;
+  const key = { commitmentId_date: { commitmentId: c.id, date } };
+  if (d.did === "") await db.routineLog.deleteMany({ where: { commitmentId: c.id, date } });
+  else await db.routineLog.upsert({ where: key, create: { userId: u.id, commitmentId: c.id, date, did: d.did === "1" }, update: { did: d.did === "1" } });
+  revalidatePath("/dashboard");
+  revalidatePath("/reflect");
 }
 
 export async function removeCommitment(fd: FormData) {
@@ -339,6 +358,9 @@ export async function saveWeekly(fd: FormData) {
   });
   await saveLookAgain(u.id, fd);
   revalidatePath("/reflect");
+  revalidatePath("/dashboard");
+  // Back to the top of My week, where a notice says it went through.
+  redirect("/reflect?saved=1#saved");
 }
 
 const lookSchema = z.object({
@@ -617,6 +639,7 @@ export async function startOver(_prev: StartOverState, fd: FormData): Promise<St
     db.toneLine.deleteMany({ where: { userId } }),
     db.coachBrief.deleteMany({ where: { participantId: userId } }),
     db.coachDraft.deleteMany({ where: { participantId: userId } }),
+    db.routineLog.deleteMany({ where: { userId } }),
     db.commitment.deleteMany({ where: { userId } }),
     db.relationship.deleteMany({ where: { ownerId: userId } }),
     db.developmentGoal.deleteMany({ where: { userId } }),

@@ -17,6 +17,7 @@ import { cycleWeeks, cyclePosition, practiceSummary } from "@/lib/cycle";
 import { scoresFrom } from "@/lib/forge";
 import { RELATIONSHIP_ROLES, SEGMENTS, CHECKIN_STATUS, DAY30_DECISIONS } from "@/content/program";
 import { AGREED_WORDS } from "@/content/agreed";
+import { RECORD_WORDS } from "@/content/routineRecord";
 import { fmt } from "@/lib/dates";
 import { fmtIn, toWallTime, SESSION_TIME } from "@/lib/zone";
 import { zoneOf } from "@/lib/userZone";
@@ -386,6 +387,12 @@ export default async function CoachParticipant({ params, searchParams }: { param
         <Card className="mt-5">
           <p className="eyebrow">My system</p>
           <ul className="mt-3 space-y-1 text-[15px]">{v.commitments.map((c) => <li key={c.id}>{c.title}{c.when ? <span className="muted">, {c.when}</span> : null}</li>)}</ul>
+          {v.routineRecord.length > 0 && (
+            <>
+              <p className="mt-4 text-[13px] text-ink-mute">{RECORD_WORDS.coachHeading}</p>
+              <ul className="mt-1.5 space-y-1.5 text-[15px]">{v.routineRecord.map((r) => <li key={r.id}><span className="text-ink-mute">{r.title}: </span>{r.line}</li>)}</ul>
+            </>
+          )}
         </Card>
       )}
 
