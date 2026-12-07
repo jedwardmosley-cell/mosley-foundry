@@ -144,6 +144,51 @@ export async function logRoutine(fd: FormData) {
   revalidatePath("/reflect");
 }
 
+// ---------- What I'm stopping (a fast, in the Renewal edition) ----------
+
+const ymdField = z.string().regex(/^(\d{4}-\d{2}-\d{2})?$/).default("");
+
+/** Starts today, in the client's own day. An end date is optional and can't be before today. */
+export async function addFast(fd: FormData) {
+  const u = await participant();
+  const d = parse(z.object({ title: z.string().trim().min(1).max(200), endsOn: ymdField }), fd);
+  const today = todayIn(await zoneOf(u)).date;
+  await db.fast.create({ data: { userId: u.id, title: d.title, startsOn: today, endsOn: d.endsOn && d.endsOn >= today ? d.endsOn : "" } });
+  revalidatePath("/road");
+  revalidatePath("/dashboard");
+}
+
+/** Today's answer: kept it, or slipped. Tapping the chosen answer again takes it back. Only today, so the record is made on the day. */
+export async function logFast(fd: FormData) {
+  const u = await participant();
+  const d = parse(z.object({ id: z.string(), kept: z.enum(["1", "0", ""]) }), fd);
+  const today = todayIn(await zoneOf(u)).date;
+  const f = await db.fast.findFirst({ where: { id: d.id, userId: u.id, endedOn: "" }, select: { id: true } });
+  if (!f) throw new Error("Not found");
+  if (d.kept === "") await db.fastLog.deleteMany({ where: { fastId: f.id, date: today } });
+  else await db.fastLog.upsert({ where: { fastId_date: { fastId: f.id, date: today } }, create: { userId: u.id, fastId: f.id, date: today, kept: d.kept === "1" }, update: { kept: d.kept === "1" } });
+  revalidatePath("/dashboard");
+  revalidatePath("/reflect");
+}
+
+/** Ends it today. Its days stay on record; it moves to Finished. */
+export async function endFast(fd: FormData) {
+  const u = await participant();
+  const { id } = parse(z.object({ id: z.string() }), fd);
+  const today = todayIn(await zoneOf(u)).date;
+  await db.fast.updateMany({ where: { id, userId: u.id, endedOn: "" }, data: { endedOn: today } });
+  revalidatePath("/road");
+  revalidatePath("/dashboard");
+}
+
+/** Deletes it and its answers for good. Only from the Finished list, where the client chose to. */
+export async function deleteFast(fd: FormData) {
+  const u = await participant();
+  const { id } = parse(z.object({ id: z.string() }), fd);
+  await db.fast.deleteMany({ where: { id, userId: u.id } });
+  revalidatePath("/road");
+}
+
 export async function removeCommitment(fd: FormData) {
   const u = await participant();
   const { id } = parse(z.object({ id: z.string() }), fd);
@@ -640,6 +685,7 @@ export async function startOver(_prev: StartOverState, fd: FormData): Promise<St
     db.coachBrief.deleteMany({ where: { participantId: userId } }),
     db.coachDraft.deleteMany({ where: { participantId: userId } }),
     db.routineLog.deleteMany({ where: { userId } }),
+    db.fast.deleteMany({ where: { userId } }),
     db.commitment.deleteMany({ where: { userId } }),
     db.relationship.deleteMany({ where: { ownerId: userId } }),
     db.developmentGoal.deleteMany({ where: { userId } }),

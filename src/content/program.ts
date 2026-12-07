@@ -33,18 +33,23 @@ export const PATHWAYS = {
 } as const;
 export type PathwayKey = keyof typeof PATHWAYS;
 
-/** The ten Vehicle Controls areas from the brief, each tied to the Design Inventory label in Ch. 10 where one exists. */
+/**
+ * The ten Vehicle Controls areas from the brief, each tied to the Design Inventory label in Ch. 10 where one exists.
+ * The six routine areas (shown under My routines) were renamed in plain words, with a one-line description
+ * that shows before the area is opened. Those names and descriptions are drafts until the author approves them.
+ */
+export const ROUTINE_AREAS_STATUS: "draft" | "approved" = "draft";
 export const BLUEPRINT_AREAS = [
-  { key: "ROUTINES", label: "Personal commitments and routines", inventory: "Daily", hint: "What happens before the world starts making demands?" },
-  { key: "WEEKLY", label: "Weekly planning and reflection", inventory: "Weekly", hint: "One appointment to decide what matters, one to look back." },
+  { key: "ROUTINES", label: "Daily routines", inventory: "Daily", hint: "Small things I do each day, before the day starts making demands." },
+  { key: "WEEKLY", label: "Weekly planning", inventory: "Weekly", hint: "A set time to plan the week ahead, and one to look back on it." },
   { key: "ACCOUNTABILITY", label: "Named accountability partners", inventory: null, hint: "Who knows what you said you'd do, checks on you and tells you the truth?" },
   { key: "MENTORING", label: "Mentors and coaching relationships", inventory: "Your mentor", hint: "Someone further up the road, and someone on the road with you now." },
   { key: "MENTEES", label: "Mentees and people I develop", inventory: "Your mentee", hint: "Somebody coming up behind you that you're pouring into." },
   { key: "GROUPS", label: "Growth-oriented groups and communities", inventory: "Your groups", hint: "People pointed toward growth instead of just relief." },
-  { key: "RELATIONSHIPS", label: "Relationship maintenance and check-ins", inventory: null, hint: "Those relationships don't keep themselves together." },
-  { key: "LEARNING", label: "Learning and development commitments", inventory: "Your classes", hint: "Keep something in the pipeline." },
-  { key: "LEADERSHIP", label: "Leadership responsibilities and delegated commitments", inventory: null, hint: "What did we say we'd do. Who's doing it. When are we coming back to look at it." },
-  { key: "REVIEW", label: "Regular evaluation and adjustment", inventory: null, hint: "Is the design still building what you want?" },
+  { key: "RELATIONSHIPS", label: "Staying in touch", inventory: null, hint: "Regular ways I keep up with the people who matter, so those relationships stay strong." },
+  { key: "LEARNING", label: "Learning", inventory: "Your classes", hint: "What I'm reading, studying or listening to right now." },
+  { key: "LEADERSHIP", label: "Team follow-through", inventory: null, hint: "How I make sure what we agreed gets done: an owner, a date and a follow-up." },
+  { key: "REVIEW", label: "Checking my system", inventory: null, hint: "A regular look at whether these routines still fit who I am." },
 ] as const;
 export type BlueprintArea = (typeof BLUEPRINT_AREAS)[number]["key"];
 

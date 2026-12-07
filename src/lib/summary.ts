@@ -1,4 +1,5 @@
 import "server-only";
+import { stoppingWords } from "@/content/stopping";
 import { positionWord } from "@/lib/distance";
 import { FORGE_LINES } from "@/content/forgeLines";
 import { getContent } from "@/content";
@@ -46,6 +47,12 @@ export async function developmentSummary(userId: string, name: string) {
   if (d.commitments.length) {
     L.push("", "## My system (Discipline by Design)");
     for (const c of d.commitments) L.push(`- ${BLUEPRINT_AREAS.find((a) => a.key === c.area)?.label}: ${c.title}${c.when ? ` (${c.when})` : ""}`);
+  }
+  const fasts = await db.fast.findMany({ where: { userId }, orderBy: { createdAt: "asc" } });
+  if (fasts.length) {
+    const user = await db.user.findUnique({ where: { id: userId }, select: { edition: true } });
+    L.push("", `## ${stoppingWords(user?.edition).name}`);
+    for (const f of fasts) L.push(`- ${f.title}: from ${f.startsOn}${f.endedOn ? `, ended ${f.endedOn}` : f.endsOn ? ` until ${f.endsOn}` : ""}`);
   }
   if (d.relationships.length) {
     L.push("", "## People");
