@@ -11,7 +11,7 @@ import { saveWhoIAm, removeIdentity, saveIdentityControls } from "@/app/actions/
 import { TONE_LABELS, type ToneSetting } from "@/lib/identityTone";
 import { LEVELS, FIRST_EXAMPLE, PICKS_STATUS, SITUATION_PICKS, type IdentityLevel } from "@/content/identity";
 import { FORGE_LINES } from "@/content/forgeLines";
-import { ROLE_PICKS, WHO_I_AM_STATUS, WHO_TITLE, WHO_INTRO, WHO_HEADINGS, withArticle } from "@/content/whoIAm";
+import { ROLE_PICKS, WHO_I_AM_STATUS, WHO_TITLE, WHO_INTRO, WHO_HEADINGS, WHO_NOT_DONE, withArticle } from "@/content/whoIAm";
 import { getForgeSource } from "@/content/forgeSource";
 import { identityGaps } from "@/lib/journey";
 import { FiveSides, MyStatement } from "@/components/ForgeLinesFields";
@@ -187,7 +187,7 @@ function Part({ id, title, answer, children }: { id: string; title: string; answ
       <summary className="flex cursor-pointer list-none items-start gap-3 px-5 py-5 sm:px-6">
         <span className="min-w-0 flex-1">
           <span className="block font-book text-[23px] leading-tight text-heading">{title}</span>
-          <span className="mt-1 text-[15px] text-ink-soft line-clamp-2 group-open/part:hidden">{answer || "Not done yet"}</span>
+          <span className="mt-1 text-[15px] text-ink-soft line-clamp-2 group-open/part:hidden">{answer || WHO_NOT_DONE}</span>
         </span>
         <span aria-hidden className="mt-2.5 h-2.5 w-2.5 shrink-0 rotate-45 border-b-[1.6px] border-r-[1.6px] border-ink-mute transition group-open/part:-rotate-[135deg] group-open/part:mt-3.5" />
       </summary>
