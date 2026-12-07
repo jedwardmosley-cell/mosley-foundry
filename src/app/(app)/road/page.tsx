@@ -141,10 +141,11 @@ export default async function MyRoadPage({ searchParams }: { searchParams: Promi
             </section>
           );
         })}
+        {/* The last row: what I've decided to stop. Private, and answered on Today. */}
+        <StoppingSection user={u} open={open === "stopping"} />
       </div>
       <p className="mt-3 text-sm text-ink-soft">Want these on your phone? <Link href="/settings" className="btn-link">Put them on your calendar</Link>.</p>
       {/* My people: part of the system, right here with the routines. */}
-      <div className="mt-10"><StoppingSection user={u} open={open === "stopping"} /></div>
       <div className="mt-10"><PeopleSection userId={u.id} wantedRole={wantedRole} /></div>
       {/* The whole picture, for when you want it: the map of your system, and the book on why it works. */}
       <details className="mt-10 border-t border-line/70 pt-5">

@@ -399,7 +399,7 @@ export default async function CoachParticipant({ params, searchParams }: { param
 
       {s.has("FASTING") && (
         <Card className="mt-5">
-          <p className="eyebrow">{stoppingWords(v.participant.edition).name}: {stoppingWords(v.participant.edition).sub}</p>
+          <p className="eyebrow">{stoppingWords(v.participant.edition).name}</p>
           {v.fastRecord.running.length === 0 ? <p className="mt-2 muted text-sm">Nothing right now.</p> : (
             <ul className="mt-3 space-y-1.5 text-[15px]">
               {v.fastRecord.running.map((f) => {
