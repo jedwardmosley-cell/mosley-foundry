@@ -51,3 +51,10 @@ test("the daily check-in reads the same way and starts with the 30 days", () => 
   assert.equal(checkInWeek(rows, MON, "2026-12-05", "2026-12-01"), "Done Tue. Partial Wed. Not yet Thu. No answer Fri.");
   assert.equal(checkInWeek([], MON, MON), "", "nothing to say on the first morning");
 });
+
+test("the workbook's middle-answer note speaks in the app's words, never a number", async () => {
+  const { threeNoteForApp } = await import("../src/content/threeNote");
+  const out = threeNoteForApp("A score of 3 is not failure. It is where the work begins.");
+  assert.equal(out, 'An answer of "Sometimes" is not failure. It is where the work begins.');
+  assert.equal(threeNoteForApp("Nothing to change."), "Nothing to change.");
+});

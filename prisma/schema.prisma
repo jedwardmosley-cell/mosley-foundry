@@ -53,6 +53,8 @@ model User {
   goals                         DevelopmentGoal[]
   commitments                   Commitment[]
   routineLogs                   RoutineLog[]
+  fasts                         Fast[]
+  fastLogs                      FastLog[]
   relationships                 Relationship[]       @relation("RelOwner")
   linkedRelations               Relationship[]       @relation("RelLinked")
   cycles                        DevelopmentCycle[]
@@ -194,6 +196,36 @@ model RoutineLog {
 
   @@unique([commitmentId, date])
   @@index([userId, date])
+}
+
+// Something the client has decided to stop, for a set time or for good ("What I'm stopping"; in the Renewal edition, a fast).
+// Private: it reaches a coach only through its own FASTING share, and never the AI, the calendar, My plan or the map.
+model Fast {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  startsOn  String // YYYY-MM-DD in the participant's day
+  endsOn    String    @default("") // YYYY-MM-DD, optional: the last day of the fast
+  endedOn   String    @default("") // YYYY-MM-DD, set when the client ends it early
+  createdAt DateTime  @default(now())
+  logs      FastLog[]
+
+  @@index([userId])
+}
+
+// The day's answer for a fast: kept it, or slipped. No row means no answer.
+model FastLog {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fastId    String
+  fast      Fast     @relation(fields: [fastId], references: [id], onDelete: Cascade)
+  date      String // YYYY-MM-DD in the participant's day
+  kept      Boolean
+  createdAt DateTime @default(now())
+
+  @@unique([fastId, date])
 }
 
 // ---------- Accountability network ----------

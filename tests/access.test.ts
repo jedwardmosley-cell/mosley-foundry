@@ -160,3 +160,20 @@ test("a client sees sessions and exercises only from the coaches they have now",
   }
   assert.deepEqual(await mine(), start, "nothing was deleted: they come back with the coach");
 });
+
+test("what a client is stopping stays private: sharing My system never reveals it, only its own share does", async () => {
+  const f = await db.fast.create({ data: { userId: dana.id, title: "E2E-PRIVATE-FAST", startsOn: "2026-01-01" } });
+  try {
+    const blueprint = await db.shareGrant.findFirst({ where: { ownerId: dana.id, granteeId: coach.id, scope: "BLUEPRINT" } });
+    if (!blueprint) await db.shareGrant.create({ data: { ownerId: dana.id, granteeId: coach.id, scope: "BLUEPRINT" } });
+    const shared = await getCoachView(coach, dana.id);
+    assert.ok(!JSON.stringify(shared).includes("E2E-PRIVATE-FAST"), "My system shared, the fast still hidden");
+    await db.shareGrant.create({ data: { ownerId: dana.id, granteeId: coach.id, scope: "FASTING" } });
+    const v = await getCoachView(coach, dana.id);
+    assert.ok(v.fastRecord.running.some((x) => x.title === "E2E-PRIVATE-FAST"), "its own share on: the coach sees it");
+    if (!blueprint) await db.shareGrant.deleteMany({ where: { ownerId: dana.id, granteeId: coach.id, scope: "BLUEPRINT" } });
+  } finally {
+    await db.shareGrant.deleteMany({ where: { ownerId: dana.id, granteeId: coach.id, scope: "FASTING" } });
+    await db.fast.delete({ where: { id: f.id } });
+  }
+});

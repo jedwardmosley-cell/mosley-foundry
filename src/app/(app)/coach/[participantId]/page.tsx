@@ -18,6 +18,7 @@ import { scoresFrom } from "@/lib/forge";
 import { RELATIONSHIP_ROLES, SEGMENTS, CHECKIN_STATUS, DAY30_DECISIONS } from "@/content/program";
 import { AGREED_WORDS } from "@/content/agreed";
 import { RECORD_WORDS } from "@/content/routineRecord";
+import { stoppingWords } from "@/content/stopping";
 import { fmt } from "@/lib/dates";
 import { fmtIn, toWallTime, SESSION_TIME } from "@/lib/zone";
 import { zoneOf } from "@/lib/userZone";
@@ -392,6 +393,20 @@ export default async function CoachParticipant({ params, searchParams }: { param
               <p className="mt-4 text-[13px] text-ink-mute">{RECORD_WORDS.coachHeading}</p>
               <ul className="mt-1.5 space-y-1.5 text-[15px]">{v.routineRecord.map((r) => <li key={r.id}><span className="text-ink-mute">{r.title}: </span>{r.line}</li>)}</ul>
             </>
+          )}
+        </Card>
+      )}
+
+      {s.has("FASTING") && (
+        <Card className="mt-5">
+          <p className="eyebrow">{stoppingWords(v.participant.edition).name}</p>
+          {v.fastRecord.running.length === 0 ? <p className="mt-2 muted text-sm">Nothing right now.</p> : (
+            <ul className="mt-3 space-y-1.5 text-[15px]">
+              {v.fastRecord.running.map((f) => {
+                const line = v.fastRecord.week.find((w) => w.id === f.id)?.line;
+                return <li key={f.id}>{f.title}{f.endsOn ? <span className="muted">, until {fmt(new Date(`${f.endsOn}T12:00:00`))}</span> : null}{line ? <span className="block text-sm text-ink-soft">{line}</span> : null}</li>;
+              })}
+            </ul>
           )}
         </Card>
       )}

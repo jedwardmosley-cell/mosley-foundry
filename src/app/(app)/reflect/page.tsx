@@ -1,6 +1,8 @@
 import { FaithCheckIn } from "@/components/FaithCheckIn";
 import { routineWeek, checkInWeek, weekDates } from "@/lib/routineRecord";
 import { RECORD_WORDS } from "@/content/routineRecord";
+import { fastWeek } from "@/lib/fastRecord";
+import { stoppingWords } from "@/content/stopping";
 import { SAVED_WORDS } from "@/content/saved";
 import { todayIn } from "@/lib/zone";
 import { zoneOf } from "@/lib/userZone";
@@ -66,6 +68,13 @@ export default async function ReflectPage({ searchParams }: { searchParams: Prom
     db.relationshipCheckIn.findMany({ where: { relationship: { ownerId: u.id }, happened: true, occurredOn: { gte: new Date(`${weekOf}T00:00:00`) } }, orderBy: { occurredOn: "asc" }, select: { occurredOn: true, relationship: { select: { name: true } } } }),
   ]);
   const routineLines = new Map(routineWeek(commitments, routineLogs, weekOf, today).map((r) => [r.id, r.line]));
+  // What they're stopping, the same way: kept it, slipped, or no answer, by day.
+  const [fasts, fastLogs] = await Promise.all([
+    db.fast.findMany({ where: { userId: u.id, startsOn: { lte: weekEnd } }, orderBy: { createdAt: "asc" }, select: { id: true, title: true, startsOn: true, endsOn: true, endedOn: true } }),
+    db.fastLog.findMany({ where: { userId: u.id, date: { gte: weekOf, lte: weekEnd } }, select: { fastId: true, date: true, kept: true } }),
+  ]);
+  const fastLines = fastWeek(fasts, fastLogs, weekOf, today);
+  const stopping = stoppingWords(u.edition);
   const opportunityLine = cycle ? checkInWeek(weekCheckIns, weekOf, today, ymd(cycle.startDate)) : "";
   // Set the Tone: the week's closed-door phrases, as a pattern to notice. Check-ins count only if the client turned that on.
   const weekStart = new Date(`${weekOf}T00:00:00`);
@@ -207,6 +216,9 @@ export default async function ReflectPage({ searchParams }: { searchParams: Prom
               {opportunityLine && <div><dt className="text-[13px] text-ink-mute">{RECORD_WORDS.opportunity}</dt><dd>{opportunityLine}</dd></div>}
               {commitments.filter((c) => routineLines.has(c.id)).map((c) => (
                 <div key={c.id}><dt className="text-[13px] text-ink-mute">{c.title}</dt><dd>{routineLines.get(c.id)}</dd></div>
+              ))}
+              {fastLines.map((f) => (
+                <div key={f.id}><dt className="text-[13px] text-ink-mute">{stopping.kind}: {f.title}</dt><dd>{f.line}</dd></div>
               ))}
               <div><dt className="text-[13px] text-ink-mute">{RECORD_WORDS.people}</dt><dd>{peopleSeen.length ? peopleSeen.map((x) => `${x.relationship.name}, ${fmt(x.occurredOn, { weekday: "short" })}`).join(". ") + "." : RECORD_WORDS.noPeople}</dd></div>
             </dl>

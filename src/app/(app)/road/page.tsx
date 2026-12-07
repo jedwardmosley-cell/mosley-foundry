@@ -20,6 +20,7 @@ import { SystemMap, type MapNode } from "@/components/SystemMap";
 import { systemMapNodes } from "@/lib/systemMap";
 import { PRACTICE_STARTERS, PRACTICE_STARTERS_STATUS } from "@/content/forgeLines";
 import { PeopleSection } from "@/components/PeopleSection";
+import { StoppingSection } from "@/components/StoppingSection";
 import type { PathwayKey } from "@/content/program";
 import type { PillarKey } from "@/content/types";
 
@@ -84,7 +85,10 @@ export default async function MyRoadPage({ searchParams }: { searchParams: Promi
               <details className="group" open={add === area.key || open === area.key}>
               <summary className="flex cursor-pointer list-none items-center gap-3">
                 <IconBadge name={AREA_ICON[area.key] ?? "target"} />
-                <h3 className="h3 flex-1 leading-snug">{area.label}</h3>
+                <span className="min-w-0 flex-1">
+                  <h3 className="h3 leading-snug">{area.label}</h3>
+                  <span className="mt-0.5 block text-sm leading-snug text-ink-soft">{area.hint}</span>
+                </span>
                 <span className="shrink-0 text-[14px] text-ink-mute">{mine.length + people.length === 0 ? "None yet" : mine.length + people.length}</span>
                 <span aria-hidden className="h-2.5 w-2.5 shrink-0 rotate-45 border-b-[1.6px] border-r-[1.6px] border-ink-mute transition group-open:-rotate-[135deg]" />
               </summary>
@@ -108,7 +112,7 @@ export default async function MyRoadPage({ searchParams }: { searchParams: Promi
               )}
                 <details className="mt-3" open={add === area.key}>
                   <summary className="cursor-pointer text-sm text-link">Add to this area</summary>
-                  <p className="mt-2 text-sm text-ink-soft">{text ?? area.hint}</p>
+                  {text && <p className="mt-2 font-book italic text-[15px] text-ink-soft">{text}</p>}
                   <form action={addCommitment} className="mt-3 space-y-3">
                     <input type="hidden" name="area" value={area.key} />
                     <Field label="What"><input name="title" required maxLength={200} className="input" /></Field>
@@ -143,6 +147,7 @@ export default async function MyRoadPage({ searchParams }: { searchParams: Promi
       </div>
       <p className="mt-3 text-sm text-ink-soft">Want these on your phone? <Link href="/settings" className="btn-link">Put them on your calendar</Link>.</p>
       {/* My people: part of the system, right here with the routines. */}
+      <div className="mt-10"><StoppingSection user={u} /></div>
       <div className="mt-10"><PeopleSection userId={u.id} wantedRole={wantedRole} /></div>
       {/* The whole picture, for when you want it: the map of your system, and the book on why it works. */}
       <details className="mt-10 border-t border-line/70 pt-5">

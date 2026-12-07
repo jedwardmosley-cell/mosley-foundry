@@ -1,6 +1,8 @@
 import { FaithCheckIn } from "@/components/FaithCheckIn";
 import { Submit } from "@/components/Submit";
-import { setCommitmentsDone, logRoutine } from "@/app/actions/participant";
+import { setCommitmentsDone, logRoutine, logFast } from "@/app/actions/participant";
+import { stoppingWords, STOPPING_COMMON } from "@/content/stopping";
+import { isRunning } from "@/lib/fastRecord";
 import { ROUTINE_ANSWERS } from "@/content/routineRecord";
 import { todayIn } from "@/lib/zone";
 import { AGREED_WORDS } from "@/content/agreed";
@@ -85,9 +87,15 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   // What the client already said about today's routines. No row means no answer yet.
   const todayLogs = routinesToday.length ? await db.routineLog.findMany({ where: { userId: u.id, date: todayIn(d.profile.timezone).date }, select: { commitmentId: true, did: true } }) : [];
   const saidToday = new Map(todayLogs.map((l) => [l.commitmentId, l.did]));
+  // What they're stopping, running today, with today's answer if given.
+  const todayYmd = todayIn(d.profile.timezone).date;
+  const stopping = stoppingWords(u.edition);
+  const fastsToday = (await db.fast.findMany({ where: { userId: u.id, endedOn: "", startsOn: { lte: todayYmd } }, orderBy: { createdAt: "asc" }, include: { logs: { where: { date: todayYmd }, select: { kept: true } } } }))
+    .filter((f) => isRunning(f, todayYmd));
   const peopleDue = d.relationships.filter((r) => r.nextCheckIn && daysBetween(new Date(), r.nextCheckIn) <= 0);
   const agenda = [
     ...routinesToday.map(({ c, sc }) => ({ key: c.id, href: `/road#area-${c.area}`, kind: "Routine", text: c.title, side: timeToText(sc.time), routine: { id: c.id, did: saidToday.get(c.id) } })),
+    ...fastsToday.map((f) => ({ key: f.id, href: "/road#stopping", kind: stopping.kind, text: f.title, side: f.endsOn ? `${STOPPING_COMMON.endsOn} ${fmt(new Date(`${f.endsOn}T12:00:00`))}` : "", fast: { id: f.id, kept: f.logs[0]?.kept } })),
     ...peopleDue.map((r) => ({ key: r.id, href: "/road#people", kind: "My people", text: `Check in with ${r.name}`, side: daysBetween(new Date(), r.nextCheckIn!) < 0 ? "Overdue" : "Today" })),
     ...(!kickoffStep && d.cycle && !journey.lookedBack ? [{ key: "week", href: "/reflect", kind: "My week", text: "Look back on the week, then plan the next one", side: "This week" }] : []),
   ];
@@ -247,36 +255,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 }
 
 /** One thing on today's agenda, as a tile: what kind of thing it is, what it says, and when. */
-function TodayTile({ href, kind, text, side, wide = false, doneId, routine }: { href: string; kind: string; text: string; side: string; wide?: boolean; doneId?: string; routine?: { id: string; did?: boolean } }) {
-  // A routine set for today: two answers, each one tap. The chosen one fills in; tapping it again takes it back.
-  if (routine) {
-    const answer = (did: boolean, label: string) => {
-      const chosen = routine.did === did;
-      // One small form per answer, so the answer travels as a plain field.
-      return (
-        <form action={logRoutine} className="flex-1">
-          <input type="hidden" name="id" value={routine.id} /><input type="hidden" name="did" value={chosen ? "" : did ? "1" : "0"} />
-          <button type="submit" aria-pressed={chosen}
-            className={`w-full rounded-full px-2 py-1.5 text-[13px] font-bold transition ${chosen ? "bg-navy text-white" : "bg-field text-ink-soft hover:text-heading"}`}>{label}</button>
-        </form>
-      );
-    };
-    return (
-      <li>
-        <div className="card flex h-full min-h-[148px] flex-col !p-4">
-          <Link href={href} className="block transition hover:text-link">
-            <span className="block text-[12px] font-bold text-gold">{kind}</span>
-            <span className="mt-1.5 block font-book text-[18px] leading-[1.22] text-heading line-clamp-4">{text}</span>
-            {side && <span className="mt-1.5 block text-[13px] text-ink-mute">{side}</span>}
-          </Link>
-          <div className="mt-auto flex gap-1.5 pt-3">
-            {answer(true, ROUTINE_ANSWERS.did)}
-            {answer(false, ROUTINE_ANSWERS.didnt)}
-          </div>
-        </div>
-      </li>
-    );
-  }
+function TodayTile({ href, kind, text, side, wide = false, doneId, routine, fast }: { href: string; kind: string; text: string; side: string; wide?: boolean; doneId?: string; routine?: { id: string; did?: boolean }; fast?: { id: string; kept?: boolean } }) {
+  if (fast) return <AnswerTile href={href} kind={kind} text={text} side={side} action={logFast} id={fast.id} field="kept" chosen={fast.kept} yes={STOPPING_COMMON.kept} no={STOPPING_COMMON.slipped} />;
+  if (routine) return <AnswerTile href={href} kind={kind} text={text} side={side} action={logRoutine} id={routine.id} field="did" chosen={routine.did} yes={ROUTINE_ANSWERS.did} no={ROUTINE_ANSWERS.didnt} />;
   // What the client agreed with their coach: the card opens Coaching, and one button marks it done.
   if (doneId) return (
     <li>
@@ -314,3 +295,35 @@ function numberWord(n: number) {
 
 
 
+
+/**
+ * A tile with two answers for today, each one tap: a routine (Did it / Didn't) or something being stopped (Kept it / Slipped).
+ * The chosen one fills in. Tapping it again takes the answer back. One small form per answer, so it travels as a plain field.
+ */
+function AnswerTile({ href, kind, text, side, action, id, field, chosen, yes, no }: { href: string; kind: string; text: string; side: string; action: (fd: FormData) => Promise<void>; id: string; field: string; chosen?: boolean; yes: string; no: string }) {
+  const answer = (value: boolean, label: string) => {
+    const on = chosen === value;
+    return (
+      <form action={action} className="flex-1">
+        <input type="hidden" name="id" value={id} /><input type="hidden" name={field} value={on ? "" : value ? "1" : "0"} />
+        <button type="submit" aria-pressed={on}
+          className={`w-full rounded-full px-2 py-1.5 text-[13px] font-bold transition ${on ? "bg-navy text-white" : "bg-field text-ink-soft hover:text-heading"}`}>{label}</button>
+      </form>
+    );
+  };
+  return (
+    <li>
+      <div className="card flex h-full min-h-[148px] flex-col !p-4">
+        <Link href={href} className="block transition hover:text-link">
+          <span className="block text-[12px] font-bold text-gold">{kind}</span>
+          <span className="mt-1.5 block font-book text-[18px] leading-[1.22] text-heading line-clamp-4">{text}</span>
+          {side && <span className="mt-1.5 block text-[13px] text-ink-mute">{side}</span>}
+        </Link>
+        <div className="mt-auto flex gap-1.5 pt-3">
+          {answer(true, yes)}
+          {answer(false, no)}
+        </div>
+      </div>
+    </li>
+  );
+}

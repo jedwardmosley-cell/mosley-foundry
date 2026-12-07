@@ -1,4 +1,5 @@
 import { FaithCheckIn, TenPathways } from "@/components/FaithCheckIn";
+import { threeNoteForApp } from "@/content/threeNote";
 import Link from "next/link";
 import { NAMES } from "@/content/names";
 import { withArticle } from "@/content/whoIAm";
@@ -59,7 +60,7 @@ export default async function AssessmentPage({ searchParams }: { searchParams: P
         <span aria-hidden className="text-ink-mute">›</span>
       </Link>
 
-      {pack.threeNote && !useEntre && <p className="quote mb-6">{pack.threeNote}</p>}
+      {pack.threeNote && !useEntre && <p className="quote mb-6">{threeNoteForApp(pack.threeNote)}</p>}
 
       {next && <p role="status" className="notice mb-4">{next === "/season" ? "Take it again to see how far you've come this season. The results will take you back to the season." : "Day 30: take it again before you finish. The results will take you back to finish your 30 days."}</p>}
       <DistanceStart userId={u.id} next={next} />

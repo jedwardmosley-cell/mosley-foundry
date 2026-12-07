@@ -2,6 +2,8 @@ import "server-only";
 import { db } from "./db";
 import { ymd } from "./dates";
 import { routineWeek, mondayOfYmd } from "./routineRecord";
+import { fastWeek, isFinished } from "./fastRecord";
+import { STOPPING_COMMON } from "@/content/stopping";
 import type { CurrentUser } from "./auth";
 import { canCoach } from "./roles";
 
@@ -27,6 +29,7 @@ export const SHARE_SCOPES = {
   IDENTITY: "Who I am: my statement, my kind of change and my defining behavior",
   FEEDBACK: "My feedback: the 360 and EQ-i summaries I choose to share, one at a time",
   PLAN: "My 30-day plan: the moment, the feeling, what I usually do, what I'll do instead, and what makes it hard",
+  FASTING: STOPPING_COMMON.share,
 } as const;
 export type ShareScope = keyof typeof SHARE_SCOPES;
 
@@ -77,7 +80,7 @@ export async function getCoachView(coach: CurrentUser, participantId: string) {
   const has = (s: ShareScope) => scopes.has(s);
   const participant = await db.user.findUniqueOrThrow({
     where: { id: participantId },
-    select: { id: true, name: true, isDemo: true },
+    select: { id: true, name: true, isDemo: true, edition: true },
   });
 
   const [profile, goals, assessment, cycle, checkIns, weekly, commitments, relationships, eqi] = await Promise.all([
@@ -148,9 +151,13 @@ export async function getCoachView(coach: CurrentUser, participantId: string) {
     ? await db.routineLog.findMany({ where: { userId: participantId, date: { gte: monday } }, select: { commitmentId: true, date: true, did: true } })
     : [];
   const routineRecord = has("BLUEPRINT") ? routineWeek(commitments, routineLogs, monday, ymd()) : [];
+  // What they're stopping is private unless its own share is on. Sharing My system never reveals it.
+  const fasts = has("FASTING") ? await db.fast.findMany({ where: { userId: participantId }, orderBy: { createdAt: "asc" }, select: { id: true, title: true, startsOn: true, endsOn: true, endedOn: true } }) : [];
+  const fastLogs = fasts.length ? await db.fastLog.findMany({ where: { userId: participantId, date: { gte: monday } }, select: { fastId: true, date: true, kept: true } }) : [];
+  const fastRecord = { running: fasts.filter((f) => !isFinished(f, ymd())), week: fastWeek(fasts, fastLogs, monday, ymd()) };
 
   await audit(coach, "coach.view", participantId, [...scopes].join(","));
-  return { participant, scopes: [...scopes], profile, goals, assessment, cycle, practice, weekly, commitments, routineRecord, relationships, eqi, identity, plan, feedback };
+  return { participant, scopes: [...scopes], profile, goals, assessment, cycle, practice, weekly, commitments, routineRecord, fastRecord, relationships, eqi, identity, plan, feedback };
 }
 
 /** Coach-side data the coach created: sessions and assigned exercises. Participant responses honor responseShared. */
