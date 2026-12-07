@@ -11,6 +11,7 @@ import { CYCLE_FOCUS, CHECKIN_TAGS, BLUEPRINT_PICKS, RELATIONSHIP_PURPOSE, FOCUS
 import { GUIDE_STATUS, CLIENT_GUIDE } from "./guide";
 import { AGREED_STATUS, AGREED_WORDS } from "./agreed";
 import { SAVED_STATUS, SAVED_WORDS } from "./saved";
+import { THREE_NOTE_STATUS, THREE_NOTE_OPENING } from "./threeNote";
 import { ROUTINE_RECORD_STATUS, ROUTINE_ANSWERS, RECORD_WORDS } from "./routineRecord";
 import { SEGMENTS, NIRS_WEEKS, DAY30_DECISIONS, SEASON_DECISIONS } from "./program";
 import { todayHeadline } from "@/lib/todayHeadline";
@@ -80,6 +81,10 @@ export function reviewSets(): ReviewSet[] {
     { key: "blueprint", title: "My system picks", where: "My system, add to an area", file: "src/content/options.ts", draft: anyDraft(BLUEPRINT_PICKS), groups: lists(BLUEPRINT_PICKS) },
     { key: "people", title: "Relationship purposes", where: "People", file: "src/content/options.ts", draft: anyDraft(RELATIONSHIP_PURPOSE), groups: lists(RELATIONSHIP_PURPOSE) },
     { key: "tags", title: "Check-in tags", where: "Today, add detail", file: "src/content/options.ts", draft: CHECKIN_TAGS.status === "draft", groups: [{ label: "Where?", items: CHECKIN_TAGS.options }] },
+    {
+      key: "threeNote", title: "Where I am: the note about the middle answer", where: "Where I am, above the Start button", file: "src/content/threeNote.ts", draft: THREE_NOTE_STATUS === "draft",
+      groups: [{ label: "Where the source text says \"A score of 3\", the app says", items: [THREE_NOTE_OPENING] }],
+    },
     {
       key: "saved", title: "After a save: what the button and My week say", where: "Every save button, and the top of My week", file: "src/content/saved.ts", draft: SAVED_STATUS === "draft",
       groups: [{ label: "Wording", items: Object.values(SAVED_WORDS) }],
