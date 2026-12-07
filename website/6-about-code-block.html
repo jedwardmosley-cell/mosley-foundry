@@ -311,6 +311,28 @@
 #mf .mf-hero .mf-says + .mf-lede { margin-top: 18px; }
 
 @media (prefers-reduced-motion: reduce) { #mf *, #mf *::before, #mf *::after { transition: none !important; animation: none !important; } }
+
+/* v11: six-session program */
+#mf .mf-pillars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 40px); margin-top: 40px; }
+#mf .mf-pillars li { border-top: 3px solid var(--brass); padding-top: 16px; }
+#mf .mf-pillars b { display: block; font-family: var(--sans); font-stretch: 125%; font-weight: 700; font-size: clamp(20px, 2vw, 24px); color: var(--navy); }
+#mf .mf-pillars span { display: block; margin-top: 8px; font-size: 17px; color: var(--ink); }
+#mf .mf-sessions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 48px; counter-reset: s; }
+#mf .mf-sessions li { background: var(--stone); border-radius: 6px; padding: 22px 22px 24px; }
+#mf .mf-sessions .mf-sn { font-family: var(--sans); font-stretch: 125%; font-weight: 800; font-size: 14px; letter-spacing: .04em; color: var(--brass-deep); }
+#mf .mf-sessions h3 { font-family: var(--sans); font-stretch: 125%; font-weight: 700; font-size: 21px; line-height: 1.2; color: var(--navy); margin-top: 6px; }
+#mf .mf-sessions p { font-size: 16px; margin-top: 8px; color: var(--ink); }
+#mf .mf-sessions a.mf-uses-tool { text-decoration: none; border-color: var(--brass); }
+#mf .mf-sessions a.mf-uses-tool:hover { background: var(--brass-light); }
+#mf .mf-sessions .mf-uses-tool { display: inline-block; margin-top: 12px; font-family: var(--sans); font-size: 12px; font-weight: 600; color: var(--navy); border: 1px solid var(--line); background: var(--paper); border-radius: 999px; padding: 4px 10px; }
+#mf .mf-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 40px; }
+#mf .mf-options > div { border: 1px solid var(--line); border-top: 3px solid var(--navy); border-radius: 6px; padding: 24px; background: var(--paper); }
+#mf .mf-options > div.mf-opt-main { border-top-color: var(--brass); }
+#mf .mf-options .mf-sn { font-family: var(--sans); font-weight: 600; font-size: 14px; color: var(--brass-deep); }
+#mf .mf-options h3 { font-family: var(--sans); font-stretch: 125%; font-weight: 700; font-size: clamp(22px, 2.2vw, 28px); color: var(--navy); margin-top: 4px; }
+#mf .mf-options p { font-size: 17px; margin-top: 10px; }
+@media (max-width: 900px) { #mf .mf-sessions { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) { #mf .mf-pillars, #mf .mf-sessions, #mf .mf-options { grid-template-columns: minmax(0, 1fr); } }
 </style>
 <div id="mf">
 
@@ -381,7 +403,7 @@
           <li>B.A., Organizational Development, DePaul University</li>
           <li>M.A., Applied Professional Studies, DePaul University</li>
           <li>Executive Education, Organizational Change and Operations Strategy, Kellogg School of Management</li>
-          <li>Author of <em>Both Hands on the Wheel</em> and two more books on leadership and change</li>
+          <li>Author of <a href="/leadership"><em>Both Hands on the Wheel</em></a> and two more books on leadership and change</li>
           <li>Coming next: <em>The Michigan Left: Leading Change From the Driver's Seat</em></li>
         </ul>
       </div>
@@ -421,6 +443,7 @@
     </div>
   </footer>
 </div>
+
 <script>
 (function () {
   var root = document.getElementById('mf');
@@ -460,58 +483,5 @@
     document.querySelectorAll('#mf [data-count]').forEach(function (el) { io.observe(el); });
   }
 
-  /* Testimonials */
-  var qs = root.querySelectorAll('.mf-q');
-  if (!qs.length) return;
-  var cur = 0, cnt = root.querySelector('.mf-count');
-  var show = function (i) {
-    cur = (i + qs.length) % qs.length;
-    qs.forEach(function (q, j) { q.classList.toggle('is-on', j === cur); });
-    cnt.textContent = (cur + 1) + ' of ' + qs.length;
-  };
-  root.querySelectorAll('.mf-arrowbtn').forEach(function (b) { b.addEventListener('click', function () { show(cur + (+b.dataset.dir)); }); });
-  show(0);
-
-  /* Gut check */
-  var Q = [
-    { q: 'When a deadline slips, what usually happened?', a: [['No one clearly owned it', 'AC'], ['Someone saw it coming and said nothing', 'HC'], ['I ended up doing it myself', 'LO'], ['Priorities changed halfway through', 'CH']] },
-    { q: 'The AI tools your company bought are...', a: [['Barely opened', 'AI'], ['Used by a few people, ignored by the rest', 'AI'], ['Met with eye-rolls', 'CH'], ['Working well for us', '']] },
-    { q: 'When things get tense, your team would say you...', a: [['Take over', 'LO'], ['Get short with people', 'KY'], ['Go quiet', 'HC'], ['Stay calm and clear', '']] },
-    { q: 'The conversation you keep putting off is about...', a: [['Someone’s performance', 'HC'], ['Missed commitments', 'AC'], ['A former peer who now reports to me', 'LO'], ['A change people don’t want', 'CH']] },
-    { q: 'What would help most next month?', a: [['Clear owners and deadlines', 'AC'], ['Knowing how I come across', 'KY'], ['Getting people to use the new tools', 'AI'], ['Buy-in on a change', 'CH']] }
-  ];
-  var R = {
-    LO: ['Leading Others', '1', 'You’re still carrying work your team should own. The next step is setting clear expectations and delegating with confidence, so you can multiply the work instead of doing it.'],
-    KY: ['Knowing Yourself as a Leader', '2', 'How you react in tense moments is shaping what your team feels. An EQ-i 2.0 assessment shows you the pattern, and the session helps you choose a different response.'],
-    HC: ['Hard Conversations', '3', 'Issues are waiting too long to get said. The fix is raising them while they’re small, and knowing when a situation calls for coaching, performance management, or escalation.'],
-    AC: ['Driving Accountability', '4', 'Commitments don’t have clear owners yet. Named owners and real deadlines will build follow-through that happens when you’re not checking.'],
-    CH: ['Leading Through Change', '5', 'People are going through the motions. The work is sorting what’s yours to decide and moving the team from compliance to buy-in.'],
-    AI: ['Practical AI for Leaders', '6', 'The tools are there, but the habits aren’t. Hands-on practice with everyday tasks, and managers equipped to lead the change, will get usage growing.']
-  };
-  var stage = root.querySelector('.mf-qstage'), bar = root.querySelector('.mf-qbar i');
-  if (!stage) return;
-  var n = 0, tally = {};
-  var esc = function (s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var renderQ = function () {
-    var it = Q[n];
-    bar.style.width = ((n + 1) / (Q.length + 1) * 100) + '%';
-    stage.innerHTML = '<p class="mf-qmeta">Question ' + (n + 1) + ' of ' + Q.length + '</p><p class="mf-qtext">' + esc(it.q) + '</p><div class="mf-opts">' +
-      it.a.map(function (o, i) { return '<button type="button" class="mf-opt" data-k="' + o[1] + '"><b>' + 'ABCD'[i] + '</b><span>' + esc(o[0]) + '</span></button>'; }).join('') + '</div>';
-  };
-  var renderR = function () {
-    bar.style.width = '100%';
-    var best = 'AC', bs = -1;
-    ['AC', 'HC', 'LO', 'CH', 'AI', 'KY'].forEach(function (k) { if ((tally[k] || 0) > bs) { bs = tally[k] || 0; best = k; } });
-    var r = R[best];
-    stage.innerHTML = '<div class="mf-result"><p class="mf-qmeta">Start with session ' + r[1] + '</p><h3>' + r[0] + '</h3><p>' + r[2] + '</p>' +
-      '<div class="mf-ctas"><a class="mf-btn" href="' + CAL + '" target="_blank" rel="noopener">Talk it through</a><button type="button" class="mf-reset">Take it again</button></div></div>';
-  };
-  stage.addEventListener('click', function (e) {
-    if (e.target.closest('.mf-reset')) { n = 0; tally = {}; renderQ(); return; }
-    var b = e.target.closest('.mf-opt'); if (!b) return;
-    var k = b.dataset.k; if (k) tally[k] = (tally[k] || 0) + 1;
-    n++; if (n < Q.length) renderQ(); else renderR();
-  });
-  renderQ();
 })();
 </script>
