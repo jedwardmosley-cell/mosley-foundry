@@ -341,7 +341,19 @@
 #mf .mf-forge li { border-top: 3px solid var(--brass, #a77b3b); padding-top: 16px; }
 #mf .mf-forge .mf-letter { font-family: var(--sans); font-stretch: 125%; font-weight: 800; font-size: 44px; line-height: 1; color: var(--navy, #1e2f4a); }
 #mf .mf-forge h3 { margin-top: 10px; font-size: 19px; }
-#mf .mf-forge p { margin-top: 8px; font-size: 16px; }
+#mf .mf-forge small { display: block; margin-top: 10px; font-family: var(--sans); font-size: 13px; line-height: 1.4; color: var(--slate, #5b6472); }
+#mf .mf-forge p { margin-top: 8px; font-size: 19px; font-style: italic; color: var(--navy, #1e2f4a); }
+#mf .mf-map { list-style: none; padding: 0; margin: 32px 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 20px; counter-reset: ch; }
+#mf .mf-map li { counter-increment: ch; border-top: 1px solid var(--line, #d8d6cf); padding: 14px 0 16px; }
+#mf .mf-map li::before { content: counter(ch); display: block; font-family: var(--sans); font-weight: 800; font-size: 13px; color: var(--brass-deep, #7e5b2a); }
+#mf .mf-map b { display: block; font-family: var(--sans); font-stretch: 125%; font-weight: 700; font-size: 18px; color: var(--navy, #1e2f4a); margin-top: 4px; }
+#mf .mf-map span { display: block; font-size: 16px; margin-top: 2px; }
+#mf .mf-booktools { list-style: none; padding: 0; margin: 28px 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+#mf .mf-booktools li { background: #fff; border-radius: 6px; padding: 16px 18px; }
+#mf .mf-booktools b { display: block; font-family: var(--sans); font-weight: 700; font-size: 16px; color: var(--navy, #1e2f4a); }
+#mf .mf-booktools span { display: block; font-size: 15px; margin-top: 4px; }
+#mf .mf-bookquote { margin: 56px 0 0; padding-left: 22px; border-left: 3px solid var(--brass, #a77b3b); font-family: var(--sans); font-stretch: 125%; font-weight: 700; font-size: clamp(24px, 3vw, 36px); line-height: 1.2; color: var(--navy, #1e2f4a); max-width: 24em; }
+#mf .mf-bookquote cite { display: block; margin-top: 12px; font-family: var(--serif, serif); font-stretch: 100%; font-weight: 400; font-style: normal; font-size: 16px; color: var(--slate, #5b6472); }
 #mf .mf-phones { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-top: 40px; }
 #mf .mf-phones figure { margin: 0; }
 #mf .mf-phones img { width: 100%; height: auto; border-radius: 18px; border: 1px solid var(--line, #d8d6cf); background: #fff; }
@@ -353,6 +365,7 @@
 #mf .mf-ways .mf-sn { font-family: var(--sans); font-stretch: 125%; font-weight: 800; font-size: 13px; letter-spacing: .04em; color: var(--brass-deep); }
 #mf .mf-ways h3 { font-family: var(--sans); font-stretch: 125%; font-weight: 700; font-size: 22px; color: var(--navy); }
 @media (max-width: 960px) {
+  #mf .mf-map, #mf .mf-booktools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #mf .mf-forge { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #mf .mf-phones { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #mf .mf-ways { grid-template-columns: minmax(0, 1fr); }
@@ -370,7 +383,7 @@
       <a class="mf-logo" href="/">Mosley Foundry</a>
       <nav class="mf-links" aria-label="Sections">
         <a href="/">Home</a>
-        <a href="#mf-rules">The book</a>
+        <a href="#mf-story">The book</a>
         <a href="#mf-app">The app</a>
         <a href="#mf-ways">Work with me</a>
         <a class="mf-btn" href="/contact">Talk to Jason</a>
@@ -394,29 +407,63 @@
     </div>
   </section>
 
-  <section class="mf-band mf-stone" id="mf-rules">
-    <div class="mf-wrap">
-      <h2 class="mf-h2">Five rules for who's driving</h2>
-      <p class="mf-lede">FORGE is the identity side of the book. Five rules that shape who you are, whatever seat you sit in: parent, manager, pastor, owner, nurse, teacher.</p>
-      <ul class="mf-forge">
-        <li><span class="mf-letter">F</span><h3>Future Focused</h3><p>Where you're going. You see the person you're becoming in full detail, before you look at where you stand today.</p></li>
-        <li><span class="mf-letter">O</span><h3>Outcome Aware</h3><p>What you notice. You know what being on course looks like, so you can tell when you're drifting.</p></li>
-        <li><span class="mf-letter">R</span><h3>Reason Rooted</h3><p>Why it matters. A reason strong enough to keep the vision full size when the gap shows up.</p></li>
-        <li><span class="mf-letter">G</span><h3>Growth Oriented</h3><p>How you grow. You name the skills, habits, and changes the gap asks for, and turn them into a plan.</p></li>
-        <li><span class="mf-letter">E</span><h3>Emotionally Anchored</h3><p>Who you are when it gets hard. It holds the other four together when the work gets heavy.</p></li>
-      </ul>
-      <p class="mf-lede" style="margin-top:32px">The order matters. Build the vision first, so what feels doable doesn't cap it. Then the why, so the vision keeps its size when the gap shows up. Then the gap, which becomes a plan.</p>
+  <section class="mf-band mf-ruled" id="mf-story">
+    <div class="mf-wrap mf-split">
+      <h2 class="mf-h2">One missed flight. One long drive.</h2>
+      <div>
+        <p class="mf-lede" style="color:var(--ink)">A rideshare driver named Ed and a passenger named Jay, who is moving fast without being sure it's taking him anywhere that matters. By the time they arrive, Jay has a different way to drive.</p>
+        <p class="mf-lede">You've read the other books: eight steps, seven habits, six laws. This one teaches through a conversation in a car, so the ideas land the way they did for Jay.</p>
+      </div>
     </div>
   </section>
 
-  <section class="mf-band">
+  <section class="mf-band mf-stone" id="mf-chapters">
+    <div class="mf-wrap">
+      <h2 class="mf-h2">Ten chapters, one trip</h2>
+      <p class="mf-lede">The first eight build the driver, one part of the vehicle at a time.</p>
+      <ol class="mf-map">
+        <li><b>The Driver's Seat</b><span>Ownership and responsibility</span></li>
+        <li><b>The Vehicle Controls</b><span>Agency and discipline</span></li>
+        <li><b>The Dashboard</b><span>Pace and energy</span></li>
+        <li><b>The Center Console</b><span>Mindset and tone setting</span></li>
+        <li><b>Wheel Alignment</b><span>Balance and recalibration</span></li>
+        <li><b>Vehicle Type</b><span>Self-awareness</span></li>
+        <li><b>The Windshield</b><span>Vision and belief</span></li>
+        <li><b>The Mirrors</b><span>Reflection and learning</span></li>
+      </ol>
+      <p class="mf-lede" style="margin-top:28px">Chapter nine brings them together into five rules. Chapter ten turns the rules into a system you live by.</p>
+      <ul class="mf-booktools" aria-label="Tools in every chapter">
+        <li><b>Mile Markers</b><span>The research behind the lesson</span></li>
+        <li><b>Refuel</b><span>A brief reset</span></li>
+        <li><b>Reflect</b><span>Questions to sit with</span></li>
+        <li><b>Road Test</b><span>Put it into action this week</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="mf-band" id="mf-rules">
+    <div class="mf-wrap">
+      <h2 class="mf-h2">Five Rules for the Road Ahead</h2>
+      <p class="mf-lede">FORGE is the core of the book. Everything the first eight chapters teach lives inside these five.</p>
+      <ul class="mf-forge">
+        <li><span class="mf-letter">F</span><h3>Future Focused</h3><p>Know your destination.</p><small>In the app, you'll write: "I am..."</small></li>
+        <li><span class="mf-letter">O</span><h3>Outcome Aware</h3><p>Watch the signs.</p><small>In the app, you'll write: "I know I'm on course when..."</small></li>
+        <li><span class="mf-letter">R</span><h3>Reason Rooted</h3><p>Know why the trip matters.</p><small>In the app, you'll write: "This matters to me because..."</small></li>
+        <li><span class="mf-letter">G</span><h3>Growth Oriented</h3><p>Recalculate without ego.</p><small>In the app, you'll write: "To close the gap, I am learning to..."</small></li>
+        <li><span class="mf-letter">E</span><h3>Emotionally Anchored</h3><p>Be fit to drive.</p><small>In the app, you'll write: "When it gets hard, I..."</small></li>
+      </ul>
+      <blockquote class="mf-bookquote">&ldquo;You only ever rise to the level of who you believe you are.&rdquo;<cite>From <em>Both Hands on the Wheel</em></cite></blockquote>
+    </div>
+  </section>
+
+  <section class="mf-band mf-ruled">
     <div class="mf-wrap mf-split">
-      <h2 class="mf-h2">Then build the structure around you</h2>
+      <h2 class="mf-h2">Then design the discipline</h2>
       <ul class="mf-points" style="margin-top:0;gap:16px">
-        <li><b>Discipline by Design.</b> The other half of the book. Identity gets you started. Structure keeps you going on the hard days.</li>
-        <li><b>Routines you stop deciding about.</b> A daily routine, a weekly planning time, and what you're learning.</li>
-        <li><b>People who know your plan.</b> An accountability partner, mentors, a coach, and the people you develop.</li>
-        <li><b>One thing at a time.</b> Pick one development opportunity and do it differently for 30 days.</li>
+        <li><b>Design over default.</b> Discipline is deciding in advance to act like the person you're becoming, not the person you feel like being on a hard afternoon.</li>
+        <li><b>Appointments with yourself.</b> A few minutes each morning, a plan before the week starts, and one honest question at the end: did I do what I said I would?</li>
+        <li><b>Someone checking.</b> A mentor, a coach, a group, and someone you pour into. When you don't do the thing, somebody finds out.</li>
+        <li><b>Then the people in your car.</b> Your team already knows whether you keep your word. That's the standard they'll follow.</li>
       </ul>
     </div>
   </section>
