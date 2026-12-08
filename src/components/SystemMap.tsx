@@ -40,8 +40,10 @@ export function SystemMap({ name, nodes }: { name: string; nodes: MapNode[] }) {
     const spread = Math.min(72, 24 * Math.max(k - 1, 0));
     return list.map((node, i) => {
       // The center line runs top to bottom, so the top and bottom sections sit a little to one side of it.
-      const offRoad = Math.abs(Math.sin(rad(sec.at))) > 0.9 ? 14 : 0;
-      const deg = sec.at + offRoad - spread / 2 + (k > 1 ? (spread * i) / (k - 1) : 0);
+      // Points go on both sides of the road and never on it.
+      const onRoad = Math.abs(Math.sin(rad(sec.at))) > 0.9;
+      const sides = [[14], [-14, 14], [-14, 14, 38], [-38, -14, 14, 38]][k - 1];
+      const deg = onRoad ? sec.at + sides[i] : sec.at - spread / 2 + (k > 1 ? (spread * i) / (k - 1) : 0);
       const r = R;
       return { ...node, deg, x: cx + r * Math.cos(rad(deg)), y: cy + r * Math.sin(rad(deg)) };
     });
@@ -65,7 +67,12 @@ export function SystemMap({ name, nodes }: { name: string; nodes: MapNode[] }) {
             {(() => {
               const lines = wrapLabel(p.label);
               const y0 = up ? p.y - 14 - (lines.length - 1) * 14 : p.y + 22;
-              return <text x={p.x} y={y0} textAnchor="middle" fontSize="12" fontWeight={600} fill={p.id.startsWith("open-") ? "rgb(var(--link))" : "rgb(var(--ink))"}>{lines.map((l, i) => <tspan key={i} x={p.x} dy={i === 0 ? 0 : 14}>{l}</tspan>)}</text>;
+              // Keep every label off the center line and clear of the side titles, so no words sit on the road.
+              const w = Math.max(...lines.map((l) => l.length)) * 6.8;
+              let tx = p.x;
+              if (tx - w / 2 < cx + 8 && tx + w / 2 > cx - 8) tx = p.x >= cx ? cx + 8 + w / 2 : cx - 8 - w / 2;
+              tx = Math.min(Math.max(tx, 40 + w / 2), W - 40 - w / 2);
+              return <text x={tx} y={y0} textAnchor="middle" fontSize="12" fontWeight={600} fill={p.id.startsWith("open-") ? "rgb(var(--link))" : "rgb(var(--ink))"}>{lines.map((l, i) => <tspan key={i} x={tx} dy={i === 0 ? 0 : 14}>{l}</tspan>)}</text>;
             })()}
           </a>
         );
