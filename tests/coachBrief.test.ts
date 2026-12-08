@@ -12,12 +12,12 @@ import { getContent } from "../src/content";
 import type { CurrentUser } from "../src/lib/auth";
 
 const db = new PrismaClient();
-let coach: CurrentUser, dana: CurrentUser, marcus: CurrentUser;
+let coach: CurrentUser, dana: CurrentUser, desmond: CurrentUser;
 const asUser = (u: unknown) => u as CurrentUser;
 
 before(async () => {
   const get = async (e: string) => asUser(await db.user.findUniqueOrThrow({ where: { email: e } }));
-  [coach, dana, marcus] = await Promise.all(["coach", "dana", "marcus"].map((n) => get(`${n}@demo.bothhands.app`)));
+  [coach, dana, desmond] = await Promise.all(["coach", "dana", "desmond"].map((n) => get(`${n}@demo.bothhands.app`)));
 });
 
 const contextFor = async (p: CurrentUser, identityForAi = true) => {
@@ -44,9 +44,9 @@ test("nothing private reaches the brief", async () => {
 });
 
 test("a client who shares nothing gives the brief nothing of theirs", async () => {
-  const c = await contextFor(marcus);
+  const c = await contextFor(desmond);
   assert.match(c, /Shared with the coach: nothing/);
-  assert.ok(!c.includes("PRIVATE DEMO JOURNAL (Marcus)"));
+  assert.ok(!c.includes("PRIVATE DEMO JOURNAL (Desmond)"));
   assert.ok(!c.includes("FORGE line"));
 });
 
@@ -132,8 +132,8 @@ test("who needs me ranks by what needs attention, with plain reasons", async () 
   const booked = needsMe(v, [{ scheduledAt: new Date(Date.now() + 2 * 864e5) }, { scheduledAt: new Date(Date.now() - 5 * 864e5) }], []);
   assert.ok(!booked.reasons.some((r) => r.startsWith("No session")));
   assert.ok(quiet.weight > booked.weight);
-  const m = needsMe(await getCoachView(coach, marcus.id), [], []);
-  assert.ok(m.reasons.includes("Marcus hasn't shared anything with you yet"));
+  const m = needsMe(await getCoachView(coach, desmond.id), [], []);
+  assert.ok(m.reasons.includes("Desmond hasn't shared anything with you yet"));
 });
 
 test("wrap-up and cohort prep JSON are read safely", async () => {

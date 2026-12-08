@@ -10,12 +10,12 @@ import { cohortReport, MIN_GROUP } from "../src/lib/reports";
 import type { CurrentUser } from "../src/lib/auth";
 
 const db = new PrismaClient();
-let coach: CurrentUser, admin: CurrentUser, dana: CurrentUser, marcus: CurrentUser, priya: CurrentUser, lena: CurrentUser;
+let coach: CurrentUser, admin: CurrentUser, dana: CurrentUser, desmond: CurrentUser, priya: CurrentUser, lena: CurrentUser;
 const asUser = (u: { id: string; email: string; name: string; role: string; orgId: string | null; isDemo: boolean }) => u as CurrentUser;
 
 before(async () => {
   const get = async (e: string) => asUser(await db.user.findUniqueOrThrow({ where: { email: e } }));
-  [coach, admin, dana, marcus, priya, lena] = await Promise.all(["coach", "admin", "dana", "marcus", "priya", "lena"].map((n) => get(`${n}@demo.bothhands.app`)));
+  [coach, admin, dana, desmond, priya, lena] = await Promise.all(["coach", "admin", "dana", "desmond", "priya", "lena"].map((n) => get(`${n}@demo.bothhands.app`)));
 });
 
 test("coach sees only the scopes the participant granted", async () => {
@@ -45,7 +45,7 @@ test("journal is unreachable through the coach view", async () => {
 });
 
 test("assigned participant who shared nothing exposes nothing but a name", async () => {
-  const v = await getCoachView(coach, marcus.id);
+  const v = await getCoachView(coach, desmond.id);
   assert.equal(v.scopes.length, 0);
   assert.equal(v.profile, null);
   assert.equal(v.assessment, null);
@@ -86,9 +86,9 @@ test("EQ-i items are visible only when approved", async () => {
 });
 
 test("EQ-i items never reach an assigned coach without the EQI scope", async () => {
-  const item = await db.eqiPriority.create({ data: { userId: marcus.id, label: "E2E private EQ-i item", participantApproved: true } });
+  const item = await db.eqiPriority.create({ data: { userId: desmond.id, label: "E2E private EQ-i item", participantApproved: true } });
   try {
-    const v = await getCoachView(coach, marcus.id);
+    const v = await getCoachView(coach, desmond.id);
     assert.equal(v.eqi.length, 0);
     assert.ok(!JSON.stringify(v).includes("E2E private EQ-i item"));
   } finally {

@@ -19,7 +19,7 @@ npm run dev                     # http://localhost:3000
 ```
 
 Demo accounts (fictional people), password `demo-password-1`:
-`dana@demo.bothhands.app` (participant), `marcus@demo.bothhands.app` (entrepreneur), `coach@demo.bothhands.app`, `admin@demo.bothhands.app`.
+`dana@demo.bothhands.app` (participant), `desmond@demo.bothhands.app` (entrepreneur), `coach@demo.bothhands.app`, `admin@demo.bothhands.app`.
 
 ### Content pack
 

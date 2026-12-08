@@ -1087,7 +1087,7 @@ const submitAndWait = async (page: Page, selector: string) => {
     await box.screenshot({ path: `${shots}/09c-from-coach.png` });
     // a client with no coach items sees no box
     await dp.context().clearCookies();
-    await login(dp, "marcus@demo.bothhands.app");
+    await login(dp, "desmond@demo.bothhands.app");
     await dp.goto(`${BASE}/dashboard`);
     assert.equal(await dp.locator("text=From your coach").count(), 0);
     await dc.close();
@@ -1390,8 +1390,8 @@ const submitAndWait = async (page: Page, selector: string) => {
     assert.equal(await db.coachingSession.count({ where: { participantId: danaU.id, agenda: "E2E-ASSIST: the director" } }), 1);
     assert.equal(await db.coachDraft.count({ where: { id: draft.id } }), 0, "the draft is gone once done");
     // a draft for a client who isn't theirs does nothing
-    const marcusU = await db.user.findUniqueOrThrow({ where: { email: "lena@demo.bothhands.app" } });
-    const bad = await db.coachDraft.create({ data: { coachId: coachU.id, instruction: "E2E", actions: JSON.stringify({ actions: [{ type: "assign_exercise", client: "Lena", participantId: marcusU.id, clientName: "Lena", exerciseRef: "custom", title: "E2E-ASSIST-NOT-MINE", instructions: "", dueOn: "" }], unclear: [] }) } });
+    const desmondU = await db.user.findUniqueOrThrow({ where: { email: "lena@demo.bothhands.app" } });
+    const bad = await db.coachDraft.create({ data: { coachId: coachU.id, instruction: "E2E", actions: JSON.stringify({ actions: [{ type: "assign_exercise", client: "Lena", participantId: desmondU.id, clientName: "Lena", exerciseRef: "custom", title: "E2E-ASSIST-NOT-MINE", instructions: "", dueOn: "" }], unclear: [] }) } });
     await cp.goto(`${BASE}/coach?draft=${bad.id}`);
     await Promise.all([cp.waitForURL(/done=0/), cp.click('button:has-text("Do these")')]);
     assert.equal(await db.assignedExercise.count({ where: { title: "E2E-ASSIST-NOT-MINE" } }), 0, "never for someone who isn't their client");

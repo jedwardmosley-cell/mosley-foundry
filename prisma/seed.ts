@@ -24,7 +24,7 @@ async function main() {
   const admin = await mk("admin@demo.bothhands.app", "Jordan Park (Demo Admin)", "ADMIN");
   const coach = await mk("coach@demo.bothhands.app", "Avery Lin (Demo Coach)", "COACH");
   const dana = await mk("dana@demo.bothhands.app", "Dana Reyes (Demo)", "PARTICIPANT");
-  const marcus = await mk("marcus@demo.bothhands.app", "Marcus Hill (Demo)", "PARTICIPANT", "ENTREPRENEURIAL", null);
+  const desmond = await mk("desmond@demo.bothhands.app", "Desmond Hale (Demo)", "PARTICIPANT", "ENTREPRENEURIAL", null);
   const others = await Promise.all([
     mk("priya@demo.bothhands.app", "Priya Natarajan (Demo)", "PARTICIPANT"),
     mk("owen@demo.bothhands.app", "Owen Brooks (Demo)", "PARTICIPANT"),
@@ -52,7 +52,7 @@ async function main() {
     });
   }
   for (const p of [dana, others[0], others[1]]) await db.coachAssignment.create({ data: { coachId: coach.id, participantId: p.id } });
-  await db.coachAssignment.create({ data: { coachId: coach.id, participantId: marcus.id } });
+  await db.coachAssignment.create({ data: { coachId: coach.id, participantId: desmond.id } });
 
   // ---- Dana: Leading Others, working Emotionally Anchored ----
   await db.profile.update({
@@ -111,10 +111,10 @@ async function main() {
   await db.coachingSession.create({ data: { coachId: coach.id, participantId: dana.id, scheduledAt: day(-11), agenda: "Debrief FORGE profile", commitments: "Start a 30-day cycle on E. Name an accountability partner.", coachNotes: "Coach-private note (demo)." } });
   await db.assignedExercise.create({ data: { coachId: coach.id, participantId: dana.id, exerciseRef: "custom", title: "The Trigger and the Practice", instructions: "Name the trigger precisely. Name one practice you can actually reach in the moment.", dueOn: day(5) } });
 
-  // ---- Marcus: entrepreneur, high R, low F and O. Shares nothing with the coach. ----
-  await db.assessment.create({ data: { userId: marcus.id, instrument: "FORGE_ENTREPRENEUR", f: 2, o: 2, r: 5, g: 4, e: 3, completedAt: day(-6) } });
-  await db.profile.update({ where: { userId: marcus.id }, data: { priorityPillar: "F", why: "So the neighborhood kids have a shop that teaches them a trade." } });
-  await db.journalEntry.create({ data: { userId: marcus.id, body: "PRIVATE DEMO JOURNAL (Marcus)." } });
+  // ---- Desmond: entrepreneur, high R, low F and O. Shares nothing with the coach. ----
+  await db.assessment.create({ data: { userId: desmond.id, instrument: "FORGE_ENTREPRENEUR", f: 2, o: 2, r: 5, g: 4, e: 3, completedAt: day(-6) } });
+  await db.profile.update({ where: { userId: desmond.id }, data: { priorityPillar: "F", why: "So the neighborhood kids have a shop that teaches them a trade." } });
+  await db.journalEntry.create({ data: { userId: desmond.id, body: "PRIVATE DEMO JOURNAL (Desmond)." } });
 
   // ---- Light activity for the rest of the cohort so aggregate reporting has data ----
   for (const [i, p] of others.entries()) {
