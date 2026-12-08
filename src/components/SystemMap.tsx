@@ -1,6 +1,6 @@
 /**
  * My system as a mind map: the client in the middle and four sections around them, like the first people map.
- * Who guides me (top), who walks with me (right), who I develop (bottom) and what I do (left).
+ * Who guides me (top), who rides with me (right), who I develop (bottom) and what I do (left).
  * Only what the client has added shows as a point; the sections are always labeled so the shape is clear.
  */
 export type MapKind = "routine" | "guide" | "partner" | "group" | "develop" | "learning";
@@ -19,7 +19,7 @@ const KIND_NAME: Record<MapKind, string> = { routine: "routine", learning: "lear
 /** The four sections: where each sits on the circle (degrees, 0 = right) and what goes in it. */
 const SECTIONS = [
   { title: "WHO GUIDES ME", at: -90, kinds: ["guide"] as MapKind[], more: "/road#people", add: "/road?role=MENTOR#people", open: "Add a mentor or coach" },
-  { title: "WHO WALKS WITH ME", at: 0, kinds: ["partner", "group"] as MapKind[], more: "/road#people", add: "/road?role=ACCOUNTABILITY_PARTNER#people", open: "Add a partner or group" },
+  { title: "WHO RIDES WITH ME", at: 0, kinds: ["partner", "group"] as MapKind[], more: "/road#people", add: "/road?role=ACCOUNTABILITY_PARTNER#people", open: "Add a partner or group" },
   { title: "WHO I DEVELOP", at: 90, kinds: ["develop"] as MapKind[], more: "/road#people", add: "/road?role=MENTEE#people", open: "Add someone I develop" },
   { title: "WHAT I DO", at: 180, kinds: ["routine", "learning"] as MapKind[], more: "/road#area-ROUTINES", add: "/road?open=ROUTINES", open: "Add a routine" },
 ];
@@ -73,7 +73,7 @@ export function SystemMap({ name, nodes }: { name: string; nodes: MapNode[] }) {
       <g fontSize="12" fontWeight={700} fill="rgb(var(--ink-mute))">
         <text x={cx} y={16} textAnchor="middle">Who guides me</text>
         <text x={cx} y={H - 8} textAnchor="middle">Who I develop</text>
-        <text transform={`translate(${W - 24} ${cy}) rotate(90)`} textAnchor="middle">Who walks with me</text>
+        <text transform={`translate(${W - 24} ${cy}) rotate(90)`} textAnchor="middle">Who rides with me</text>
         <text transform={`translate(24 ${cy}) rotate(-90)`} textAnchor="middle">What I do</text>
       </g>
     </svg>

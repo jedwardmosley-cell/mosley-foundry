@@ -5,7 +5,7 @@ const AREA_KIND: Record<string, MapKind> = { LEARNING: "learning", GROUPS: "grou
 
 /**
  * Everything the client has built around them, as points for the map: routines and learning (what I do)
- * and the people (who guides me, who walks with me, who I develop). Only what is really there shows.
+ * and the people (who guides me, who rides with me, who I develop). Only what is really there shows.
  * `base` is "" on the system page itself and "/road" anywhere else, so each point opens the right place.
  */
 export function systemMapNodes(
