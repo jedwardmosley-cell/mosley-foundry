@@ -343,6 +343,18 @@
 #mf .mf-forge h3 { margin-top: 10px; font-size: 19px; }
 #mf .mf-forge small { display: block; margin-top: 10px; font-family: var(--sans); font-size: 13px; line-height: 1.4; color: var(--slate, #5b6472); }
 #mf .mf-forge p { margin-top: 8px; font-size: 19px; font-style: italic; color: var(--navy, #1e2f4a); }
+#mf .mf-map li { position: relative; }
+#mf .mf-ch { all: unset; display: block; width: 100%; cursor: pointer; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+#mf .mf-ch:focus-visible { outline: 2px solid var(--brass, #a77b3b); outline-offset: 4px; border-radius: 2px; }
+#mf .mf-ch b::after { content: "+"; display: inline-block; margin-left: 8px; font-weight: 600; color: var(--brass-deep, #7e5b2a); transition: transform .2s; }
+#mf .mf-ch[aria-expanded="true"] b::after { transform: rotate(45deg); }
+#mf .mf-ch-tip { margin: 10px 0 0; padding: 14px 16px; background: #fff; border-left: 3px solid var(--brass, #a77b3b); border-radius: 4px; font-style: italic; font-size: 16px; line-height: 1.5; color: var(--ink, #1f2733); }
+#mf .mf-ch-hint { margin-top: 14px; }
+@media (hover: hover) {
+  #mf .mf-map li:hover .mf-ch-tip, #mf .mf-map li:focus-within .mf-ch-tip { display: block; }
+  #mf .mf-ch-tip { position: absolute; left: 0; top: calc(100% - 4px); width: 300px; margin: 0; z-index: 5; background: var(--navy, #1e2f4a); color: #f3eee6; border-left-color: var(--brass-light, #c9a46a); box-shadow: 0 14px 30px rgba(30,47,74,.25); }
+  #mf .mf-map li:nth-child(4n) .mf-ch-tip { left: auto; right: 0; }
+}
 #mf .mf-map { list-style: none; padding: 0; margin: 32px 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 20px; counter-reset: ch; }
 #mf .mf-map li { counter-increment: ch; border-top: 1px solid var(--line, #d8d6cf); padding: 14px 0 16px; }
 #mf .mf-map li::before { content: counter(ch); display: block; font-family: var(--sans); font-weight: 800; font-size: 13px; color: var(--brass-deep, #7e5b2a); }
@@ -433,15 +445,16 @@
       <h2 class="mf-h2">Ten chapters, one trip</h2>
       <p class="mf-lede">The first eight build the driver, one part of the vehicle at a time.</p>
       <ol class="mf-map">
-        <li><b>The Driver's Seat</b><span>Ownership and responsibility</span></li>
-        <li><b>The Vehicle Controls</b><span>Agency and discipline</span></li>
-        <li><b>The Dashboard</b><span>Pace and energy</span></li>
-        <li><b>The Center Console</b><span>Mindset and tone setting</span></li>
-        <li><b>Wheel Alignment</b><span>Balance and recalibration</span></li>
-        <li><b>Vehicle Type</b><span>Self-awareness</span></li>
-        <li><b>The Windshield</b><span>Vision and belief</span></li>
-        <li><b>The Mirrors</b><span>Reflection and learning</span></li>
+        <li><button type="button" class="mf-ch" aria-expanded="false" aria-controls="mf-ch1"><b>The Driver&#8217;s Seat</b><span>Ownership and responsibility</span></button><p class="mf-ch-tip" id="mf-ch1" hidden>&ldquo;Before the trip starts, get one thing straight: in your life, that seat is yours.&rdquo;</p></li>
+        <li><button type="button" class="mf-ch" aria-expanded="false" aria-controls="mf-ch2"><b>The Vehicle Controls</b><span>Agency and discipline</span></button><p class="mf-ch-tip" id="mf-ch2" hidden>&ldquo;The wheel sets direction, the gas makes you move, and the brake is your restraint. Every control matters, and not one of them is optional.&rdquo;</p></li>
+        <li><button type="button" class="mf-ch" aria-expanded="false" aria-controls="mf-ch3"><b>The Dashboard</b><span>Pace and energy</span></button><p class="mf-ch-tip" id="mf-ch3" hidden>&ldquo;The dashboard was never meant to be read after the breakdown. It was built to keep the breakdown from happening.&rdquo;</p></li>
+        <li><button type="button" class="mf-ch" aria-expanded="false" aria-controls="mf-ch4"><b>The Center Console</b><span>Mindset and tone setting</span></button><p class="mf-ch-tip" id="mf-ch4" hidden>&ldquo;You can&#8217;t control every road, every condition, or every situation you drive into, but you can control the climate you&#8217;re operating from.&rdquo;</p></li>
+        <li><button type="button" class="mf-ch" aria-expanded="false" aria-controls="mf-ch5"><b>Wheel Alignment</b><span>Balance and recalibration</span></button><p class="mf-ch-tip" id="mf-ch5" hidden>&ldquo;A vehicle out of alignment doesn&#8217;t stop. It keeps going, but it pulls to one side, burns through its tires faster than it should, and demands constant correction just to stay in the lane.&rdquo;</p></li>
+        <li><button type="button" class="mf-ch" aria-expanded="false" aria-controls="mf-ch6"><b>Vehicle Type</b><span>Self-awareness</span></button><p class="mf-ch-tip" id="mf-ch6" hidden>&ldquo;Every vehicle on the road was engineered for a purpose. Some are built for speed, some for endurance, and some for terrain that would wreck anything else.&rdquo;</p></li>
+        <li><button type="button" class="mf-ch" aria-expanded="false" aria-controls="mf-ch7"><b>The Windshield</b><span>Vision and belief</span></button><p class="mf-ch-tip" id="mf-ch7" hidden>&ldquo;Two leaders can face the identical situation and have completely different experiences of it. The road is the same for both of them. The lens is what differs.&rdquo;</p></li>
+        <li><button type="button" class="mf-ch" aria-expanded="false" aria-controls="mf-ch8"><b>The Mirrors</b><span>Reflection and learning</span></button><p class="mf-ch-tip" id="mf-ch8" hidden>&ldquo;Without them, you drive with partial awareness. You change lanes without full information, and you miss things that are closer than they appear.&rdquo;</p></li>
       </ol>
+      <p class="mf-small mf-ch-hint">Hover over or tap a chapter to read how it opens.</p>
       <p class="mf-lede" style="margin-top:28px">Chapter nine brings them together into five rules. Chapter ten turns the rules into a system you live by.</p>
       <ul class="mf-booktools" aria-label="Tools in every chapter">
         <li><b>Mile Markers</b><span>The research behind the lesson</span></li>
@@ -577,6 +590,7 @@
       </nav>
     </div>
   </footer>
+<script>(function(){var bs=document.querySelectorAll('#mf .mf-ch');bs.forEach(function(b){b.addEventListener('click',function(){var open=b.getAttribute('aria-expanded')==='true';bs.forEach(function(o){o.setAttribute('aria-expanded','false');document.getElementById(o.getAttribute('aria-controls')).hidden=true;});if(!open){b.setAttribute('aria-expanded','true');document.getElementById(b.getAttribute('aria-controls')).hidden=false;}});});})();</script>
 </div>
 
 <script>
