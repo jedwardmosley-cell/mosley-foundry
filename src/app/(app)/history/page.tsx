@@ -1,8 +1,10 @@
 import { requireUser } from "@/lib/auth";
+import Link from "next/link";
+import { positionWord } from "@/lib/distance";
 import { loadParticipant } from "@/lib/participant";
 import { db } from "@/lib/db";
 import { getContent } from "@/content";
-import { scoresFrom, total } from "@/lib/forge";
+import { scoresFrom } from "@/lib/forge";
 import { practiceSummary } from "@/lib/cycle";
 import { toggleEntryShared } from "@/app/actions/participant";
 import { DAY30_DECISIONS, CHECKIN_STATUS } from "@/content/program";
@@ -11,7 +13,7 @@ import { PILLAR_KEYS } from "@/content/types";
 import { PageHeader, Card, Privacy } from "@/components/ui";
 import { CHECKIN_IDENTITY } from "@/content/identity";
 
-export const metadata = { title: "History & Export" };
+export const metadata = { title: "History & export" };
 
 export default async function HistoryPage() {
   const u = await requireUser("PARTICIPANT");
@@ -34,38 +36,32 @@ export default async function HistoryPage() {
       {d.assessments.length > 0 && (
         <Card>
           <p className="eyebrow">FORGE readings</p>
-          <div className="mt-3 overflow-x-auto">
-            <table className="w-full text-[15px]">
-              <thead><tr className="text-left text-ink-mute text-xs"><th className="py-2 font-medium">Date</th>{PILLAR_KEYS.map((k) => <th key={k} className="font-medium text-center">{k}</th>)}<th className="font-medium text-right">Total</th></tr></thead>
-              <tbody>
-                {d.assessments.map((a, i) => {
-                  const s = scoresFrom(a);
-                  const prev = i > 0 ? scoresFrom(d.assessments[i - 1]) : null;
-                  return (
-                    <tr key={a.id} className="border-t border-line">
-                      <td className="py-2">{fmt(a.completedAt, { month: "short", day: "numeric", year: "numeric" })}</td>
-                      {PILLAR_KEYS.map((k) => <td key={k} className="text-center">{s[k]}{prev && s[k] !== prev[k] && <span className={`ml-1 text-xs ${s[k] > prev[k] ? "text-sage" : "text-clay"}`}>{s[k] > prev[k] ? "+" : ""}{s[k] - prev[k]}</span>}</td>)}
-                      <td className="text-right font-serif">{total(s)}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          {/* Each reading in words. Never numbers. */}
+          <ul className="mt-3 divide-y divide-line">
+            {d.assessments.map((a) => {
+              const s = scoresFrom(a);
+              return (
+                <li key={a.id} className="py-2.5">
+                  <Link href={`/assessment/${a.id}`} className="btn-link text-[15px]">{fmt(a.completedAt, { month: "short", day: "numeric", year: "numeric" })}</Link>
+                  <p className="mt-0.5 text-sm text-ink-soft">{PILLAR_KEYS.map((k) => `${k}: ${positionWord(s[k])}`).join(", ")}</p>
+                </li>
+              );
+            })}
+          </ul>
         </Card>
       )}
 
       {cycles.length > 0 && (
         <Card className="mt-5">
-          <p className="eyebrow">30-day cycles</p>
+          <p className="eyebrow">Past 30 days</p>
           <ul className="mt-3 space-y-3">
             {cycles.map((c) => {
               const s = practiceSummary(c.checkIns);
               return (
                 <li key={c.id} className="rounded-xl bg-paper p-3">
-                  <p className="font-medium">{pack.pillars.find((p) => p.key === c.pillar)?.name} · {fmt(c.startDate, { month: "short", day: "numeric", year: "numeric" })}</p>
+                  <p className="font-medium">{c.title || pack.pillars.find((p) => p.key === c.pillar)?.name || "My development opportunity"}, {fmt(c.startDate, { month: "short", day: "numeric", year: "numeric" })}{c.seasonMonth ? `, season month ${c.seasonMonth}` : ""}</p>
                   {c.focus && <p className="text-sm text-ink-soft">{c.focus}</p>}
-                  <p className="text-sm mt-1">{s.done} done · {s.partial} partial · {s.notYet} not yet · {c.status === "COMPLETED" ? DAY30_DECISIONS[c.decision as keyof typeof DAY30_DECISIONS] : c.status.toLowerCase()}</p>
+                  <p className="text-sm mt-1">{s.done} done, {s.partial} partial, {s.notYet} not yet, {c.status === "COMPLETED" ? DAY30_DECISIONS[c.decision as keyof typeof DAY30_DECISIONS] : c.status.toLowerCase()}</p>
                   {c.finalReview && <p className="mt-2 text-[15px]">{c.finalReview}</p>}
                 </li>
               );
@@ -81,7 +77,7 @@ export default async function HistoryPage() {
           {reflections.map((r) => (
             <li key={r.id} className="py-3">
               <div className="flex items-center justify-between gap-3">
-                <span className="text-sm font-medium">{fmt(r.date, { weekday: "short", month: "short", day: "numeric" })} · {CHECKIN_STATUS[r.status as keyof typeof CHECKIN_STATUS]}</span>
+                <span className="text-sm font-medium">{fmt(r.date, { weekday: "short", month: "short", day: "numeric" })}, {CHECKIN_STATUS[r.status as keyof typeof CHECKIN_STATUS]}</span>
                 <span className="flex items-center gap-3">
                   <Privacy shared={r.shared} />
                   {hasCoach && (

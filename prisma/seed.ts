@@ -60,14 +60,16 @@ async function main() {
     data: {
       priorityPillar: "E",
       eqiEnabled: true,
-      destination: "I am a manager my team brings bad news to early, because they know I stay calm and help them fix it.",
-      lineO: "I am a leader who notices when my voice gets sharp, and what it does to the room.",
-      lineG: "I am a developing leader who can hear a challenge without needing to win it.",
-      lineE: "I am becoming a leader who chooses my response instead of reacting.",
-      why: "I am a leader who believes the people on my team deserve a boss who makes hard days easier.",
-      forgeStatement: "I am a leader who settles the room instead of heating it. I am driving toward a team that raises problems early. I am building one practice: when a decision of mine gets challenged, I pause, ask one question, and answer second. I read this every Monday and my accountability partner checks on it every other Friday.",
+      destination: "I am a manager my team trusts with bad news.",
+      lineO: "I am a leader who cares how my people are doing as much as what they get done.",
+      lineG: "I am still learning to lead, and I am fine saying so.",
+      lineE: "I am the calm one in the room, even when my decision gets challenged.",
+      why: "I am the boss who makes hard days easier for the people on my team.",
+      forgeStatement: "I am a manager my team trusts with bad news. I care how my people are doing as much as what they get done. I am still learning to lead, and I am fine saying so. On hard days I am the calm one in the room.",
     },
   });
+  // Her seat, how big a turn, and My statement, so the Driver's Seat is done.
+  await db.identityProfile.create({ data: { userId: dana.id, role: "manager", level: "ROLE", becoming: "I am a manager my team trusts with bad news. I care how my people are doing as much as what they get done. I am still learning to lead, and I am fine saying so. On hard days I am the calm one in the room.", versionStartedAt: day(-20) } });
   await db.assessment.create({ data: { userId: dana.id, instrument: "FORGE_PERSONAL", f: 4, o: 3, r: 4, g: 3, e: 2, revisedE: 2, revisedO: 3, completedAt: day(-20), reflections: JSON.stringify({ E: "When a peer questions my numbers in front of my director, I get sharp and defend instead of listen." }) } });
   await db.developmentGoal.createMany({ data: [
     { userId: dana.id, pillar: "E", isPriority: true, whereNow: "Sharp and defensive when challenged in meetings", whereWant: "Curious first, answer second", oneMove: "Pause and ask one question before I respond to a challenge" },
@@ -82,13 +84,15 @@ async function main() {
     { userId: dana.id, area: "LEADERSHIP", title: "Team commitments board: owner, date, follow-up", cadence: "WEEKLY", when: "Tuesday stand-up" },
     { userId: dana.id, area: "REVIEW", title: "Quarterly destination check", cadence: "QUARTERLY" },
   ] });
-  const r1 = await db.relationship.create({ data: { ownerId: dana.id, name: "Keisha Grant", role: "ACCOUNTABILITY_PARTNER", purpose: "Checks my pause practice and my FORGE Statement", cadenceDays: 14, nextCheckIn: day(4) } });
+  const r1 = await db.relationship.create({ data: { ownerId: dana.id, name: "Keisha Grant", role: "ACCOUNTABILITY_PARTNER", purpose: "Checks my pause practice and my FORGE statement", cadenceDays: 14, nextCheckIn: day(4) } });
   await db.relationship.create({ data: { ownerId: dana.id, name: "Ruth Alvarez", role: "MENTOR", purpose: "Former VP. Tells me the truth about the road ahead", cadenceDays: 30, nextCheckIn: day(-3) } });
   await db.relationship.create({ data: { ownerId: dana.id, name: "Reggie Shaw", role: "DIRECT_REPORT", purpose: "Developing him into a team lead", cadenceDays: 7, nextCheckIn: day(2) } });
   await db.relationship.create({ data: { ownerId: dana.id, name: "Thursday leaders circle", role: "GROUP", purpose: "Peer group of new managers", cadenceDays: 7, nextCheckIn: day(1) } });
   await db.relationshipCheckIn.create({ data: { relationshipId: r1.id, occurredOn: day(-10), happened: true, lessons: "I paused twice this week and the meeting went differently both times.", agreedActions: "Try the pause with my director, not just peers." } });
 
-  const cycle = await db.developmentCycle.create({ data: { userId: dana.id, template: "NIRS_30", pillar: "E", focus: "Pausing before I answer when a decision gets challenged", startDate: (() => { const d = day(-9); d.setHours(0, 0, 0, 0); return d; })(), weekNotes: JSON.stringify({ 1: "It shows up most with peers in front of my director. My jaw tightens first." }), weekStatus: JSON.stringify({ 1: "DONE" }) } });
+  const danaStart = await db.assessment.findFirstOrThrow({ where: { userId: dana.id } });
+  const season = await db.season.create({ data: { userId: dana.id, startAssessmentId: danaStart.id, startStatement: "I am a manager my team trusts with bad news.", startedAt: day(-9) } });
+  const cycle = await db.developmentCycle.create({ data: { userId: dana.id, seasonId: season.id, seasonMonth: 1, template: "NIRS_30", pillar: "E", focus: "Pausing before I answer when a decision gets challenged", startDate: (() => { const d = day(-9); d.setHours(0, 0, 0, 0); return d; })(), role: "manager", situation: "When a peer questions my numbers in front of my director", feeling: "Heat in my chest, my jaw tightens", oldResponse: "I defend right away and get sharp", newResponse: "Pause, take one breath, and ask one question first", gap: "Needing to look like I already have the answer", plan: "When a peer questions my numbers in front of my director and I feel the heat in my chest, I will pause, take one breath, and ask one question before I answer.", partnerId: r1.id, setupDoneAt: day(-9), sharedLog: JSON.stringify([{ at: day(-9).toISOString(), to: r1.id, kind: "plan" }]), weekNotes: JSON.stringify({ 1: "It shows up most with peers in front of my director. My jaw tightens first." }), weekStatus: JSON.stringify({ 1: "DONE" }) } });
   const pattern = ["DONE", "DONE", "PARTIAL", "DONE", "NOT_YET", "DONE", "PARTIAL", "DONE", "DONE"];
   for (let i = 0; i < pattern.length; i++) {
     await db.dailyCheckIn.create({ data: {

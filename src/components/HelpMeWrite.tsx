@@ -2,7 +2,7 @@
 import { useRef, useState, useTransition } from "react";
 import { draftWithAI, type DraftKind } from "@/app/actions/ai";
 
-/** Asks the AI Companion for a first draft from the participant's own records. Never saves on its own. */
+/** Asks the AI companion for a first draft from the participant's own records. Never saves on its own. */
 export function HelpMeWrite({ kind, target, strip = "" }: { kind: DraftKind; target: string; strip?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [pending, start] = useTransition();
@@ -22,10 +22,10 @@ export function HelpMeWrite({ kind, target, strip = "" }: { kind: DraftKind; tar
   return (
     <span ref={ref} className="inline-flex flex-col">
       <button type="button" onClick={run} disabled={pending} className="text-sm btn-link text-left">
-        {pending ? "Drafting..." : "Help me write this"}
+        <span aria-hidden className="mr-1">✦</span>{pending ? "Writing..." : "Help me with this"}
       </button>
-      {error && <span role="alert" className="text-xs text-clay mt-1">{error}</span>}
-      {!error && <span className="text-[11px] text-ink-mute">A starting draft from what you have recorded. Edit it until it is true, then save.</span>}
+      {error && <span role="alert" className="text-xs text-alert mt-1">{error}</span>}
+      {!error && <span className="text-[11px] text-ink-mute">A starting point from what you have recorded. Edit it until it is true, then save.</span>}
     </span>
   );
 }

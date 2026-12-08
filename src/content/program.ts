@@ -33,11 +33,11 @@ export const PATHWAYS = {
 } as const;
 export type PathwayKey = keyof typeof PATHWAYS;
 
-/** The ten Blueprint areas from the brief, each tied to the Design Inventory label in Ch. 10 where one exists. */
+/** The ten Vehicle Controls areas from the brief, each tied to the Design Inventory label in Ch. 10 where one exists. */
 export const BLUEPRINT_AREAS = [
   { key: "ROUTINES", label: "Personal commitments and routines", inventory: "Daily", hint: "What happens before the world starts making demands?" },
   { key: "WEEKLY", label: "Weekly planning and reflection", inventory: "Weekly", hint: "One appointment to decide what matters, one to look back." },
-  { key: "ACCOUNTABILITY", label: "Named accountability partners", inventory: null, hint: "When you don't do what you said, who finds out?" },
+  { key: "ACCOUNTABILITY", label: "Named accountability partners", inventory: null, hint: "Who knows what you said you'd do, checks on you and tells you the truth?" },
   { key: "MENTORING", label: "Mentors and coaching relationships", inventory: "Your mentor", hint: "Someone further up the road, and someone on the road with you now." },
   { key: "MENTEES", label: "Mentees and people I develop", inventory: "Your mentee", hint: "Somebody coming up behind you that you're pouring into." },
   { key: "GROUPS", label: "Growth-oriented groups and communities", inventory: "Your groups", hint: "People pointed toward growth instead of just relief." },
@@ -83,7 +83,7 @@ export const SEGMENTS: {
     title: "Knowing Yourself as a Leader",
     summary: "Use EQ-i 2.0 assessment insights to understand emotional reactions, behavior under pressure, and the impact on others.",
     pillars: ["E", "G"],
-    practice: { status: "draft", text: "Pick one development priority from your debrief. Name the situation where it shows up and one small practice you can use in that moment." },
+    practice: { status: "draft", text: "Pick one thing to work on from your debrief. Name the situation where it shows up and one small practice you can use in that moment." },
     commitmentArea: "ROUTINES",
   },
   {
@@ -147,10 +147,10 @@ export type CycleWeek = { week: number; phase: string; work: string; status: Con
  *          weekly work below is the brief's description and is marked "brief".
  */
 export const NIRS_WEEKS: CycleWeek[] = [
-  { week: 1, phase: "Name It", work: "Recognize patterns, triggers, behaviors, and consequences.", status: "brief" },
-  { week: 2, phase: "Interrupt It", work: "Identify moments when habitual responses can be interrupted.", status: "brief" },
-  { week: 3, phase: "Replace It", work: "Practice new behaviors and seek feedback.", status: "brief" },
-  { week: 4, phase: "Sustain It", work: "Establish routines, relationships, and structures that reinforce the desired behavior.", status: "brief" },
+  { week: 1, phase: "Set it up", work: "Name the opportunity, write the plan, and share it with the person who checks on you.", status: "brief" },
+  { week: 2, phase: "Get it going", work: "Do what you said. Notice whether it is happening.", status: "brief" },
+  { week: 3, phase: "Clear the way", work: "Work on what gets in the way. Ask for feedback.", status: "brief" },
+  { week: 4, phase: "Make it last", work: "Set the routines, relationships and structures that keep it going after day 30.", status: "brief" },
 ];
 
 export const CHECKIN_STATUS = {
@@ -163,5 +163,25 @@ export type CheckInStatus = keyof typeof CHECKIN_STATUS;
 export const DAY30_DECISIONS = {
   CONTINUE_ALONE: "Keep doing this work on my own",
   GO_FURTHER: "Go further, with coaching or a group",
-  NEW_CYCLE: "Start a new cycle on another pillar",
+  NEW_CYCLE: "Start new 30 days on another rule",
+  // Inside a 90-day season (build-team wording, draft)
+  NEXT_SAME: "Next month: go deeper on the same rule",
+  NEXT_OTHER: "Next month: work on another rule",
+  END_SEASON: "End the season here and review it",
+  SEASON_REVIEW: "Finish the season and review it",
+} as const;
+export type Day30Decision = keyof typeof DAY30_DECISIONS;
+/** The day 30 choices shown outside a season, in months 1 and 2 of a season, and in month 3. */
+export const DAY30_CHOICES = {
+  none: ["CONTINUE_ALONE", "GO_FURTHER", "NEW_CYCLE"],
+  midSeason: ["NEXT_SAME", "NEXT_OTHER", "END_SEASON"],
+  lastMonth: ["SEASON_REVIEW"],
+} as const satisfies Record<string, readonly Day30Decision[]>;
+
+/** Seasons: three 30-day cycles, about 90 days. Build-team wording, DRAFT FOR AUTHOR REVIEW. */
+export const SEASON_LENGTH = 3;
+export const SEASON_DECISIONS = {
+  NEW_SEASON: "Start a new season",
+  KEEP_GOING: "Keep going on my own, one month at a time",
+  PAUSE: "Take a break and come back later",
 } as const;

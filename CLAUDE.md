@@ -1,0 +1,90 @@
+# Both Hands on the Wheel
+
+A coaching app by Mosley Foundry, built on the author's book (FORGE plus Discipline by Design).
+A faith edition, The Road to Renewal, runs on the same code with different names and colors.
+
+Read this before changing anything. It records what the author has decided.
+
+## How the author works
+
+- **Merge only when the author says "Merge".** Open a pull request, report, and wait.
+- **No one-off patches.** The author asked for cohesive changes. If a request touches a term or a
+  pattern used across the app, change it everywhere in one pass, or ask first.
+- **Report in plain language.** The author reads on a phone and is not a developer. Lead with what
+  changed for the person using the app. Say what was tested and what was not.
+- **Wording the build team writes is a draft.** Mark it as a draft in Content review
+  (`src/content/review.ts`) and say so in the report. The author approves wording.
+- **Never ask for tokens or passwords in chat.** Never lose client data. Schema changes must be additive.
+
+## Writing rules (checked by `tests/style.test.ts`)
+
+- **No em dashes, anywhere.** Not in the app, not in replies, not in commit messages.
+- **Banned words:** steady, drift, rhythm, navigate, resonate, lean into, under pressure, accumulate,
+  compound, holds, held, actually, honestly, genuinely, nobody, everybody.
+- **No "X, not Y" contrasts.** Write two sentences.
+- **Statements are claimed as true today, never wished for.** No "want to", "will", "someday",
+  "becoming", "hope", "trying to". See `ASPIRATION` in `src/content/identityExamples.ts`.
+- **They/them** for anyone whose pronouns are not stated.
+- **Calm, never gamified.** No streaks, points, badges or scores. Where I am shows words, never numbers.
+- **Never call the assessment validated or scientific.**
+- **The book's text is never committed.** `src/content/licensed` is gitignored.
+
+## The app is one plan, in five parts
+
+Plain names lead. The book's chapter name is a small subtitle. Names live in `src/content/names.ts`.
+
+| Part | Plain name | Book name | Page |
+|---|---|---|---|
+| 1 | Who I am | The Driver's Seat | `/identity` |
+| 2 | Where I am | The Rules of the Road | `/assessment` |
+| 3 | My development opportunity | The Windshield | `/focus`, `/cycle/new`, `/cycle/setup`, `/cycle` |
+| 4 | My system | The Vehicle Controls | `/road` |
+| 5 | My progress | | Today `/dashboard`, My week `/reflect` |
+
+- **My plan** (`/plan`) shows all five on one page, prints, and has a "Copy for my AI" prompt.
+- **Today** (`/dashboard`) is the day's agenda: the check-in, routines for this weekday, people
+  who are due, the weekly look back, and the diagram of the system with open seats.
+- **Tools** sit off the main path: Set the Tone, The Glove Box, Help me with this, journal, library, feedback.
+
+## Decisions already made
+
+- **FORGE has five rules.** Each gets a **FORGE statement** (never called a "line"), a few sentences long,
+  with a starter that fits the rule (`src/content/forgeLines.ts`):
+  F "I am", O "I know I'm on course when", R "This matters to me because",
+  G "To close the gap, I am learning to", E "When it gets hard, I".
+- **My statement** is the one "I am" paragraph that pulls the five together. The daily check-in asks about
+  it as a whole. The five are measured in Where I am, at the start and at day 30.
+- **FORGE is a sequence.** Vision first (F and O), then the why (R), then the gap (G), with E keeping it together.
+- **A development opportunity is something done differently, on purpose, for 30 days.** One at a time.
+  Four questions for any opportunity (`PLAN_STEPS` in `src/content/weekOne.ts`): what day 30 looks like,
+  what I'll do differently and when, what gets in the way, what I'll do then. Then who knows the plan.
+  Opportunities started with the earlier five questions (`SETUP_STEPS`) finish with them.
+- **Weeks:** Set it up, Get it going, Clear the way, Make it last.
+- **The accountability partner** knows your plan, checks on you, tells you the truth and notices the wins.
+  Never reduce them to "who finds out when you fail".
+- **My system has two halves:** My routines (The Vehicle Controls, the fixed scheduled things) and
+  My people. The last row of My routines, folded like the areas, is **Habits I'm stopping**
+  (in The Road to Renewal, **What I'm fasting from**; Both Hands never says "fast"). It is private: it reaches a coach only
+  through its own share, and never the AI, the calendar, My plan or the map. Daily answer Kept it / Slipped, no counts.
+  There is no limit per kind of person. The app does not use the word "council".
+  The Center Console is a part of the car in the book. It is never a name for the people.
+  It is the book name under Set the Tone.
+- **Terms the author may still change:** "development opportunity" and the page name "My plan".
+  The author is weighing "development plan" against coaching-market language.
+
+## Open items
+
+- Drafts waiting for the author in Content review: the four questions, the week names, ideas by seat,
+  the rewritten FORGE examples, the reworded O and G questions, the "said upfront" box, the AI prompt.
+- Not set up yet: outgoing email, two-step sign-in, a database backup check, the Renewal Amazon link,
+  a pilot start date. The author planned to make the repository private.
+
+## Working on the code
+
+- Next.js App Router with server actions, Prisma with Postgres, Tailwind with CSS variable tokens.
+- The schema is pushed at build (`prisma db push`), so changes must be additive.
+- Unit tests: `npm run db:reset && npm test`.
+- End to end (needs a production build and a running server on port 3000):
+  `npm run build`, start the app, `npm run db:reset`, then `BASE_URL=http://localhost:3000 npm run test:e2e`.
+  It walks 42 checks and its selectors use on-screen wording, so wording changes usually need test updates.
+- Work on a branch and open a pull request against `main`. Squash merge, only on "Merge".

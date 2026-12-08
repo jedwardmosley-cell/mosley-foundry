@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 function Row({ ok, label, hint }: { ok: boolean; label: string; hint?: string }) {
   return (
     <li className="flex items-start gap-3 py-2">
-      <span className={`mt-0.5 h-5 w-5 shrink-0 rounded-full text-[11px] flex items-center justify-center ${ok ? "bg-sage text-white" : "border border-clay text-clay"}`}>{ok ? "✓" : "!"}</span>
+      <span className={`mt-0.5 h-5 w-5 shrink-0 rounded-full text-[11px] flex items-center justify-center ${ok ? "bg-navy text-white" : "border border-alert text-alert"}`}>{ok ? "✓" : "!"}</span>
       <span><span className="text-[15px]">{label}</span>{hint && <span className="block text-xs text-ink-mute">{hint}</span>}</span>
     </li>
   );
@@ -23,7 +23,9 @@ export default async function SetupPage() {
   } catch {
     dbOk = false;
   }
-  const content = dbOk ? (await getContent()).pack.kind === "licensed" : false;
+  const content = dbOk ? (await getContent("BOTH_HANDS")).pack.kind === "licensed" : false;
+  // The Road to Renewal's book is its own upload; this line says whether it's in.
+  const renewal = dbOk ? (await getContent("RENEWAL")).pack.edition === "RENEWAL" : false;
   const ai = Boolean(process.env.ANTHROPIC_API_KEY);
 
   return (
@@ -35,7 +37,8 @@ export default async function SetupPage() {
         <Row ok={tokenSet} label="Setup token configured" hint={tokenSet ? undefined : "Add SETUP_TOKEN (16+ characters) in your hosting settings, then redeploy."} />
         <Row ok={hasAdmin} label="Administrator account created" />
         <Row ok={content} label="Licensed content pack installed" hint={content ? undefined : "Until then the app shows a draft placeholder assessment."} />
-        <Row ok={ai} label="AI Companion key configured" hint={ai ? undefined : "Optional. Add ANTHROPIC_API_KEY to turn on the companion."} />
+        <Row ok={renewal} label="The Road to Renewal book installed" hint={renewal ? undefined : "Upload pack-renewal.json below. Until then, Renewal readers see the Both Hands text."} />
+        <Row ok={ai} label="Help me with this key configured" hint={ai ? undefined : "Optional. Add ANTHROPIC_API_KEY to turn on the companion."} />
       </ul>
 
       {dbOk && tokenSet && !hasAdmin && (
@@ -48,7 +51,7 @@ export default async function SetupPage() {
       {dbOk && tokenSet && (
         <section className="card mt-6">
           <h2 className="h2">{hasAdmin ? "Content pack" : "2. Install the content pack"}</h2>
-          <p className="text-sm muted mt-1 mb-4">Upload the two files you received. They are stored in your private database, never in the public code repository. Uploading again replaces them.</p>
+          <p className="text-sm muted mt-1 mb-4">Upload the files you received. You can upload one at a time. They are stored in your private database, never in the public code repository. Uploading again replaces them.</p>
           <ContentForm />
         </section>
       )}

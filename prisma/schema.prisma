@@ -7,8 +7,8 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url       = env("DATABASE_URL")          // pooled connection used by the app
+  provider  = "postgresql"
+  url       = env("DATABASE_URL") // pooled connection used by the app
   directUrl = env("DATABASE_URL_UNPOOLED") // direct connection used to create tables
 }
 
@@ -24,46 +24,67 @@ model Organization {
 }
 
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  name         String
-  passwordHash String
-  role         String   @default("PARTICIPANT") // enum: PARTICIPANT | COACH | ADMIN
-  mustChangePassword Boolean @default(false) // set when an account is created with a temporary password
+  id                 String        @id @default(cuid())
+  email              String        @unique
+  name               String
+  passwordHash       String
+  role               String        @default("PARTICIPANT") // enum: PARTICIPANT | COACH | ADMIN
+  mustChangePassword Boolean       @default(false) // set when an account is created with a temporary password
   passwordResetAt    DateTime? // when a coach last reset this password; shown to the person at next sign-in
-  passwordResetBy    String?   // name of the coach who reset it
-  alsoCoach    Boolean  @default(false) // an administrator who also coaches; coach access rules still apply
-  orgId        String?
-  org          Organization? @relation(fields: [orgId], references: [id])
-  isDemo       Boolean  @default(false)
-  createdAt    DateTime @default(now())
+  passwordResetBy    String? // name of the coach who reset it
+  alsoCoach          Boolean       @default(false) // an administrator who also coaches; coach access rules still apply
+  orgId              String?
+  org                Organization? @relation(fields: [orgId], references: [id])
+  isDemo             Boolean       @default(false)
+  // Sign-up needs an administrator's approval. Accounts a coach adds, an admin enrolls, or a partner
+  // creates from a client's invitation are ACTIVE straight away. Only ACTIVE accounts can sign in.
+  status             String        @default("ACTIVE") // enum: ACTIVE | PENDING | DECLINED | DISABLED
+  approvedAt         DateTime?
+  approvedBy         String? // name of the administrator who approved, declined, turned off or turned on the account
+  createdAt          DateTime      @default(now())
+  timezone           String        @default("") // IANA name from the browser, for coaches and administrators. A client's is on Profile.
+  edition            String        @default("BOTH_HANDS") // enum: BOTH_HANDS | RENEWAL. Which book the app is built on for this person; set by an access code.
+  calendarToken      String? // a coach's private calendar link (looked up with findFirst; no unique constraint). A client's is on Profile. Null means off.
 
-  sessions          Session[]
-  profile           Profile?
-  assessments       Assessment[]
-  goals             DevelopmentGoal[]
-  commitments       Commitment[]
-  relationships     Relationship[]       @relation("RelOwner")
-  linkedRelations   Relationship[]       @relation("RelLinked")
-  cycles            DevelopmentCycle[]
-  checkIns          DailyCheckIn[]
-  weeklyReflections WeeklyReflection[]
-  journal           JournalEntry[]
-  sharesGiven       ShareGrant[]         @relation("ShareOwner")
-  sharesReceived    ShareGrant[]         @relation("ShareGrantee")
-  coaching          CoachAssignment[]    @relation("AssignParticipant")
-  coachOf           CoachAssignment[]    @relation("AssignCoach")
-  cohortMemberships CohortMember[]
-  attendance        Attendance[]
-  eqiPriorities     EqiPriority[]
-  identity          IdentityProfile?
-  identityHistory   IdentityHistory[]
-  conversations     AiConversation[]
-  exercisesAssigned AssignedExercise[]   @relation("ExerciseParticipant")
-  exercisesGiven    AssignedExercise[]   @relation("ExerciseCoach")
-  coachingSessionsAsCoach       CoachingSession[] @relation("SessionCoach")
-  coachingSessionsAsParticipant CoachingSession[] @relation("SessionParticipant")
-  auditEvents       AuditEvent[]         @relation("AuditActor")
+  sessions                      Session[]
+  distanceRuns                  DistanceRun[]
+  profile                       Profile?
+  assessments                   Assessment[]
+  goals                         DevelopmentGoal[]
+  commitments                   Commitment[]
+  routineLogs                   RoutineLog[]
+  fasts                         Fast[]
+  fastLogs                      FastLog[]
+  relationships                 Relationship[]       @relation("RelOwner")
+  linkedRelations               Relationship[]       @relation("RelLinked")
+  cycles                        DevelopmentCycle[]
+  seasons                       Season[]
+  resetTokens                   PasswordResetToken[]
+  checkIns                      DailyCheckIn[]
+  weeklyReflections             WeeklyReflection[]
+  journal                       JournalEntry[]
+  toneEntries                   ToneEntry[]
+  toneLines                     ToneLine[]
+  sharesGiven                   ShareGrant[]         @relation("ShareOwner")
+  sharesReceived                ShareGrant[]         @relation("ShareGrantee")
+  coaching                      CoachAssignment[]    @relation("AssignParticipant")
+  coachOf                       CoachAssignment[]    @relation("AssignCoach")
+  cohortMemberships             CohortMember[]
+  attendance                    Attendance[]
+  eqiPriorities                 EqiPriority[]
+  identity                      IdentityProfile?
+  identityHistory               IdentityHistory[]
+  conversations                 AiConversation[]
+  exercisesAssigned             AssignedExercise[]   @relation("ExerciseParticipant")
+  exercisesGiven                AssignedExercise[]   @relation("ExerciseCoach")
+  coachingSessionsAsCoach       CoachingSession[]    @relation("SessionCoach")
+  coachingSessionsAsParticipant CoachingSession[]    @relation("SessionParticipant")
+  coachBriefsAsCoach            CoachBrief[]         @relation("BriefCoach")
+  coachBriefsAsParticipant      CoachBrief[]         @relation("BriefParticipant")
+  coachDrafts                   CoachDraft[]         @relation("DraftCoach")
+  cohortBriefs                  CohortBrief[]        @relation("CohortBriefCoach")
+  auditEvents                   AuditEvent[]         @relation("AuditActor")
+  feedback                      Feedback[]
 }
 
 model Session {
@@ -78,57 +99,67 @@ model Session {
 // ---------- Personal development profile ----------
 
 model Profile {
-  userId          String   @id
-  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  pathway         String   @default("PERSONAL") // enum: PERSONAL | LEADING_OTHERS | ENTREPRENEURIAL
-  destination     String   @default("")         // F line: "I am ..." (where I am going). Was the Destination Paragraph.
-  lineO           String   @default("")         // O line: "I notice ..."
-  why             String   @default("")         // R line: why I am going there. Was the Why Sentence.
-  lineG           String   @default("")         // G line: "I practice ..."
-  lineE           String   @default("")         // E line: "When ..., I ..." (how I respond)
-  forgeStatement  String   @default("")
-  priorityPillar  String?                       // enum: F | O | R | G | E
-  reminderTime    String   @default("07:30")
-  reminderDays    String   @default("1,2,3,4,5")
-  remindersOn     Boolean  @default(false)
-  aiEnabled       Boolean  @default(true)
-  aiRetentionDays Int      @default(90)
-  eqiEnabled      Boolean  @default(false) // participant opted in to the EQ-i layer
-  onboardedAt     DateTime?
-  updatedAt       DateTime @updatedAt
+  userId           String    @id
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pathway          String    @default("PERSONAL") // enum: PERSONAL | LEADING_OTHERS | ENTREPRENEURIAL
+  destination      String    @default("") // F: I am statement (who I am becoming). Was the Destination Paragraph.
+  lineO            String    @default("") // O: I am statement (what someone with my identity pays attention to)
+  why              String    @default("") // R: I am statement (what makes it meaningful). Was the Why Sentence.
+  lineG            String    @default("") // G: I am statement (who I am at my limits)
+  lineE            String    @default("") // E: I am statement (who I am when emotions run high)
+  forgeStatement   String    @default("")
+  priorityPillar   String? // enum: F | O | R | G | E
+  reminderTime     String    @default("07:30")
+  reminderDays     String    @default("1,2,3,4,5")
+  remindersOn      Boolean   @default(false)
+  reminderBy       String    @default("EMAIL") // enum: EMAIL | CALENDAR | BOTH. How the daily check-in reminder arrives.
+  timezone         String    @default("") // IANA name from the client's browser, e.g. America/New_York. Email reminders wait until it is known.
+  lastReminderOn   String    @default("") // YYYY-MM-DD in the client's day: the last day a reminder email went out, so one day never gets two
+  weeklyOn         Boolean   @default(true) // the weekly plan email. On unless the client turns it off.
+  weeklySlot       String    @default("SUN_PM") // enum: SUN_PM (Sunday 6 pm) | MON_AM (Monday 7 am), the client's local time
+  lastWeeklyOn     String    @default("") // YYYY-MM-DD in the client's day: the last weekly email, so one week never gets two
+  calendarToken    String? // the private calendar link (looked up with findFirst; no unique constraint, so the production build needs no data-loss flag). Null means the link is off.
+  aiEnabled        Boolean   @default(true)
+  // Set the Tone: also look for patterns in what the client writes in check-ins and weekly look backs. Off unless they turn it on.
+  toneReadsWriting Boolean   @default(false)
+  toneAuditAt      DateTime? // Set the Tone: when the client started their three-day language audit, or null if never
+  aiRetentionDays  Int       @default(90)
+  eqiEnabled       Boolean   @default(false) // participant opted in to the EQ-i layer
+  onboardedAt      DateTime?
+  updatedAt        DateTime  @updatedAt
 }
 
 model Assessment {
-  id          String   @id @default(cuid())
-  userId      String
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  instrument  String   // enum: FORGE_PERSONAL | FORGE_ENTREPRENEUR | FORGE_DRAFT
-  f           Int
-  o           Int
-  r           Int
-  g           Int
-  e           Int
-  revisedF    Int?
-  revisedO    Int?
-  revisedR    Int?
-  revisedG    Int?
-  revisedE    Int?
-  reflections String   @default("{}") // JSON: { F: "...", O: "..." }
-  oneWords    String   @default("{}") // JSON: one word per pillar
-  isSecondOpinion Boolean @default(false) // future: rating from an invited observer
-  completedAt DateTime @default(now())
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  instrument      String // enum: FORGE_PERSONAL | FORGE_ENTREPRENEUR | FORGE_DRAFT
+  f               Int
+  o               Int
+  r               Int
+  g               Int
+  e               Int
+  revisedF        Int?
+  revisedO        Int?
+  revisedR        Int?
+  revisedG        Int?
+  revisedE        Int?
+  reflections     String   @default("{}") // JSON: { F: "...", O: "..." }
+  oneWords        String   @default("{}") // JSON: one word per pillar
+  isSecondOpinion Boolean  @default(false) // future: rating from an invited observer
+  completedAt     DateTime @default(now())
 }
 
 model DevelopmentGoal {
   id         String   @id @default(cuid())
   userId     String
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  pillar     String   // enum: F | O | R | G | E
+  pillar     String // enum: F | O | R | G | E
   whereNow   String   @default("")
   whereWant  String   @default("")
   oneMove    String   @default("")
   isPriority Boolean  @default(false)
-  segmentKey String?  // links a goal to a Leading Others segment
+  segmentKey String? // links a goal to a Leading Others segment
   status     String   @default("ACTIVE") // enum: ACTIVE | ACHIEVED | PAUSED
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
@@ -136,102 +167,180 @@ model DevelopmentGoal {
 
 // Discipline by Design Blueprint items (routines, learning, leadership responsibilities...)
 model Commitment {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  area      String // enum: see BLUEPRINT_AREAS in src/content/program.ts
+  title     String
+  detail    String    @default("")
+  cadence   String    @default("WEEKLY") // enum: DAILY | WEEKLY | MONTHLY | QUARTERLY | ONCE
+  when      String    @default("") // e.g. "Sunday 7:00 pm", "Before 7 am"
+  days      String    @default("") // 0-6 comma list (0 = Sunday). Empty: read from "when" for older entries.
+  time      String    @default("") // HH:MM, the client's local time. Empty: read from "when" for older entries.
+  startsOn  DateTime?
+  active    Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  logs      RoutineLog[]
+}
+
+// What the client said about a routine on the day: did it, or didn't. No row means no answer.
+model RoutineLog {
+  id           String     @id @default(cuid())
+  userId       String
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  commitmentId String
+  commitment   Commitment @relation(fields: [commitmentId], references: [id], onDelete: Cascade)
+  date         String // YYYY-MM-DD in the participant's day
+  did          Boolean
+  createdAt    DateTime   @default(now())
+
+  @@unique([commitmentId, date])
+  @@index([userId, date])
+}
+
+// Something the client has decided to stop, for a set time or for good ("What I'm stopping"; in the Renewal edition, a fast).
+// Private: it reaches a coach only through its own FASTING share, and never the AI, the calendar, My plan or the map.
+model Fast {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  startsOn  String // YYYY-MM-DD in the participant's day
+  endsOn    String    @default("") // YYYY-MM-DD, optional: the last day of the fast
+  endedOn   String    @default("") // YYYY-MM-DD, set when the client ends it early
+  createdAt DateTime  @default(now())
+  logs      FastLog[]
+
+  @@index([userId])
+}
+
+// The day's answer for a fast: kept it, or slipped. No row means no answer.
+model FastLog {
   id        String   @id @default(cuid())
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  area      String   // enum: see BLUEPRINT_AREAS in src/content/program.ts
-  title     String
-  detail    String   @default("")
-  cadence   String   @default("WEEKLY") // enum: DAILY | WEEKLY | MONTHLY | QUARTERLY | ONCE
-  when      String   @default("")       // e.g. "Sunday 7:00 pm", "Before 7 am"
-  startsOn  DateTime?
-  active    Boolean  @default(true)
+  fastId    String
+  fast      Fast     @relation(fields: [fastId], references: [id], onDelete: Cascade)
+  date      String // YYYY-MM-DD in the participant's day
+  kept      Boolean
   createdAt DateTime @default(now())
+
+  @@unique([fastId, date])
 }
 
 // ---------- Accountability network ----------
 
 model Relationship {
-  id            String   @id @default(cuid())
-  ownerId       String
-  owner         User     @relation("RelOwner", fields: [ownerId], references: [id], onDelete: Cascade)
-  name          String
-  role          String   // enum: MENTOR | COACH | ACCOUNTABILITY_PARTNER | MENTEE | GROUP | DIRECT_REPORT
-  purpose       String   @default("")
-  cadenceDays   Int      @default(14)
-  nextCheckIn   DateTime?
-  email         String?
-  linkedUserId  String?
-  linkedUser    User?    @relation("RelLinked", fields: [linkedUserId], references: [id])
-  inviteToken   String?  @unique
-  inviteStatus  String   @default("NONE") // enum: NONE | PENDING | ACCEPTED | DECLINED
-  active        Boolean  @default(true)
-  createdAt     DateTime @default(now())
-  checkIns      RelationshipCheckIn[]
+  id           String                @id @default(cuid())
+  ownerId      String
+  owner        User                  @relation("RelOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  name         String
+  role         String // enum: MENTOR | COACH | ACCOUNTABILITY_PARTNER | MENTEE | GROUP | DIRECT_REPORT
+  purpose      String                @default("")
+  cadenceDays  Int                   @default(14)
+  nextCheckIn  DateTime?
+  email        String?
+  linkedUserId String?
+  linkedUser   User?                 @relation("RelLinked", fields: [linkedUserId], references: [id])
+  inviteToken  String?               @unique
+  inviteStatus String                @default("NONE") // enum: NONE | PENDING | ACCEPTED | DECLINED
+  active       Boolean               @default(true)
+  createdAt    DateTime              @default(now())
+  checkIns     RelationshipCheckIn[]
 }
 
 model RelationshipCheckIn {
-  id             String   @id @default(cuid())
+  id             String       @id @default(cuid())
   relationshipId String
   relationship   Relationship @relation(fields: [relationshipId], references: [id], onDelete: Cascade)
   occurredOn     DateTime
-  happened       Boolean  @default(true)
-  lessons        String   @default("")
-  agreedActions  String   @default("")
-  createdAt      DateTime @default(now())
+  happened       Boolean      @default(true)
+  lessons        String       @default("")
+  agreedActions  String       @default("")
+  createdAt      DateTime     @default(now())
 }
 
 // ---------- 30-day development cycles ----------
 
 model DevelopmentCycle {
-  id          String   @id @default(cuid())
-  userId      String
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  template    String   // key into CYCLE_TEMPLATES (src/content/program.ts)
-  pillar      String   // enum: F | O | R | G | E
-  focus       String   @default("") // the behavior being worked
-  startDate   DateTime
-  status      String   @default("ACTIVE") // enum: ACTIVE | COMPLETED | STOPPED
-  weekNotes   String   @default("{}") // JSON: { "1": "...", "2": "..." }
-  weekStatus  String   @default("{}") // JSON: { "1": "DONE" | "PARTIAL" | "NOT_YET" }
-  finalReview String   @default("")
-  decision    String   @default("") // enum-ish: CONTINUE_ALONE | GO_FURTHER | NEW_CYCLE, plus free text
-  completedAt DateTime?
-  createdAt   DateTime @default(now())
-  checkIns    DailyCheckIn[]
+  id           String         @id @default(cuid())
+  userId       String
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  template     String // key into CYCLE_TEMPLATES (src/content/program.ts)
+  pillar       String // enum: F | O | R | G | E, or "" when the focus serves no one line in particular
+  kind         String         @default("RESPOND") // enum: RESPOND (change how I respond in a moment) | BUILD (build or do something)
+  ifThen String @default("") // what I will do when the thing that gets in the way happens
+  focus        String         @default("") // the behavior being worked
+  startDate    DateTime
+  status       String         @default("ACTIVE") // enum: ACTIVE | COMPLETED | STOPPED
+  weekNotes    String         @default("{}") // JSON: { "1": "...", "2": "..." }
+  weekStatus   String         @default("{}") // JSON: { "1": "DONE" | "PARTIAL" | "NOT_YET" }
+  finalReview  String         @default("")
+  decision     String         @default("") // enum-ish: CONTINUE_ALONE | GO_FURTHER | NEW_CYCLE, plus free text
+  completedAt  DateTime?
+  createdAt    DateTime       @default(now())
+  role         String         @default("") // the role this 30 days is about
+  seasonId     String? // set when this cycle is one month of a 90-day season
+  season       Season?        @relation(fields: [seasonId], references: [id], onDelete: SetNull)
+  seasonMonth  Int? // 1, 2 or 3
+  // Week 1 setup: the pattern being interrupted. Private unless the client shares the PLAN scope.
+  situation    String         @default("")
+  feeling      String         @default("")
+  oldResponse  String         @default("")
+  newResponse  String         @default("")
+  gap          String         @default("")
+  plan         String         @default("") // "When ___ and I feel ___, I will ___." The client's wording.
+  firstGuess   String         @default("{}") // JSON: the week 1 answers as first written, kept when they change
+  weekAnswers  String         @default("{}") // JSON: { "2": {...}, "3": {...}, "4": {...} }
+  partnerId    String? // the person from My people who finds out
+  shareFeeling Boolean        @default(false)
+  shareOld     Boolean        @default(false)
+  shareGap     Boolean        @default(false)
+  sharedLog    String         @default("[]") // JSON: [{ at, to, kind }] each time the client taps Send
+  setupDoneAt  DateTime? // set when the client sends the plan to someone
+  // My focus: a client works on one or two focuses at a time. Each focus is one 30-day cycle in slot 1 or 2.
+  slot         Int            @default(1)
+  title        String         @default("") // the focus in a few words, e.g. "Stay curious when my decisions get challenged"
+  source       String         @default("") // where it came from: WATCH | FEEDBACK | COACH | OWN ("" for cycles made before focuses)
+  checkIns     DailyCheckIn[]
 }
 
 model DailyCheckIn {
-  id         String   @id @default(cuid())
-  userId     String
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  cycleId    String?
-  cycle      DevelopmentCycle? @relation(fields: [cycleId], references: [id], onDelete: SetNull)
-  date       String   // YYYY-MM-DD in the participant's day
-  status     String   // enum: DONE | PARTIAL | NOT_YET
-  note       String   @default("")
-  reflection String   @default("")
-  tags       String   @default("[]") // JSON array of quick tags (where the practice showed up)
-  identityActed String @default("") // enum: "" | YES | PARTLY | NOT_YET (optional identity question)
-  identityNote  String @default("") // optional one-line answer; private to the participant
-  shared     Boolean  @default(false) // reflection text visible to coach only when true AND reflections scope granted
-  createdAt  DateTime @default(now())
+  id            String            @id @default(cuid())
+  userId        String
+  user          User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cycleId       String?
+  cycle         DevelopmentCycle? @relation(fields: [cycleId], references: [id], onDelete: SetNull)
+  date          String // YYYY-MM-DD in the participant's day
+  status        String // enum: DONE | PARTIAL | NOT_YET
+  note          String            @default("")
+  reflection    String            @default("")
+  tags          String            @default("[]") // JSON array of quick tags (where the practice showed up)
+  identityActed String            @default("") // enum: "" | YES | PARTLY | NOT_YET (optional identity question)
+  identityNote  String            @default("") // optional one-line answer; private to the participant
+  // A second focus shares the day's row: its status and cycle sit here. The first focus uses status and cycleId.
+  status2       String            @default("") // "" | DONE | PARTIAL | NOT_YET
+  cycle2Id      String?
+  shared        Boolean           @default(false) // reflection text visible to coach only when true AND reflections scope granted
+  createdAt     DateTime          @default(now())
 
   @@unique([userId, date])
 }
 
 model WeeklyReflection {
-  id         String   @id @default(cuid())
-  userId     String
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  weekOf     String   // YYYY-MM-DD (Monday)
-  built      String   @default("") // What did I build?
-  avoided    String   @default("") // What did I avoid?
-  nextWeek   String   @default("") // What does next week need?
-  didIt      String   @default("") // enum: YES | PARTIAL | NOT_YET (Did I do what I said I was going to do?)
-  held       String   @default("[]") // JSON array of Blueprint commitment ids that held this week
-  shared     Boolean  @default(false)
-  createdAt  DateTime @default(now())
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  weekOf    String // YYYY-MM-DD (Monday)
+  built     String   @default("") // What did I build?
+  avoided   String   @default("") // What did I avoid?
+  nextWeek  String   @default("") // What does next week need?
+  didIt     String   @default("") // enum: YES | PARTIAL | NOT_YET (Did I do what I said I was going to do?)
+  held      String   @default("[]") // JSON array of Blueprint commitment ids that held this week
+  actedLike String   @default("") // enum: "" | YES | MOSTLY | NOT_YET. Did I act like the person I described? (moved here from the daily check-in)
+  watchNote String   @default("") // Where did my watch area show up this week?
+  shared    Boolean  @default(false)
+  createdAt DateTime @default(now())
 
   @@unique([userId, weekOf])
 }
@@ -246,6 +355,34 @@ model JournalEntry {
   createdAt DateTime @default(now())
 }
 
+// ---------- Set the Tone: self-talk ----------
+
+// Set the Tone, with myself (self-talk) or with someone else (how do I say it), and the reading. Private.
+model ToneEntry {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mode       String   @default("SELF") // enum: SELF (what I told myself) | OTHERS (how do I say it to someone)
+  who        String   @default("") // OTHERS: who the conversation is with
+  situation  String   @default("") // OTHERS: what's going on
+  text       String // SELF: what I told myself. OTHERS: what I'm tempted to say.
+  closedDoor String   @default("[]") // JSON list of limited-language phrases found by rule, e.g. ["I can't"]
+  reading    String   @default("") // JSON: the coach's reading, or "" when there was none
+  createdAt  DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+// A line the client chose to keep: their own catalog, sorted by the three Cs (claim, confirm, condemn).
+model ToneLine {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  text      String
+  kind      String   @default("CLAIM") // enum: CLAIM | CONFIRM | CONDEMN
+  createdAt DateTime @default(now())
+}
+
 // ---------- Sharing and coaching ----------
 
 // Participant-controlled. A coach assignment grants nothing by itself.
@@ -255,7 +392,7 @@ model ShareGrant {
   owner     User     @relation("ShareOwner", fields: [ownerId], references: [id], onDelete: Cascade)
   granteeId String
   grantee   User     @relation("ShareGrantee", fields: [granteeId], references: [id], onDelete: Cascade)
-  scope     String   // enum: see SHARE_SCOPES in src/lib/access.ts
+  scope     String // enum: see SHARE_SCOPES in src/lib/access.ts
   createdAt DateTime @default(now())
 
   @@unique([ownerId, granteeId, scope])
@@ -274,64 +411,92 @@ model CoachAssignment {
 }
 
 model CoachingSession {
-  id               String   @id @default(cuid())
-  coachId          String
-  coach            User     @relation("SessionCoach", fields: [coachId], references: [id], onDelete: Cascade)
-  participantId    String
-  participant      User     @relation("SessionParticipant", fields: [participantId], references: [id], onDelete: Cascade)
-  scheduledAt      DateTime
-  agenda           String   @default("")
-  coachNotes       String   @default("") // coach-private
-  commitments      String   @default("") // agreed commitments, visible to participant
-  participantPrep  String   @default("") // participant's own prep note, visible to coach once written
-  createdAt        DateTime @default(now())
+  id              String   @id @default(cuid())
+  coachId         String
+  coach           User     @relation("SessionCoach", fields: [coachId], references: [id], onDelete: Cascade)
+  participantId   String
+  participant     User     @relation("SessionParticipant", fields: [participantId], references: [id], onDelete: Cascade)
+  scheduledAt     DateTime
+  agenda          String   @default("")
+  coachNotes      String   @default("") // coach-private
+  commitments     String   @default("") // agreed commitments, visible to participant
+  participantPrep String   @default("") // participant's own prep note, visible to coach once written
+  commitmentsDoneAt DateTime? // the client marked the agreed commitments done; cleared when the coach rewrites them
+  createdAt       DateTime @default(now())
 }
 
 model AssignedExercise {
-  id            String   @id @default(cuid())
-  coachId       String
-  coach         User     @relation("ExerciseCoach", fields: [coachId], references: [id], onDelete: Cascade)
-  participantId String
-  participant   User     @relation("ExerciseParticipant", fields: [participantId], references: [id], onDelete: Cascade)
-  exerciseRef   String   // content key, e.g. "ed:0", "jay:2", "chapter:3:roadTest", "segment:03"
-  title         String
-  instructions  String   @default("")
-  dueOn         DateTime?
-  status        String   @default("ASSIGNED") // enum: ASSIGNED | DONE | PARTIAL | NOT_YET
-  response      String   @default("")
-  responseShared Boolean @default(false)
-  createdAt     DateTime @default(now())
+  id             String    @id @default(cuid())
+  coachId        String
+  coach          User      @relation("ExerciseCoach", fields: [coachId], references: [id], onDelete: Cascade)
+  participantId  String
+  participant    User      @relation("ExerciseParticipant", fields: [participantId], references: [id], onDelete: Cascade)
+  exerciseRef    String // content key, e.g. "ed:0", "jay:2", "chapter:3:roadTest", "segment:03"
+  title          String
+  instructions   String    @default("")
+  dueOn          DateTime?
+  status         String    @default("ASSIGNED") // enum: ASSIGNED | DONE | PARTIAL | NOT_YET
+  response       String    @default("")
+  responseShared Boolean   @default(false)
+  createdAt      DateTime  @default(now())
 }
 
 model EqiPriority {
-  id                  String   @id @default(cuid())
+  id                  String    @id @default(cuid())
   userId              String
-  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  label               String   // participant's own words for the development priority
-  pillar              String?  // FORGE pillar the participant links this priority to (their choice)
-  note                String   @default("")
-  practice            String   @default("")
-  coachInterpretation String   @default("") // recorded by a qualified coach
+  user                User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label               String // participant's own words for the development priority
+  pillar              String? // FORGE pillar the participant links this priority to (their choice)
+  note                String    @default("")
+  practice            String    @default("")
+  coachInterpretation String    @default("") // recorded by a qualified coach
   interpretationBy    String?
-  participantApproved Boolean  @default(false)
-  createdAt           DateTime @default(now())
+  participantApproved Boolean   @default(false)
+  createdAt           DateTime  @default(now())
+  feedbackId          String? // the My feedback entry this priority came from
+  feedback            Feedback? @relation(fields: [feedbackId], references: [id], onDelete: SetNull)
+}
+
+// The client's own summary of a 360 or an EQ-i debrief. Never the vendor report.
+// Private by default: the coach sees an entry only when the client shares it, and the AI
+// companion reads the summary (never the file) only when the client turns that on.
+model Feedback {
+  id         String        @id @default(cuid())
+  userId     String
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  source     String // enum: CCL_360 | EQI | OTHER_360 | OTHER
+  title      String
+  takenOn    DateTime?
+  summary    String        @default("")
+  pillars    String        @default("[]") // JSON: the FORGE pillars the client says it speaks to
+  ownSummary Boolean       @default(false) // the client confirmed this is their own summary, not the full report
+  shareCoach Boolean       @default(false)
+  allowAi    Boolean       @default(false)
+  fileName   String?
+  fileType   String?
+  fileSize   Int?
+  fileData   Bytes?
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+  priorities EqiPriority[]
 }
 
 // ---------- Programs and cohorts ----------
 
 model Cohort {
-  id             String   @id @default(cuid())
+  id             String            @id @default(cuid())
   orgId          String
-  org            Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  org            Organization      @relation(fields: [orgId], references: [id], onDelete: Cascade)
   name           String
-  pathway        String   @default("LEADING_OTHERS")
-  deliveryFormat String   @default("THREE_DAY") // enum: THREE_DAY | THREE_WEEK
+  pathway        String            @default("LEADING_OTHERS")
+  deliveryFormat String            @default("THREE_DAY") // enum: THREE_DAY | THREE_WEEK
   startDate      DateTime
-  reinforceDays  Int      @default(30)
-  isDemo         Boolean  @default(false)
-  createdAt      DateTime @default(now())
+  reinforceDays  Int               @default(30)
+  isDemo         Boolean           @default(false)
+  createdAt      DateTime          @default(now())
   members        CohortMember[]
   sessions       TrainingSession[]
+  briefs         CohortBrief[]
 }
 
 model CohortMember {
@@ -346,23 +511,23 @@ model CohortMember {
 }
 
 model TrainingSession {
-  id            String   @id @default(cuid())
+  id            String       @id @default(cuid())
   cohortId      String
-  cohort        Cohort   @relation(fields: [cohortId], references: [id], onDelete: Cascade)
-  segmentKey    String   // "01".."06"
+  cohort        Cohort       @relation(fields: [cohortId], references: [id], onDelete: Cascade)
+  segmentKey    String // "01".."06"
   startsAt      DateTime
   facilitatorId String?
-  location      String   @default("")
+  location      String       @default("")
   attendance    Attendance[]
 }
 
 model Attendance {
-  id        String @id @default(cuid())
+  id        String          @id @default(cuid())
   sessionId String
   session   TrainingSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
   userId    String
-  user      User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  status    String @default("PRESENT") // enum: PRESENT | ABSENT | EXCUSED
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status    String          @default("PRESENT") // enum: PRESENT | ABSENT | EXCUSED
 
   @@unique([sessionId, userId])
 }
@@ -370,24 +535,24 @@ model Attendance {
 // ---------- AI companion ----------
 
 model AiConversation {
-  id        String   @id @default(cuid())
+  id        String      @id @default(cuid())
   userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  title     String   @default("New conversation")
-  mode      String   @default("COACH") // enum: COACH | PRACTICE | SESSION_PREP
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String      @default("New conversation")
+  mode      String      @default("COACH") // enum: COACH | PRACTICE | SESSION_PREP
   expiresAt DateTime
-  createdAt DateTime @default(now())
+  createdAt DateTime    @default(now())
   messages  AiMessage[]
 }
 
 model AiMessage {
-  id             String   @id @default(cuid())
+  id             String         @id @default(cuid())
   conversationId String
   conversation   AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
-  role           String   // enum: user | assistant
+  role           String // enum: user | assistant
   content        String
-  citations      String   @default("[]") // JSON array of source references
-  createdAt      DateTime @default(now())
+  citations      String         @default("[]") // JSON array of source references
+  createdAt      DateTime       @default(now())
 }
 
 // ---------- Audit ----------
@@ -418,8 +583,9 @@ model ContentPack {
 model IdentityProfile {
   userId            String   @id
   user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  level             String   // enum: CORE | ROLE | REINVENT (scope of change, not a ranking)
-  becoming          String   @default("") // Who are you becoming?
+  level             String // enum: CORE | ROLE | REINVENT (scope of change, not a ranking)
+  role              String   @default("") // the role this is about, e.g. manager. One role per 30-day cycle.
+  becoming          String   @default("") // My statement: the single identity statement (kept in step with Profile.forgeStatement)
   situation         String   @default("") // What situation or chapter makes this change important?
   behavior          String   @default("") // What behavior would show it?
   // Optional performance identity (Level 3). A practice tool, not a separate personality.
@@ -431,9 +597,9 @@ model IdentityProfile {
   personaBehaviors  String   @default("")
   // AI and sharing controls (used from part 3 of the build)
   tone              String   @default("AUTO") // enum: AUTO | SUPPORTIVE | DIRECT | DEMANDING
-  aiUse             Boolean  @default(true)   // send level and statement to the AI Companion
-  aiUsePersona      Boolean  @default(false)  // also send the performance identity details
-  sharePersona      Boolean  @default(false)  // include the performance identity when Identity is shared with a coach
+  aiUse             Boolean  @default(true) // send level and statement to the AI Companion
+  aiUsePersona      Boolean  @default(false) // also send the performance identity details
+  sharePersona      Boolean  @default(false) // include the performance identity when Identity is shared with a coach
   versionStartedAt  DateTime @default(now())
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
@@ -445,10 +611,181 @@ model IdentityHistory {
   userId      String
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   level       String
+  role        String   @default("")
   becoming    String   @default("")
   situation   String   @default("")
   behavior    String   @default("")
   personaName String   @default("")
   startedAt   DateTime
   endedAt     DateTime @default(now())
+}
+
+/// A season: three 30-day cycles, about 90 days. The client starts it; each cycle notes its month.
+model Season {
+  id                String             @id @default(cuid())
+  userId            String
+  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status            String             @default("ACTIVE") // ACTIVE | COMPLETED | STOPPED
+  startAssessmentId String? // the FORGE scores at the start, for the season review
+  startStatement    String             @default("") // the I am statement at the start
+  review            String             @default("")
+  decision          String             @default("") // NEW_SEASON | KEEP_GOING | PAUSE
+  startedAt         DateTime           @default(now())
+  completedAt       DateTime?
+  cycles            DevelopmentCycle[]
+
+  @@index([userId, status])
+}
+
+/// A forgot-password link. Only a hash of the token is stored. It works once and expires after an hour.
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, createdAt])
+}
+
+/// Session prep: an AI brief a coach asks for before a session. Built only from what the client shares with that
+/// coach (the scopes are stored, and a brief is hidden once any of them is turned off). A draft, never shown as fact.
+model CoachBrief {
+  id            String   @id @default(cuid())
+  coachId       String
+  coach         User     @relation("BriefCoach", fields: [coachId], references: [id], onDelete: Cascade)
+  participantId String
+  participant   User     @relation("BriefParticipant", fields: [participantId], references: [id], onDelete: Cascade)
+  scopes        String   @default("") // comma-separated share scopes the brief was built from
+  content       String // JSON: { since, patterns, questions, exercise, careful }
+  createdAt     DateTime @default(now())
+
+  @@index([coachId, participantId, createdAt])
+}
+
+/// The coach assistant: what the coach asked for in plain words, and the actions the AI proposed. Nothing is done
+/// until the coach approves; each action is checked again against the coach's own clients when they do.
+model CoachDraft {
+  id            String   @id @default(cuid())
+  coachId       String
+  coach         User     @relation("DraftCoach", fields: [coachId], references: [id], onDelete: Cascade)
+  kind          String   @default("ACTIONS") // enum: ACTIONS (the assistant) | WRAPUP (after-session wrap-up)
+  participantId String   @default("") // WRAPUP: the client the session was with
+  instruction   String
+  actions       String // JSON. ACTIONS: { actions, unclear }. WRAPUP: { sessionId, notes, commitments, followUp, exercise }
+  createdAt     DateTime @default(now())
+
+  @@index([coachId, createdAt])
+}
+
+/// Cohort session prep for a facilitator. Built from group totals only, and only for groups at or above the
+/// reporting minimum. Never holds anything about one person.
+model CohortBrief {
+  id         String   @id @default(cuid())
+  coachId    String
+  coach      User     @relation("CohortBriefCoach", fields: [coachId], references: [id], onDelete: Cascade)
+  cohortId   String
+  cohort     Cohort   @relation(fields: [cohortId], references: [id], onDelete: Cascade)
+  segmentKey String   @default("")
+  content    String // JSON: { working, stuck, plan, questions }
+  createdAt  DateTime @default(now())
+
+  @@index([coachId, cohortId, createdAt])
+}
+
+/// Sign-in tries, kept to slow down password guessing. Holds the email typed and whether it worked; cleared after a day.
+model LoginAttempt {
+  id    String   @id @default(cuid())
+  email String
+  ok    Boolean
+  at    DateTime @default(now())
+
+  @@index([email, at])
+}
+
+// An access code that opens an edition of the app, like The Road to Renewal. The administrator makes them and hands them out.
+model AccessCode {
+  id        String    @id @default(cuid())
+  code      String    @unique // letters and digits only, upper case, for matching: RENEWGRACE
+  shown     String    @default("") // as the administrator typed it, for handing out: RENEW-GRACE
+  edition   String // enum: RENEWAL
+  label     String    @default("") // who it's for, e.g. "Grace Church, spring group"
+  maxUses   Int? // null means no limit
+  uses      Int       @default(0)
+  expiresAt DateTime?
+  active    Boolean   @default(true)
+  createdBy String    @default("")
+  createdAt DateTime  @default(now())
+}
+
+// The FORGE distance check ("Where I am"): how close the driver you were this week is to the person in your own line.
+// One run per sitting (at setup, or the day 30 retake). Positions are stored 1 to 5 and never shown as numbers.
+model DistanceRun {
+  id                String            @id @default(cuid())
+  userId            String
+  user              User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind              String            @default("SETUP") // enum: SETUP | DAY30
+  cycleId           String? // the 30-day focus a day 30 retake closes
+  previousRunId     String? // the run a retake is compared with
+  returnTo          String            @default("") // where the results page sends them back to: "/season" or a 30-day focus
+  assessmentId      String? // the five positions, also kept in the older Assessment format so existing features keep working
+  report            String            @default("") // JSON: the written distance report
+  partnerRelId      String? // unused: partners are asked through DistancePartner, up to three per check
+  partnerToken      String?           @unique // unused, see DistancePartner
+  partnerStatus     String            @default("NONE") // unused, see DistancePartner
+  partnerMessage    String            @default("") // unused, see DistancePartner
+  partnerAnsweredAt DateTime? // unused, see DistancePartner
+  partners          DistancePartner[]
+  startedAt         DateTime          @default(now())
+  completedAt       DateTime?
+  rules             DistanceRule[]
+
+  @@index([userId, startedAt])
+}
+
+model DistanceRule {
+  id             String      @id @default(cuid())
+  runId          String
+  run            DistanceRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  pillar         String // enum: F | O | R | G | E
+  line           String // their line for this rule, as it was when they took the check
+  position       Int? // 1 to 5: Still parked, Pulling out, On the road, Closing the distance, Driving like them
+  proof          String      @default("")
+  evidence       String      @default("") // enum: concrete | vague | missing
+  evidenceNote   String      @default("")
+  scenario       String      @default("") // JSON: { scenario, options: [{ type, text }] } in the order shown
+  scenarioSource String      @default("") // enum: ai | written
+  pressure       String      @default("") // enum: future_self | white_knuckle | avoidance | autopilot
+  partnerRating  Int? // unused: each partner's answers are kept on DistancePartner
+  partnerExample String      @default("") // unused, see DistancePartner
+
+  @@unique([runId, pillar])
+}
+
+// One accountability partner (or mentor) asked for their view of one check. Up to three per check.
+model DistancePartner {
+  id         String      @id @default(cuid())
+  runId      String
+  run        DistanceRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  relId      String // the Relationship they were asked through
+  name       String // their name when asked, so the report still reads right if the relationship is removed
+  token      String      @unique
+  status     String      @default("READY") // enum: READY | SENT | ANSWERED
+  message    String      @default("") // the text message, as the person approved and sent it
+  answers    String      @default("") // JSON: { F: { rating: 1-4, example }, ... }. 1 to 4: Rarely, Sometimes, Often, Almost always
+  createdAt  DateTime    @default(now())
+  answeredAt DateTime?
+
+  @@unique([runId, relId])
+}
+
+// Example FORGE lines written by the AI for one seat (whatever a person typed: "nurse", "store owner"), so the
+// examples under each question fit the seat they're in. Made once per seat, kind of change and book, then reused.
+// Holds no personal information: only the seat words and the written examples.
+model SeatExample {
+  key       String   @id // "<edition>|<level>|<seat, lowercased>"
+  json      String // { who, claim, statement, lines: { destination, lineO, why, lineG, lineE } }
+  createdAt DateTime @default(now())
 }

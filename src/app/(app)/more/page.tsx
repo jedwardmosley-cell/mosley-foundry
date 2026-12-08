@@ -2,30 +2,35 @@ import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { PageHeader } from "@/components/ui";
 
+// Each place in the app, with a few words on what it's for. One line each, so the list reads at a glance.
 const GROUPS: [string, [string, string, string][]][] = [
-  ["My journey", [
-    ["/identity", "1. Who I am", "Claim it in an I am statement and choose how big a change it is."],
-    ["/plan", "2. FORGE identity", "Five I am statements, one for each letter, then your FORGE Statement."],
-    ["/assessment", "3. Where I am today", "Score the five pillars and pick one to work on."],
-    ["/blueprint", "4. My road", "Discipline by Design: your routines, your people, your learning."],
-    ["/cycle", "5. 30 days", "Practice one behavior for 30 days, then decide what is next."],
-    ["/reflect", "Weekly reflection", "Did I do what I said I was going to do?"],
+  ["My plan", [
+    ["/plan", "My plan", "Everything on one page"],
+    ["/identity", "Who I am", "Your seat, five FORGE statements, My statement"],
+    ["/assessment", "Where I am", "Today, on the five rules"],
+    ["/focus", "My development opportunity", "What you're working on for 30 days"],
+    ["/road", "My system", "Routines, planning time, people"],
+    ["/reflect", "My week", "Look back, then plan the next one"],
+    ["/season", "My season", "Three rounds of 30 days"],
   ]],
-  ["Support", [
-    ["/coaching", "Coaching", "Sessions and exercises from your coach."],
-    ["/network", "People", "Log check-ins with the people on your road."],
-    ["/companion", "AI Companion", "Think it through, practice a hard conversation, prepare for coaching."],
-    ["/pathway", "My Pathway", "Program segments and work for your pathway."],
-    ["/pathway/eqi", "EQ-i priorities", "Optional. For people who have had an EQ-i debrief."],
-    ["/library", "Road Library", "Book prompts, Road Tests and workbook exercises."],
+  ["Tools", [
+    ["/tone", "Set the Tone", "How you talk to yourself and others"],
+    ["/glovebox", "The Glove Box", "Your power statements"],
+    ["/companion", "Help me with this", "Think it through, practice a talk"],
+    ["/feedback", "My feedback", "A 360 or EQ-i, in your words"],
+    ["/journal", "Private journal", "Only you see it"],
+    ["/library", "Library", "The FORGE framework"],
+    ["/guide", "Guide", "How each part works"],
+  ]],
+  ["Coaching", [
+    ["/coaching", "Coaching", "Sessions and exercises"],
+    ["/pathway", "My pathway", "Your program's segments"],
+    ["/sharing", "Sharing", "What your coach can see"],
   ]],
   ["Mine", [
-    ["/journal", "Private Journal", "Private to you and never shared."],
-    ["/history", "History & Export", "Your development over time."],
-    ["/sharing", "Sharing", "Choose what your coach can see."],
-    ["/guide", "Guide", "Short steps for each part of the app."],
-    ["/account/password", "Change password", "Pick a new password for your account."],
-    ["/settings", "Settings", "Reminders and AI retention."],
+    ["/history", "History & export", "Your development over time"],
+    ["/settings", "Settings", "Reminders, calendar, your book"],
+    ["/account/password", "Change password", ""],
   ]],
 ];
 
@@ -35,11 +40,17 @@ export default async function MorePage() {
     <>
       <PageHeader title="More" />
       {GROUPS.map(([title, links]) => (
-        <section key={title} className="mb-6">
-          <h2 className="eyebrow mb-2">{title}</h2>
-          <ul className="card !p-0 divide-y divide-line">
+        <section key={title} className="mb-5">
+          {/* The first group opens with a row of the same name ("My plan"), so its heading is for screen readers only. */}
+          <h2 className={links[0][1] === title ? "sr-only" : "eyebrow mb-1.5"}>{title}</h2>
+          <ul className="card !p-0 overflow-hidden divide-y divide-line">
             {links.map(([href, label, hint]) => (
-              <li key={href}><Link href={href} className="block px-5 py-4 hover:bg-paper"><span className="font-medium">{label}</span><span className="block text-sm muted">{hint}</span></Link></li>
+              <li key={href}>
+                <Link href={href} className="block px-5 py-3 hover:bg-paper sm:flex sm:items-baseline sm:justify-between sm:gap-3">
+                  <span className="block font-medium sm:shrink-0">{label}</span>
+                  {hint && <span className="block text-[13px] text-ink-mute sm:truncate sm:text-right">{hint}</span>}
+                </Link>
+              </li>
             ))}
           </ul>
         </section>

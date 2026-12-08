@@ -10,9 +10,9 @@ import type { ContentPack } from "./types";
  */
 const draftAnchors = (low: string, mid: string, high: string) => [
   { score: 1, level: "Not Yet (draft)", text: low },
-  { score: 2, level: "Developing (draft)", text: "Between 1 and 3." },
+  { score: 2, level: "Developing (draft)", text: "Between Not Yet and Operating." },
   { score: 3, level: "Operating (draft)", text: mid },
-  { score: 4, level: "Integrated (draft)", text: "Between 3 and 5." },
+  { score: 4, level: "Integrated (draft)", text: "Between Operating and Leading." },
   { score: 5, level: "Leading (draft)", text: high },
 ];
 
@@ -78,7 +78,7 @@ export const publicPack: ContentPack = {
     { role: "mentee", prompt: "Someone you are developing" },
   ],
   forgeStatementPrompt: "One paragraph: the leader you are becoming, the destination you are driving toward, and the discipline you are committing to build.",
-  actionPlanIntro: "For each pillar, note where you are now, where you want to be, and one move this week.",
+  actionPlanIntro: "For each rule, note where you are now, where you want to be, and one move this week.",
   chapters: [],
   discipline: { intro: [], whatDisciplineIs: [], inventory: [], whosChecking: [], leadingOthers: [] },
 };

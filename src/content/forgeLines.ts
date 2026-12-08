@@ -2,14 +2,18 @@ import type { PathwayKey } from "./program";
 import type { PillarKey } from "./types";
 
 /**
- * FORGE IDENTITY: five identity statements, one per pillar.
+ * FORGE STATEMENTS: five statements, one per rule. Each can run to several sentences.
+ * Each starts with words that fit its rule (the author's choice): F claims who I am, O names what on course
+ * looks like, R gives the reason, G names what the gap asks, E says who I am when it gets hard.
+ * My statement, the one "I am" paragraph, pulls the five together.
  *
- * The questions and the example statements (used as placeholders) are the author's.
+ * The questions are the author's, except O, G and E, reworded by the build team to fit the starters:
+ * DRAFT FOR AUTHOR REVIEW.
  * FORGE describes who is behind the wheel. Habits, tasks and techniques belong downstream,
  * in Discipline by Design (see PRACTICE_STARTERS below).
  *
- * The hints and the tap-to-fill starters were written by the build team: DRAFT FOR AUTHOR REVIEW.
- * They are illustrations, not statements to prescribe. To approve, change FORGE_LINES_STATUS to "approved".
+ * The hints were written by the build team and approved by the author. The examples are the author's,
+ * in identityExamples.ts.
  *
  * F and R are stored in the old Destination and Why fields, so earlier answers carry over.
  */
@@ -22,11 +26,11 @@ export type ForgeLine = {
   field: LineField;
   label: string;
   question: string;
+  /** What this rule is about, in one line (the author's definition, in the app's voice). */
+  shapes: string;
   /** Fixed words the statement starts with. The client finishes the sentence. */
   prefix: string;
   hint: string;
-  placeholder: string;
-  starters: Record<PathwayKey, string[]>;
 };
 
 export const FORGE_LINES: ForgeLine[] = [
@@ -34,139 +38,55 @@ export const FORGE_LINES: ForgeLine[] = [
     pillar: "F",
     field: "destination",
     label: "Future Focused",
-    question: "Who am I becoming?",
+    question: "Who is the person I'm driving toward?",
+    shapes: "Where you're going.",
     prefix: "I am",
-    hint: "Describe the person you are choosing to be and where that person is headed. Plans and tasks go in your Blueprint.",
-    placeholder: "a purposeful leader who knows where I am going and takes ownership of my direction",
-    starters: {
-      PERSONAL: [
-        "a purposeful person who knows where I am going and owns my direction",
-        "a person who lives my life on purpose",
-        "becoming someone who lives by my own priorities instead of other people's urgency",
-      ],
-      LEADING_OTHERS: [
-        "a purposeful leader who knows where we are going and takes ownership of our direction",
-        "a leader people can follow because I know what I am building",
-        "becoming a leader who builds people as well as results",
-      ],
-      ENTREPRENEURIAL: [
-        "an owner who leads the business toward a clear future",
-        "a builder of something that lasts beyond my own effort",
-        "becoming a founder who leads the company instead of carrying it",
-      ],
-    },
+    hint: "Describe the person you are and where that person is headed. Write a few sentences. Plans and tasks go in My system.",
   },
   {
     pillar: "O",
     field: "lineO",
     label: "Outcome Aware",
-    question: "What does someone with my identity pay attention to?",
-    prefix: "I am",
-    hint: "Describe the kind of attention this person brings. The signals you will track go in your Blueprint.",
-    placeholder: "a discerning leader who recognizes what moves me toward my purpose and what pulls me away",
-    starters: {
-      PERSONAL: [
-        "a discerning person who recognizes what moves me toward my purpose and what pulls me away",
-        "an honest observer of my own life, willing to see what is happening",
-        "becoming a person who notices the early signs before they turn into problems",
-      ],
-      LEADING_OTHERS: [
-        "a discerning leader who sees what my team needs before they have to ask",
-        "a leader who pays attention to people as closely as results",
-        "becoming a leader who listens for what is not being said",
-      ],
-      ENTREPRENEURIAL: [
-        "an owner who sees the business clearly, the numbers and the people",
-        "a founder who pays attention to what customers are telling me",
-        "becoming an owner who notices when I am the bottleneck",
-      ],
-    },
+    question: "What does it look like as I get closer, and when I arrive?",
+    shapes: "What it looks like as you get closer, and when you arrive.",
+    prefix: "I know I'm on course when",
+    hint: "Name what you see, hear and notice when you're on course. Write a few sentences. The numbers you track go in My system.",
   },
   {
     pillar: "R",
     field: "why",
     label: "Reason Rooted",
-    question: "What makes this identity meaningful to me?",
-    prefix: "I am",
-    hint: "Name the values underneath this identity, and who it is for.",
-    placeholder: "a person whose decisions reflect my deepest values and commitments",
-    starters: {
-      PERSONAL: [
-        "a person whose decisions reflect my deepest values and commitments",
-        "a person who lives for something bigger than my own comfort",
-        "someone whose word means something to the people I love",
-      ],
-      LEADING_OTHERS: [
-        "a leader who serves because my people deserve my best",
-        "a leader whose choices reflect what I believe about people",
-        "a leader who cares more about my team's growth than my own recognition",
-      ],
-      ENTREPRENEURIAL: [
-        "an owner who builds because the people who count on this business matter to me",
-        "a founder whose business reflects what I value",
-        "an owner who measures success by the lives the business makes better",
-      ],
-    },
+    question: "Why does this matter to me, and who is it for?",
+    shapes: "Why you're going.",
+    prefix: "This matters to me because",
+    hint: "Name the reason underneath, and who it is for. The strongest reasons have somebody else's name on them. Write a few sentences.",
   },
   {
     pillar: "G",
     field: "lineG",
     label: "Growth Oriented",
-    question: "Who am I when I encounter my limitations?",
-    prefix: "I am",
-    hint: "Describe who you are when you hit a limit. The skills you will practice go in your Blueprint.",
-    placeholder: "a developing leader who embraces challenges as opportunities to become more capable",
-    starters: {
-      PERSONAL: [
-        "a developing person who treats challenges as chances to become more capable",
-        "a learner who is honest about where I fall short and keeps growing",
-        "a person who can be corrected without being crushed",
-      ],
-      LEADING_OTHERS: [
-        "a developing leader who embraces challenges as opportunities to become more capable",
-        "a leader who learns out loud, so my team can too",
-        "a leader secure enough to ask for feedback and use it",
-      ],
-      ENTREPRENEURIAL: [
-        "an owner who grows as fast as the business needs me to",
-        "a founder who learns from failure without being defined by it",
-        "becoming an owner who develops people who can do what I do",
-      ],
-    },
+    question: "What does the gap ask of me?",
+    shapes: "The gap between where you are and where you'll be.",
+    prefix: "To close the gap, I am learning to",
+    hint: "Name the skills, habits and changes the gap asks of you, and how you take correction. Write a few sentences. The practice itself goes in My system.",
   },
   {
     pillar: "E",
     field: "lineE",
     label: "Emotionally Anchored",
-    question: "Who am I when emotions challenge my identity?",
-    prefix: "I am",
-    hint: "Describe who you are when emotions run high. Techniques, like a pause or a breath, go in your Blueprint.",
-    placeholder: "a courageous, emotionally grounded leader who stays intentional when things get hard",
-    starters: {
-      PERSONAL: [
-        "a courageous, grounded person who stays intentional when things get hard",
-        "a person who feels fear fully and still chooses who I am",
-        "becoming a person whose emotions inform me without running me",
-      ],
-      LEADING_OTHERS: [
-        "a courageous, emotionally grounded leader who stays intentional when things get hard",
-        "a calm presence my team can count on in a hard moment",
-        "becoming a leader who chooses my response instead of reacting",
-      ],
-      ENTREPRENEURIAL: [
-        "an owner who stays clear-headed when money or deals get tight",
-        "a founder whose confidence comes from who I am more than how the month went",
-        "becoming an owner who leads with courage when the stakes are high",
-      ],
-    },
+    question: "Who am I when the day gets ugly?",
+    shapes: "The emotional state it takes to be that person and get there.",
+    prefix: "When it gets hard, I",
+    hint: "Describe who you are when emotions run high. Write a few sentences. Techniques, like a pause or a breath, go in My system.",
   },
 ];
 
 /**
  * Practices that REINFORCE a FORGE identity. These are habits and actions, so they live in
- * Discipline by Design (the Blueprint and the guided session's "My road" step), never in FORGE.
- * Build-team draft, for author review.
+ * Discipline by Design (My system and the guided session's system step), never in FORGE.
+ * Written by the build team and approved by the author.
  */
+export const PRACTICE_STARTERS_STATUS: "draft" | "approved" = "approved";
 export const PRACTICE_STARTERS: Record<PillarKey, Record<PathwayKey, string[]>> = {
   F: {
     PERSONAL: ["Plan my week before it starts", "Read my FORGE identity each morning"],
@@ -203,7 +123,9 @@ export function withPrefix(prefix: string, raw: string) {
   if (!t || !prefix) return t;
   if (t.toLowerCase().startsWith(prefix.toLowerCase() + " ")) return t;
   if (prefix === "I am" && /^i'm\s+/i.test(t)) return `I am ${t.replace(/^i'm\s+/i, "")}`;
-  const first = /^(A|An|The|Someone|Somebody|Fear|When)\b/.test(t) ? t[0].toLowerCase() + t.slice(1) : t;
+  // After a starter the sentence carries on, so a capital first word drops to lower case. "I" stays.
+  const lower = prefix === "I am" ? /^(A|An|The|Someone|Somebody|Fear|When)\b/.test(t) : /^[A-Z][a-z]/.test(t) && !/^I('|\b)/.test(t);
+  const first = lower ? t[0].toLowerCase() + t.slice(1) : t;
   return `${prefix} ${first}`;
 }
 
@@ -215,10 +137,22 @@ export function afterPrefix(prefix: string, saved: string) {
   return re.test(saved) ? saved.replace(re, "") : prefix === "I am" && /^i'm\s+/i.test(saved) ? saved.replace(/^i'm\s+/i, "") : null;
 }
 
-/** A plain combination of the five lines, for clients who want a starting point without the AI. */
+/** A plain combination of the five FORGE statements, for clients who want a starting point without the AI. */
 export function combineLines(lines: Partial<Record<LineField, string>>) {
   return FORGE_LINES.map((l) => (lines[l.field] ?? "").trim())
     .filter(Boolean)
     .map((t) => (/[.!?]$/.test(t) ? t : `${t}.`))
     .join(" ");
+}
+
+/** Just the five FORGE statements from a saved profile, for client components. */
+export function fiveLines(p: Partial<Record<LineField, string | null>> | null | undefined): Partial<Record<LineField, string>> {
+  return Object.fromEntries(FORGE_LINES.map((l) => [l.field, p?.[l.field] ?? ""]));
+}
+
+/** The client's own statement for each rule, from the profile, for the self-assessment and the readout. */
+export function linesOf(profile: Partial<Record<LineField, string | null>> | null | undefined): Partial<Record<PillarKey, string>> {
+  const out: Partial<Record<PillarKey, string>> = {};
+  for (const l of FORGE_LINES) out[l.pillar] = profile?.[l.field] ?? "";
+  return out;
 }

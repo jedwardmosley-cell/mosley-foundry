@@ -5,7 +5,7 @@
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { PrismaClient } from "@prisma/client";
-import { getCoachView, grantedScopes, ForbiddenError } from "../src/lib/access";
+import { getCoachView, grantedScopes, ForbiddenError, fromMyCoaches } from "../src/lib/access";
 import { cohortReport, MIN_GROUP } from "../src/lib/reports";
 import type { CurrentUser } from "../src/lib/auth";
 
@@ -22,7 +22,7 @@ test("coach sees only the scopes the participant granted", async () => {
   const v = await getCoachView(coach, dana.id);
   assert.deepEqual(new Set(v.scopes), new Set(["GOALS", "PRACTICE", "REFLECTIONS", "NETWORK", "EQI"]));
   assert.equal(v.assessment, null, "Dana did not share FORGE scores");
-  assert.ok(v.profile?.forgeStatement, "goals scope includes FORGE Statement");
+  assert.ok(v.profile?.forgeStatement, "goals scope includes FORGE statement");
 });
 
 test("reflection text needs the scope AND the entry marked shared", async () => {
@@ -113,6 +113,8 @@ test("an admin who also coaches gets coach access only: assigned people, granted
 });
 
 test("identity statements and performance identities never appear in the coach view", async () => {
+  const saved = await db.identityProfile.findUnique({ where: { userId: dana.id } });
+  await db.identityProfile.deleteMany({ where: { userId: dana.id } });
   await db.identityProfile.create({ data: { userId: dana.id, level: "REINVENT", becoming: "IDENTITY-SECRET-STATEMENT", behavior: "IDENTITY-SECRET-BEHAVIOR", personaName: "IDENTITY-SECRET-PERSONA", personaCue: "IDENTITY-SECRET-CUE" } });
   try {
     const today = await db.dailyCheckIn.findFirstOrThrow({ where: { userId: dana.id, shared: true } });
@@ -124,6 +126,7 @@ test("identity statements and performance identities never appear in the coach v
     assert.ok(!r.includes("IDENTITY-SECRET"));
   } finally {
     await db.identityProfile.delete({ where: { userId: dana.id } });
+    if (saved) await db.identityProfile.create({ data: saved });
   }
 });
 
@@ -139,4 +142,38 @@ test("coach views are audited", async () => {
   const before = await db.auditEvent.count({ where: { actorId: coach.id, targetUserId: dana.id } });
   await getCoachView(coach, dana.id);
   assert.equal(await db.auditEvent.count({ where: { actorId: coach.id, targetUserId: dana.id } }), before + 1);
+});
+
+test("a client sees sessions and exercises only from the coaches they have now", async () => {
+  const mine = async () => ({
+    sessions: await db.coachingSession.count({ where: fromMyCoaches(dana.id) }),
+    exercises: await db.assignedExercise.count({ where: fromMyCoaches(dana.id) }),
+  });
+  const start = await mine();
+  assert.ok(start.sessions > 0 && start.exercises > 0, "the seed gives Dana a session and an exercise");
+  const link = { coachId_participantId: { coachId: coach.id, participantId: dana.id } };
+  try {
+    await db.coachAssignment.update({ where: link, data: { active: false } });
+    assert.deepEqual(await mine(), { sessions: 0, exercises: 0 }, "a former coach's records don't show");
+  } finally {
+    await db.coachAssignment.update({ where: link, data: { active: true } });
+  }
+  assert.deepEqual(await mine(), start, "nothing was deleted: they come back with the coach");
+});
+
+test("what a client is stopping stays private: sharing My system never reveals it, only its own share does", async () => {
+  const f = await db.fast.create({ data: { userId: dana.id, title: "E2E-PRIVATE-FAST", startsOn: "2026-01-01" } });
+  try {
+    const blueprint = await db.shareGrant.findFirst({ where: { ownerId: dana.id, granteeId: coach.id, scope: "BLUEPRINT" } });
+    if (!blueprint) await db.shareGrant.create({ data: { ownerId: dana.id, granteeId: coach.id, scope: "BLUEPRINT" } });
+    const shared = await getCoachView(coach, dana.id);
+    assert.ok(!JSON.stringify(shared).includes("E2E-PRIVATE-FAST"), "My system shared, the fast still hidden");
+    await db.shareGrant.create({ data: { ownerId: dana.id, granteeId: coach.id, scope: "FASTING" } });
+    const v = await getCoachView(coach, dana.id);
+    assert.ok(v.fastRecord.running.some((x) => x.title === "E2E-PRIVATE-FAST"), "its own share on: the coach sees it");
+    if (!blueprint) await db.shareGrant.deleteMany({ where: { ownerId: dana.id, granteeId: coach.id, scope: "BLUEPRINT" } });
+  } finally {
+    await db.shareGrant.deleteMany({ where: { ownerId: dana.id, granteeId: coach.id, scope: "FASTING" } });
+    await db.fast.delete({ where: { id: f.id } });
+  }
 });

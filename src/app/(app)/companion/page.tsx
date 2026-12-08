@@ -6,7 +6,7 @@ import { startConversation } from "@/app/actions/ai";
 import { fmt } from "@/lib/dates";
 import { PageHeader, Card } from "@/components/ui";
 
-export const metadata = { title: "AI Companion" };
+export const metadata = { title: "Help me with this" };
 
 const MODES = [
   { mode: "COACH", title: "Think it through", text: "Examine a decision, a pattern, or an obstacle. Design a small experiment for this week." },
@@ -24,9 +24,18 @@ export default async function CompanionHome() {
   const on = aiAvailable() && profile?.aiEnabled !== false;
   return (
     <>
-      <PageHeader eyebrow="Backs up your human coach" title="AI Coaching Companion">
-        Grounded in the book, the workbook and your own recorded goals. It cites where its program content comes from, keeps what you recorded separate from its suggestions, and points you back to the people in your corner. It cannot see your private journal. It is not a therapist.
+      <PageHeader eyebrow="Backs up your human coach" title="Help me with this">
+        Grounded in Both Hands on the Wheel and your own recorded goals. It cites where its program content comes from, keeps what you recorded separate from its suggestions, and points you back to the people in your corner. It cannot see your private journal. It is not a therapist.
       </PageHeader>
+      {/* Set the Tone, one tap from the round + button: the moment self-talk turns, this is where it gets read. */}
+      <section className="card mb-5">
+        <h2 className="h3">Set the Tone</h2>
+        <p className="text-sm muted mt-1">Rewrite what you just told yourself, or work out how to say it to someone else.</p>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <Link href="/tone" className="btn-primary text-center">With myself</Link>
+          <Link href="/tone?mode=others" className="btn-primary text-center">With someone else</Link>
+        </div>
+      </section>
       {!aiAvailable() && <Card className="mb-5"><p className="text-sm">The companion is not configured on this server. An administrator needs to set <code>ANTHROPIC_API_KEY</code>.</p></Card>}
       {profile?.aiEnabled === false && <Card className="mb-5"><p className="text-sm">You turned the companion off. <Link className="btn-link" href="/settings">Settings</Link></p></Card>}
       <div className="grid gap-4 sm:grid-cols-3">
@@ -46,7 +55,7 @@ export default async function CompanionHome() {
             {convos.map((c) => (
               <li key={c.id} className="py-2.5 flex justify-between gap-3">
                 <Link href={`/companion/${c.id}`} className="btn-link truncate">{c.title}</Link>
-                <span className="text-xs muted shrink-0">{fmt(c.createdAt)} · deletes {fmt(c.expiresAt)}</span>
+                <span className="text-xs muted shrink-0">{fmt(c.createdAt)}, deletes {fmt(c.expiresAt)}</span>
               </li>
             ))}
           </ul>

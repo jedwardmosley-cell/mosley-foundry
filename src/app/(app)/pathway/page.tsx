@@ -7,7 +7,7 @@ import { choosePathway } from "@/app/actions/participant";
 import { fmt, addDays, daysBetween } from "@/lib/dates";
 import { PageHeader, Card, PillarMark, Source } from "@/components/ui";
 
-export const metadata = { title: "My Pathway" };
+export const metadata = { title: "My pathway" };
 
 export default async function PathwayPage() {
   const u = await requireUser("PARTICIPANT");
@@ -19,7 +19,6 @@ export default async function PathwayPage() {
     include: { cohort: { include: { sessions: { orderBy: { startsAt: "asc" }, include: { attendance: { where: { userId: u.id } } } } } } },
   });
   const goals = await db.developmentGoal.findMany({ where: { userId: u.id, segmentKey: { not: null } } });
-  const eqiCount = await db.eqiPriority.count({ where: { userId: u.id } });
 
   return (
     <>
@@ -29,7 +28,7 @@ export default async function PathwayPage() {
         <>
           {membership && (
             <Card className="mb-5">
-              <p className="eyebrow">Your cohort</p>
+              <p className="eyebrow">My cohort</p>
               <h2 className="h2 mt-1">{membership.cohort.name}</h2>
               <p className="text-sm muted mt-1">{DELIVERY_FORMATS[membership.cohort.deliveryFormat as keyof typeof DELIVERY_FORMATS].label}</p>
               {(() => {
@@ -49,7 +48,7 @@ export default async function PathwayPage() {
               return (
                 <Link key={s.key} href={`/pathway/segment/${s.key}`} className="card block hover:border-navy/40">
                   <div className="flex items-start gap-4">
-                    <span className="font-serif text-2xl text-brass w-8">{s.key}</span>
+                    <span className="font-extrabold text-2xl text-ink-mute w-8">{s.key}</span>
                     <div className="flex-1">
                       <h2 className="h3">{s.title}</h2>
                       <p className="text-[14px] text-ink-soft mt-1">{s.summary}</p>
@@ -57,7 +56,7 @@ export default async function PathwayPage() {
                         {s.pillars.map((k) => <PillarMark key={k} k={k} size="sm" />)}
                         {sess && <span>{fmt(sess.startsAt, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</span>}
                         {att && <span className="chip">{att.toLowerCase()}</span>}
-                        {hasGoal && <span className="chip !text-sage">goal set</span>}
+                        {hasGoal && <span className="chip !text-link">goal set</span>}
                       </div>
                     </div>
                   </div>
@@ -83,27 +82,20 @@ export default async function PathwayPage() {
             ))}
           </ul>
           <p className="mt-4 text-[15px]">{entrepreneur.owner.howToBuild}</p>
-          <p className="mt-4 text-sm"><Link href="/blueprint" className="btn-link">Put your first build in the Blueprint</Link> under Leadership responsibilities.</p>
+          <p className="mt-4 text-sm"><Link href="/road" className="btn-link">Put your first build in My system</Link> under Leadership responsibilities.</p>
           <Source>{entrepreneur.owner.source}</Source>
         </Card>
       )}
 
       {profile.pathway === "PERSONAL" && (
         <Card>
-          <p className="text-[15px]">Your pathway runs on the core: the FORGE assessment, your Action Plan, the Discipline by Design Blueprint, your people, and 30-day cycles. The <Link href="/library" className="btn-link">Road Library</Link> has the book&apos;s Road Tests and the workbook exercises.</p>
+          <p className="text-[15px]">Your pathway runs on the core: the self-assessment, your FORGE plan, My system (Discipline by Design), your people, and 30-day cycles. The <Link href="/library" className="btn-link">Library</Link> has the FORGE guide and exercises.</p>
         </Card>
       )}
 
-      <Link href="/pathway/eqi" className="card block mt-5 hover:border-navy/40">
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 className="h3">EQ-i priorities</h2>
-          <span className="chip">{profile.eqiEnabled ? `${eqiCount} added` : "Optional"}</span>
-        </div>
-        <p className="text-sm muted mt-1">
-          {profile.eqiEnabled
-            ? "Connect what you learned in your EQ-i debrief to a FORGE pillar, a practice and a 30-day cycle."
-            : "If you have taken the EQ-i 2.0 and had a debrief, you can connect it to your FORGE work here. If you have not, skip this."}
-        </p>
+      <Link href="/feedback" className="card block mt-5 hover:border-navy/40">
+        <h2 className="h3">My feedback</h2>
+        <p className="text-sm muted mt-1">Had a 360 or an EQ-i debrief? Add your own summary and connect it to a FORGE rule, a practice and your 30 days.</p>
       </Link>
 
       <Card className="mt-8">
