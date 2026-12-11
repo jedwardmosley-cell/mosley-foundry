@@ -31,7 +31,7 @@ export async function PeopleSection({ userId, wantedRole }: { userId: string; wa
       <div className="mb-4 flex items-end justify-between gap-3">
         <div>
           <h2 className="font-book text-[24px] leading-tight text-heading">My people</h2>
-          <p className="mt-1 text-[15px] text-ink-soft">{rels.length === 0 ? (pack.nobodyNote ?? "A life built around growth needs people built around growth.") : "The people who keep you centered: who guides you, who walks with you and who you develop. Add as many as you need."}</p>
+          <p className="mt-1 text-[15px] text-ink-soft">{rels.length === 0 ? (pack.nobodyNote ?? "A life built around growth needs people built around growth.") : "The people who keep you centered: who guides you, who rides with you and who you develop. Add as many as you need."}</p>
         </div>
       </div>
 

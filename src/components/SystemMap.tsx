@@ -49,7 +49,7 @@ export function SystemMap({ name, nodes }: { name: string; nodes: MapNode[] }) {
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="mx-auto w-full max-w-[440px] h-auto" role="img" aria-label={`My system: ${nodes.length} ${nodes.length === 1 ? "thing" : "things"} around you`}>
       <circle cx={cx} cy={cy} r={R} fill="none" stroke="rgb(var(--line))" strokeDasharray="3 5" />
-      {/* The road through the middle: the center line runs from who guides you to who you develop, crossed by who walks with you and what you do. */}
+      {/* The road through the middle: the center line runs from who guides you to who you develop, crossed by who rides with you and what you do. */}
       <line x1={cx} y1={28} x2={cx} y2={H - 26} stroke="rgb(var(--lane))" strokeWidth={4} strokeDasharray="14 9" />
       <line x1={36} y1={cy} x2={W - 36} y2={cy} stroke="rgb(var(--line))" strokeWidth={1.5} />
       {placed.filter((p) => !p.id.startsWith("open-")).map((p) => (
