@@ -65,7 +65,7 @@ Discipline by Design is the structure that keeps everything together. It has two
 - **Habits I'm stopping**: something you've decided to stop. It is private by default. Each day you answer "Kept it" or "Slipped," with no counts.
 - **My people**: who guides you (mentors and coaches), who rides with you (an accountability partner and groups), and who you develop (mentees, your team). There is no limit. Some people have two mentors and five groups. Some have a coach, some don't. Some develop three or four people.
 
-A map shows the person in the middle with their routines and people around them. A section with nobody in it shows a dashed "open seat" to fill.
+A map shows the person in the middle with their routines and people around them. A section with no one in it shows a dashed "open seat" to fill.
 
 ## Every day: Today
 
@@ -86,10 +86,51 @@ At day 30 you take Where I am again and see how each rule moved. Then you choose
 
 ## Tools, off the main path
 
-- **Set the Tone** (The Center Console): how you talk to yourself and to others, including before a hard conversation.
-- **The Glove Box**: your power statements, kept within reach.
-- **Help me with this**: optional AI help to think something through or practice a hard conversation.
-- A private journal, a library on the FORGE framework, and My feedback, for your own summary of a 360 or an EQ-i debrief.
+The tools sit outside the five parts. They are there when they help, and every one of them is private.
+
+### Set the Tone (The Center Console)
+
+How you talk to yourself and to others. Your words shape what you believe, and what you believe shapes what you do. Set the Tone reads your words against your own five FORGE statements. It has two modes.
+
+- **With myself: "What did you just tell yourself?"** Write it word for word, the way it sounded, for example "I can't run this meeting. They never listen to me anyway." The reading shows:
+  - the limited language in what you said, each phrase with a truer way to say it
+  - the chain: how you think about it, so you talk about it like this, so you feel this, so you do this, and where to step in
+  - which of your FORGE statements it pulls against or supports
+  - a line to coach yourself by your own first name, the way a good coach would
+  - a question from the book to sit with
+- **With someone else: "How do I say it?"** Name who it's with, what's going on, and what you're tempted to say. You get a better way to say it, the tone to set, questions to ask, and a line to use if it goes sideways. You can then practice the conversation with the AI playing the other person.
+- **The three-day language audit.** From the book: for three days the app counts the limited phrases you use, then shows your pattern.
+
+Every reading ends with an offer to keep a line in the Glove Box. If what you write sounds like more than a coaching moment, Set the Tone stops, says you don't have to carry it alone, and points you to someone you trust, a professional, or the 988 Suicide and Crisis Lifeline in the US.
+
+### The Glove Box
+
+Your power statements, kept within reach: a line from Set the Tone that landed, something you read, or something someone said to you. Pull one out before a moment that matters, so your words are already set when you get there. Each day the Glove Box offers one line "For today."
+
+Before you keep a line, test it with the three Cs. A good statement does at least one of three things:
+
+- **Claim**: a victory, a milestone or an outcome you're going after. "I'm leading the team that hits this quarter's number."
+- **Confirm**: a belief about what you're capable of. "I stay calm when a decision gets challenged."
+- **Condemn**: the negativity or roadblock that would stop you. "Old doubts don't get a vote on today."
+
+### Help me with this
+
+Optional AI help, from the round button on every screen. It knows your plan, if you allow it.
+
+- **Think it through**: examine a decision, a pattern or an obstacle, and design a small experiment for this week.
+- **Practice a hard conversation**: rehearse with a realistic counterpart, then get feedback on what landed.
+- **Prepare for coaching**: get ready for your next session with your human coach.
+
+It offers words and questions. It never decides for you, and it can be turned off in Settings.
+
+### My feedback
+
+Your own summary of a 360, an EQ-i debrief or other feedback, in your words, with a file if you want one (your own notes, never the full report). Tag the FORGE rules it speaks to, and Where I am shows it beside your own answers. Under "What I'm working on from this," anything can become your next development opportunity or a routine in My system. Private unless you share it.
+
+### Private journal and Library
+
+- **Private journal**: only you ever see it. It is never shared, with a coach or anyone else.
+- **Library**: the FORGE framework guide, each rule in full, for when you want to go deeper than the app's short versions.
 
 ## Coaching and privacy
 
