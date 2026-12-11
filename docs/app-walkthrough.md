@@ -20,7 +20,7 @@ My plan shows all five parts on one page. It prints, and it has a "Copy for my A
 
 ## Getting started: about thirty minutes, in one sitting
 
-A new person walks through four steps.
+The first time someone signs in, the app opens with a short welcome video (about ninety seconds) that shows how everything fits together, with a link to the complete guide. Then they choose their program (Personal, Leading Others or Entrepreneurial) and walk through four steps. The welcome video and the guide stay under More and on the Guide page.
 
 ### Step 1. Who I am
 
@@ -144,4 +144,3 @@ Everything starts private. If you work with a coach, each part of the plan has i
 - Say **development opportunity** for the one thing worked on for thirty days.
 - Never describe Where I am with scores, numbers, or as validated or scientific.
 - The accountability partner knows your plan, checks on you, tells you the truth, and notices the wins. They are more than the person who finds out when you slip.
-- There is also a faith edition, The Road to Renewal, which runs on the same app. In it, "Habits I'm stopping" is called "What I'm fasting from."

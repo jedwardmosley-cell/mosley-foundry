@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Both Hands on the Wheel: The Complete Guide</title>
+<!-- The source of public/both-hands-guide.pdf. Rebuild it with: npx tsx scripts/build-guide.ts -->
+<style>
+@font-face { font-family: "Alegreya"; font-weight: 400; src: url(../../node_modules/@fontsource/alegreya/files/alegreya-latin-400-normal.woff2); }
+@font-face { font-family: "Alegreya"; font-weight: 700; src: url(../../node_modules/@fontsource/alegreya/files/alegreya-latin-700-normal.woff2); }
+@font-face { font-family: "Alegreya"; font-weight: 800; src: url(../../node_modules/@fontsource/alegreya/files/alegreya-latin-800-normal.woff2); }
+@font-face { font-family: "Alegreya"; font-weight: 500; font-style: italic; src: url(../../node_modules/@fontsource/alegreya/files/alegreya-latin-500-italic.woff2); }
+@font-face { font-family: "Overpass"; font-weight: 100 900; src: url(../../node_modules/@fontsource-variable/overpass/files/overpass-latin-wght-normal.woff2); }
+@page { size: Letter; margin: 0; }
+:root { --navy: #1E2F4A; --deep: #122032; --paper: #F4EFE7; --card: #FFFDF9; --ink: #1C222D; --soft: #4E5664; --gold: #B86A10; --lane: #E0922A; --line: #E2D9CA;
+  --F: #4A6FA5; --O: #5E7A64; --R: #A77B3B; --G: #6B6E99; --E: #B5583A; }
+* { box-sizing: border-box; margin: 0; }
+body { font-family: "Overpass", sans-serif; color: var(--ink); font-size: 10.6pt; line-height: 1.45; }
+.page { width: 8.5in; height: 11in; position: relative; overflow: hidden; background: var(--paper); page-break-after: always; }
+.page:last-child { page-break-after: auto; }
+.band { height: 1.55in; background-size: cover; background-position: center; position: relative; }
+.band::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(18,32,50,0.92) 0%, rgba(18,32,50,0.55) 60%, rgba(18,32,50,0.25) 100%); }
+.band .t { position: absolute; left: 0.6in; bottom: 0.26in; z-index: 1; color: #F4EFE7; }
+.band .n { font-size: 8.4pt; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; color: var(--lane); }
+.band h1 { font-family: "Alegreya", serif; font-weight: 800; font-size: 30pt; line-height: 1.02; margin-top: 4px; }
+.band .bk { font-family: "Alegreya", serif; font-style: italic; font-weight: 500; font-size: 13pt; color: #D6DEE9; margin-top: 2px; }
+.plainband { height: 1.2in; background: var(--navy); }
+.body { padding: 0.36in 0.6in 0.7in; display: flex; gap: 0.34in; }
+.col { flex: 1; min-width: 0; }
+.side { width: 2.05in; flex: none; display: flex; flex-direction: column; gap: 0.18in; align-items: center; }
+.phone { width: 2.0in; border-radius: 0.24in; padding: 0.05in; background: #0E1828; box-shadow: 0 8px 22px rgba(18,32,50,0.25); }
+.phone img { width: 100%; display: block; border-radius: 0.2in; }
+.cap { font-size: 8pt; color: var(--soft); text-align: center; margin-top: -0.1in; }
+.lede { font-family: "Alegreya", serif; font-size: 14pt; line-height: 1.32; color: var(--navy); margin-bottom: 0.14in; }
+h2 { font-family: "Alegreya", serif; font-weight: 800; font-size: 14.5pt; color: var(--navy); margin: 0.17in 0 0.05in; }
+h2:first-child { margin-top: 0; }
+p { margin-bottom: 0.08in; }
+ul, ol { padding-left: 0.2in; margin-bottom: 0.08in; }
+li { margin-bottom: 0.04in; }
+b { color: var(--navy); }
+.k { display: inline-block; width: 0.24in; height: 0.24in; border-radius: 50%; color: #fff; font-weight: 800; font-size: 8.6pt; text-align: center; line-height: 0.24in; margin-right: 6px; }
+table { width: 100%; border-collapse: collapse; margin: 0.06in 0 0.1in; font-size: 9.8pt; }
+td, th { text-align: left; padding: 5px 7px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 7.8pt; letter-spacing: 0.14em; text-transform: uppercase; color: var(--soft); font-weight: 800; }
+td.start { font-family: "Alegreya", serif; font-style: italic; font-weight: 500; font-size: 11pt; color: var(--navy); white-space: nowrap; }
+.note { background: var(--card); border-left: 3px solid var(--lane); border-radius: 6px; padding: 0.1in 0.14in; margin: 0.1in 0; font-size: 9.8pt; }
+.note b { color: var(--gold); }
+.qs { counter-reset: q; list-style: none; padding: 0; }
+.qs li { counter-increment: q; position: relative; padding-left: 0.32in; margin-bottom: 0.07in; }
+.qs li::before { content: counter(q); position: absolute; left: 0; top: 0; width: 0.22in; height: 0.22in; border-radius: 50%; background: var(--navy); color: #fff; font-weight: 800; font-size: 8.4pt; text-align: center; line-height: 0.22in; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 0.04in 0 0.1in; }
+.chip { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 9px; font-size: 8.8pt; }
+.foot { position: absolute; left: 0.6in; right: 0.6in; bottom: 0.3in; display: flex; justify-content: space-between; font-size: 7.6pt; letter-spacing: 0.16em; text-transform: uppercase; color: #8A8F99; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0.18in; }
+.box { background: var(--card); border-radius: 8px; padding: 0.12in 0.15in; }
+.box h3 { font-family: "Alegreya", serif; font-weight: 800; font-size: 12pt; color: var(--navy); margin-bottom: 3px; }
+.box p { font-size: 9.6pt; margin: 0; }
+/* cover */
+.cover { background: radial-gradient(ellipse 90% 70% at 50% 40%, #26395C, #101C2E); color: #F4EFE7; }
+.cover .road { position: absolute; left: 50%; top: 0; bottom: 0; width: 7px; margin-left: -3px; background: repeating-linear-gradient(var(--lane) 0 34px, transparent 34px 58px); opacity: 0.35; }
+.cover .in { position: absolute; left: 0.9in; right: 0.9in; top: 3.1in; text-align: center; }
+.cover .mf { font-size: 9pt; font-weight: 800; letter-spacing: 0.3em; text-transform: uppercase; color: var(--lane); }
+.cover h1 { font-family: "Alegreya", serif; font-weight: 800; font-size: 46pt; line-height: 1; margin: 0.22in 0 0.16in; }
+.cover .sub { font-family: "Alegreya", serif; font-style: italic; font-weight: 500; font-size: 18pt; color: #C9D3E0; }
+.cover .bar { width: 1.6in; height: 5px; border-radius: 3px; background: var(--lane); margin: 0.34in auto; }
+.cover .line { font-size: 11pt; color: #C9D3E0; max-width: 5in; margin: 0 auto; line-height: 1.5; }
+.cover .bottom { position: absolute; left: 0; right: 0; bottom: 0.7in; text-align: center; font-size: 8.4pt; letter-spacing: 0.2em; text-transform: uppercase; color: #8FA0B8; }
+.toc { list-style: none; padding: 0; columns: 2; column-gap: 0.4in; }
+.toc li { display: flex; justify-content: space-between; border-bottom: 1px dotted #C9BFAE; padding: 4px 0; break-inside: avoid; }
+.toc span:last-child { color: var(--soft); }
+</style></head>
+<body>
+
+<!-- 1. Cover -->
+<section class="page cover">
+  <div class="road"></div>
+  <div class="in">
+    <p class="mf">Mosley Foundry</p>
+    <h1>Both Hands on the Wheel</h1>
+    <p class="sub">The complete guide to the app</p>
+    <div class="bar"></div>
+    <p class="line">Every part of the app, what it’s for, and how to use it. Built on the book Both Hands on the Wheel: FORGE and Discipline by Design.</p>
+  </div>
+  <p class="bottom">Who you are, and the structure around you</p>
+</section>
+
+<!-- 2. How it fits together -->
+<section class="page">
+  <div class="plainband"></div>
+  <div class="body" style="padding-top:0.5in">
+    <div class="col">
+      <p class="n" style="font-size:8.4pt;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)">Start here</p>
+      <h2 style="font-size:24pt;margin:4px 0 0.12in">How it fits together</h2>
+      <p class="lede">Good or bad, habits follow who you believe you are. So the app starts with you, the driver. Then it builds the structure around you that keeps you living it.</p>
+      <p>The app is one plan in five parts. Each part has a plain name, with the book’s chapter name underneath.</p>
+      <table>
+        <tr><th>Part</th><th>In the app</th><th>In the book</th></tr>
+        <tr><td>1</td><td><b>Who I am</b></td><td>The Driver’s Seat</td></tr>
+        <tr><td>2</td><td><b>Where I am</b></td><td>The Rules of the Road</td></tr>
+        <tr><td>3</td><td><b>My development opportunity</b></td><td>The Windshield</td></tr>
+        <tr><td>4</td><td><b>My system</b></td><td>The Vehicle Controls</td></tr>
+        <tr><td>5</td><td><b>My progress</b>: Today and My week</td><td>The Dashboard and The Mirrors</td></tr>
+      </table>
+      <p><b>My plan</b> shows all five parts on one page. Around the plan sit a few <b>tools</b>: Set the Tone, the Glove Box, Help me with this, My feedback, a private journal and a library.</p>
+      <h2>In this guide</h2>
+      <ul class="toc">
+        <li><span>Getting started</span><span>3</span></li>
+        <li><span>Who I am</span><span>4</span></li>
+        <li><span>My statement</span><span>5</span></li>
+        <li><span>Where I am</span><span>6</span></li>
+        <li><span>My development opportunity</span><span>7</span></li>
+        <li><span>My system</span><span>8</span></li>
+        <li><span>Today</span><span>9</span></li>
+        <li><span>My week and Day 30</span><span>10</span></li>
+        <li><span>My plan</span><span>11</span></li>
+        <li><span>Set the Tone</span><span>12</span></li>
+        <li><span>The Glove Box</span><span>13</span></li>
+        <li><span>Help me with this, feedback, more</span><span>14</span></li>
+        <li><span>Coaching and privacy</span><span>15</span></li>
+        <li><span>How the plan runs, at a glance</span><span>16</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Both Hands on the Wheel</span><span>2</span></div>
+</section>
+
+<!-- 3. Getting started -->
+<section class="page">
+  <div class="band" style="background-image:url(../../public/chapters/drivers-seat.jpg)"><div class="t"><p class="n">Getting started</p><h1>About thirty minutes</h1><p class="bk">Set it up in one sitting</p></div></div>
+  <div class="body">
+    <div class="col">
+      <p class="lede">The first time you sign in, a short welcome video shows how everything fits together. Then you choose your program (Personal, Leading Others or Entrepreneurial), and the app walks you through four steps.</p>
+      <p>Do them in one sitting, and you’ll finish with a full plan and a system around it.</p>
+      <ol class="qs">
+        <li><b>Who I am.</b> Name your seat, choose how big a turn you’re making, write your five FORGE statements, and pull them into My statement.</li>
+        <li><b>Where I am.</b> An honest look at each FORGE statement this week, in words, with a real moment for each.</li>
+        <li><b>My development opportunity.</b> The one thing you’ll do differently for the next thirty days, four short questions to make it a plan, and one person who knows it.</li>
+        <li><b>My system.</b> A daily routine, a weekly planning time, and an accountability partner.</li>
+      </ol>
+      <p>A bar across the top shows which step you’re on. If you stop partway, Today and that bar show where to pick up.</p>
+      <div class="note"><b>Once your system is set up,</b> Today opens your daily check-in. From then on, a visit takes a few taps.</div>
+      <h2>Finding your way around</h2>
+      <p>On a phone, the bar along the bottom has <b>Today</b>, <b>My plan</b>, <b>My system</b>, <b>My coach</b> and <b>More</b>. The round button opens <b>Help me with this</b>. Everything else is under More.</p>
+    </div>
+    <div class="side"><div class="phone"><img src="shots/identity.jpg"></div><p class="cap">Who I am, the first step</p></div>
+  </div>
+  <div class="foot"><span>Both Hands on the Wheel</span><span>3</span></div>
+</section>
+
+<!-- 4. Who I am -->
+<section class="page">
+  <div class="band" style="background-image:url(../../public/chapters/drivers-seat.jpg)"><div class="t"><p class="n">Part 1</p><h1>Who I am</h1><p class="bk">The Driver’s Seat</p></div></div>
+  <div class="body">
+    <div class="col">
+      <p class="lede">This is the seat of full ownership. You name who you are here, and everything after this page is built on it.</p>
+      <h2>Your seat</h2>
+      <p>“This is about me as a ___.” Tap one or write your own:</p>
+      <div class="chips"><span class="chip">parent</span><span class="chip">manager</span><span class="chip">pastor</span><span class="chip">owner</span><span class="chip">nurse</span><span class="chip">teacher</span><span class="chip">coach</span><span class="chip">salesperson</span><span class="chip">project lead</span><span class="chip">employee</span></div>
+      <h2>How big a turn is this?</h2>
+      <p>Three equal choices, and none ranks above another: <b>Core alignment</b>, <b>Role transition</b> or <b>Reinvention</b>. You can change it later.</p>
+      <h2>FORGE: five FORGE statements</h2>
+      <p>For each rule, write a few sentences in your own words. Each one starts with words that fit its rule.</p>
+      <table>
+        <tr><th>Rule</th><th>What it’s about</th><th>Starts with</th></tr>
+        <tr><td><span class="k" style="background:var(--F)">F</span>Future Focused</td><td>Where you’re going</td><td class="start">I am…</td></tr>
+        <tr><td><span class="k" style="background:var(--O)">O</span>Outcome Aware</td><td>What on course looks like</td><td class="start">I know I’m on course when…</td></tr>
+        <tr><td><span class="k" style="background:var(--R)">R</span>Reason Rooted</td><td>Why it matters</td><td class="start">This matters to me because…</td></tr>
+        <tr><td><span class="k" style="background:var(--G)">G</span>Growth Oriented</td><td>What the gap asks of you</td><td class="start">To close the gap, I am learning to…</td></tr>
+        <tr><td><span class="k" style="background:var(--E)">E</span>Emotionally Anchored</td><td>Who you are when it gets hard</td><td class="start">When it gets hard, I…</td></tr>
+      </table>
+      <div class="note"><b>FORGE is a sequence.</b> Build the vision first (F and O), then lock in why it matters (R), then face the gap (G). Emotionally Anchored keeps it all together. Open “About FORGE” in the app to read why the order matters.</div>
+      <p>Examples are written for your seat, and optional help can suggest words. It never decides for you.</p>
+    </div>
+    <div class="side"><div class="phone"><img src="shots/forge.jpg"></div><p class="cap">A FORGE rule, open</p></div>
+  </div>
+  <div class="foot"><span>Both Hands on the Wheel</span><span>4</span></div>
+</section>
+
+<!-- 5. My statement -->
+<section class="page">
+  <div class="band" style="background-image:url(../../public/chapters/drivers-seat.jpg)"><div class="t"><p class="n">Part 1, continued</p><h1>My statement</h1><p class="bk">Who you are, in one paragraph</p></div></div>
+  <div class="body">
+    <div class="col">
+      <p class="lede">My statement pulls your five FORGE statements into one paragraph that starts with “I am.” It’s built from what you wrote, so it’s yours.</p>
+      <h2>Claimed as true today</h2>
+      <p>Write it as true now. Skip “I want to,” “I will” or “I’m becoming.” If it isn’t fully true yet, find the part that is, and say that.</p>
+      <h2>Four checks for an identity</h2>
+      <ul>
+        <li>Could it go on a to-do list? Then it’s a behavior. Rewrite it.</li>
+        <li>Could you finish it? Then it’s a goal. Rewrite it.</li>
+        <li>Does it lead to many behaviors? Identity does. A behavior leads to one.</li>
+        <li>Is it specific to the change you’re making?</li>
+      </ul>
+      <h2>Keep it in sight</h2>
+      <p>The app turns My statement into a <b>phone or desktop wallpaper</b>, in dark or light, and a <b>page to print</b>. Put it on your lock screen, where you’ll see it every day.</p>
+      <div class="note"><b>Every day,</b> the check-in asks one question about My statement as a whole: did you show up as who you are?</div>
+    </div>
+    <div class="side"><div class="phone"><img src="shots/wallpaper.jpg"></div><p class="cap">My statement as a phone wallpaper</p></div>
+  </div>
+  <div class="foot"><span>Both Hands on the Wheel</span><span>5</span></div>
+</section>
+
+<!-- 6. Where I am -->
+<section class="page">
+  <div class="band" style="background-image:url(../../public/chapters/rules-of-the-road.jpg)"><div class="t"><p class="n">Part 2</p><h1>Where I am</h1><p class="bk">The Rules of the Road</p></div></div>
+  <div class="body">
+    <div class="col">
+      <p class="lede">An honest look at each of your FORGE statements this week. It takes about ten minutes, and it measures you against your own words.</p>
+      <h2>Two questions for each rule</h2>
+      <ol class="qs">
+        <li><b>How often was this true of you this week?</b> Not yet, Starting, Sometimes, Most of the time, or Consistently.</li>
+        <li><b>A real moment.</b> Name something that happened this week that backs your answer.</li>
+      </ol>
+      <p>Answers are words. There are no scores and no numbers anywhere.</p>
+      <h2>What you see after</h2>
+      <p>Where you’re closest to the person you described, your widest gap, and where your answers disagree. With one tap, the widest gap can become your development opportunity.</p>
+      <h2>An honest view from others</h2>
+      <p>Ask up to three people, such as your accountability partner or a mentor. Each sees your five FORGE statements and answers one question for each. They use a link, with no account needed.</p>
+      <h2>At day 30</h2>
+      <p>Take it again and see how each rule moved.</p>
+      <div class="note"><b>Where I am is a development tool.</b> It isn’t a validated test. It shows how you see yourself against your own words.</div>
+    </div>
+    <div class="side"><div class="phone"><img src="shots/where.jpg"></div><p class="cap">One rule at a time</p></div>
+  </div>
+  <div class="foot"><span>Both Hands on the Wheel</span><span>6</span></div>
+</section>
+
+<!-- 7. Development opportunity -->
+<section class="page">
+  <div class="band" style="background-image:url(../../public/chapters/road-ahead.jpg)"><div class="t"><p class="n">Part 3</p><h1>My development opportunity</h1><p class="bk">The Windshield</p></div></div>
+  <div class="body">
+    <div class="col">
+      <p class="lede">One thing you’ll do differently, on purpose, for the next thirty days, to live out My statement. One at a time.</p>
+      <div class="note"><b>For example,</b> “More time with my kids” becomes “Home by 5:30 four nights a week, phones in the basket.”</div>
+      <p>Ideas are offered for your seat and for each rule. Four short questions then turn it into a plan:</p>
+      <ol class="qs">
+        <li>What does it look like at day 30?</li>
+        <li>What will you do differently, and when? This is what your daily check-in asks about.</li>
+        <li>What usually gets in the way?</li>
+        <li>When that happens, what will you do?</li>
+      </ol>
+      <p>The app writes your plan back to you in a few sentences. Change the words until it sounds like you.</p>
+      <h2>Who knows your plan?</h2>
+      <p>Send it to at least one person: an accountability partner who knows your plan, checks on you, tells you the truth and notices the wins. Setup is done when someone knows.</p>
+      <h2>The four weeks</h2>
+      <div class="chips"><span class="chip"><b>Week 1</b> Set it up</span><span class="chip"><b>Week 2</b> Get it going</span><span class="chip"><b>Week 3</b> Clear the way</span><span class="chip"><b>Week 4</b> Make it last</span></div>
+    </div>
+    <div class="side"><div class="phone"><img src="shots/opportunity.jpg"></div><div class="phone"><img src="shots/cycle.jpg"></div></div>
+  </div>
+  <div class="foot"><span>Both Hands on the Wheel</span><span>7</span></div>
+</section>
+
+<!-- 8. My system -->
+<section class="page">
+  <div class="band" style="background-image:url(../../public/chapters/vehicle-controls.jpg)"><div class="t"><p class="n">Part 4</p><h1>My system</h1><p class="bk">The Vehicle Controls, Discipline by Design</p></div></div>
+  <div class="body">
+    <div class="col">
+      <p class="lede">Discipline by Design is the structure that keeps everything together: the things you do on a schedule, and the people around you.</p>
+      <h2>My routines</h2>
+      <p>The fixed things you set once, so you’re not deciding every morning. They’re grouped in areas: personal routines, weekly planning and reflection, relationship check-ins, learning, leadership commitments, and regular review. Give each a day and a time. Each one gets a quick <b>Did it</b> or <b>Didn’t</b> on the day, and they can go on your calendar.</p>
+      <h2>Habits I’m stopping</h2>
+      <p>Something you’ve decided to stop, for a set time or for good. Each day you answer <b>Kept it</b> or <b>Slipped</b>, with no counts. It’s private: it never reaches the AI, your calendar, My plan or the map, and a coach sees it only if you share it.</p>
+      <h2>My people</h2>
+      <div class="two">
+        <div class="box"><h3>Who guides you</h3><p>Mentors and a coach</p></div>
+        <div class="box"><h3>Who rides with you</h3><p>An accountability partner and groups</p></div>
+        <div class="box"><h3>Who you develop</h3><p>Mentees and your team</p></div>
+        <div class="box"><h3>No limit</h3><p>Two mentors, five groups, several people you develop</p></div>
+      </div>
+      <p style="margin-top:0.1in">Set how often you check in with each person, and Today shows you when someone is due.</p>
+    </div>
+    <div class="side"><div class="phone"><img src="shots/routines.jpg"></div><div class="phone"><img src="shots/people.jpg"></div></div>
+  </div>
+  <div class="foot"><span>Both Hands on the Wheel</span><span>8</span></div>
+</section>
+
+<!-- 9. Today -->
+<section class="page">
+  <div class="band" style="background-image:url(../../public/chapters/dashboard-dark.jpg)"><div class="t"><p class="n">Part 5</p><h1>Today</h1><p class="bk">The Dashboard</p></div></div>
+  <div class="body">
+    <div class="col">
+      <p class="lede">Today is the front page: the day of your thirty, your development opportunity, and a line of thirty marks for the thirty days.</p>
+      <h2>The daily check-in</h2>
+      <ul>
+        <li><b>Did you do it today?</b> Done, Partial or Not yet.</li>
+        <li><b>Showed up as who I am?</b> Yes, Partly or Not yet.</li>
+        <li>Add a note if you want, or share it with your coach.</li>
+      </ul>
+      <p>Once you’ve checked in, Today says so, and you can still change it.</p>
+      <h2>Also today</h2>
+      <p>The routines set for this weekday, with their times. The people you’re due to reach. The weekly look back, when it’s due. Anything from your coach.</p>
+      <h2>The map of your system</h2>
+      <p>You in the middle, with what you do and who is around you. A section with no one in it shows a dashed open seat. Tap it to fill it.</p>
+      <div class="note"><b>Calm by design.</b> There are no streaks, points or badges. The point is to keep your plan in front of you every day.</div>
+    </div>
+    <div class="side"><div class="phone"><img src="shots/today.jpg"></div><div class="phone"><img src="shots/map.jpg"></div></div>
+  </div>
+  <div class="foot"><span>Both Hands on the Wheel</span><span>9</span></div>
+</section>
+
+<!-- 10. My week and Day 30 -->
+<section class="page">
+  <div class="band" style="background-image:url(../../public/chapters/mirror.jpg)"><div class="t"><p class="n">Part 5, continued</p><h1>My week and Day 30</h1><p class="bk">The Mirrors and Wheel Alignment</p></div></div>
+  <div class="body">
+    <div class="col">
+      <h2>My week</h2>
+      <p>Once a week, look back and plan the next week. The look back starts from what you recorded each day, so it’s grounded in what happened. Each week asks its own question:</p>
+      <ul>
+        <li><b>Week 2:</b> Is it happening? Are you doing what you said?</li>
+        <li><b>Week 3:</b> Is it working? Is what gets in the way smaller?</li>
+        <li><b>Week 4:</b> What keeps this going after day 30?</li>
+      </ul>
+      <p>Write what next week needs. It shows on Today all week. You can send the person who knows your plan a short update.</p>
+      <h2>Day 30</h2>
+      <p>Take Where I am again and see how each rule moved. Then choose what comes next:</p>
+      <ul>
+        <li>Keep doing this work on your own</li>
+        <li>Go further, with coaching or a group</li>
+        <li>Start a new thirty days on another rule</li>
+      </ul>
+      <h2>A 90-day season</h2>
+      <p>Three thirty-day stretches back to back, with a review at the end that shows your answers then and now, side by side.</p>
+    </div>
+    <div class="side"><div class="phone"><img src="shots/week.jpg"></div><p class="cap">My week</p></div>
+  </div>
+  <div class="foot"><span>Both Hands on the Wheel</span><span>10</span></div>
+</section>
+
+<!-- 11. My plan -->
+<section class="page">
+  <div class="plainband"></div>
+  <div class="body" style="padding-top:0.5in">
+    <div class="col">
+      <p style="font-size:8.4pt;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)">Everything on one page</p>
+      <h2 style="font-size:24pt;margin:4px 0 0.12in">My plan</h2>
+      <p class="lede">My plan shows all five parts top to bottom: who you are, where you are, what you’re working on and its plan, your system, and your progress so far.</p>
+      <p>Each part opens the screen where you write it. Print it, or keep it as your one-page summary.</p>
+      <h2>Take it to your AI</h2>
+      <p>If you use ChatGPT, Claude, Gemini or another AI tool, tap <b>Copy for my AI</b> and paste it in. It carries My statement, your five FORGE statements and your thirty-day plan, in your words. It asks the AI to:</p>
+      <ul>
+        <li>measure your decisions and hard days against who you said you are</li>
+        <li>ask one question at a time, starting with “did you do it today?”</li>
+        <li>leave your statement and plan alone, since changes happen in the app</li>
+        <li>send you back to the app to check in, and once a week to look back</li>
+      </ul>
+      <div class="note"><b>Your choice.</b> Pasting shares your statement and plan with that tool, so use one you trust. The prompt leaves out other people’s names.</div>
+    </div>
+    <div class="side"><div class="phone"><img src="shots/plan.jpg"></div><p class="cap">My plan</p></div>
+  </div>
+  <div class="foot"><span>Both Hands on the Wheel</span><span>11</span></div>
+</section>
+
+<!-- 12. Set the Tone -->
+<section class="page">
+  <div class="band" style="background-image:url(../../public/chapters/center-console.jpg)"><div class="t"><p class="n">Tool</p><h1>Set the Tone</h1><p class="bk">The Center Console</p></div></div>
+  <div class="body">
+    <div class="col">
+      <p class="lede">How you talk to yourself and to others. Your words shape what you believe, and what you believe shapes what you do.</p>
+      <h2>With myself</h2>
+      <p>“What did you just tell yourself?” Write it word for word, the way it sounded. The reading shows:</p>
+      <ul>
+        <li>the limited language in it, with a truer way to say each phrase</li>
+        <li>the chain: how you think about it, how you talk about it, how you feel, what you do, and where to step in</li>
+        <li>which of your FORGE statements it pulls against or supports</li>
+        <li>a line to coach yourself by your own first name</li>
+        <li>a question from the book to sit with</li>
+      </ul>
+      <h2>With someone else</h2>
+      <p>“How do I say it?” Name who it’s with, what’s going on, and what you’re tempted to say. You get a better way to say it, the tone to set, questions to ask, and a line for if it goes sideways. Then practice the conversation.</p>
+      <h2>The three-day language audit</h2>
+      <p>From the book. For three days, the app counts the limited phrases you use, then shows your pattern.</p>
+      <div class="note"><b>Keep what lands.</b> Every reading ends with an offer to put a line in the Glove Box.</div>
+    </div>
+    <div class="side"><div class="phone"><img src="shots/tone.jpg"></div><p class="cap">Set the Tone</p></div>
+  </div>
+  <div class="foot"><span>Both Hands on the Wheel</span><span>12</span></div>
+</section>
+
+<!-- 13. Glove Box -->
+<section class="page">
+  <div class="band" style="background-image:url(../../public/chapters/glove-box.jpg)"><div class="t"><p class="n">Tool</p><h1>The Glove Box</h1><p class="bk">Your power statements, kept within reach</p></div></div>
+  <div class="body">
+    <div class="col">
+      <p class="lede">Lines worth keeping: something you read, something someone said to you, or a rewrite from Set the Tone that landed.</p>
+      <p>Pull one out before a moment that matters, so your words are already set when you get there. Each day the Glove Box offers one line for today. Read it out loud once.</p>
+      <h2>The three Cs</h2>
+      <p>Test a statement before you keep it. A good one does at least one of three things.</p>
+      <div class="two" style="grid-template-columns:1fr">
+        <div class="box"><h3>Claim</h3><p>A victory, a milestone or an outcome you’re going after. <i>“I’m leading the team that hits this quarter’s number.”</i></p></div>
+        <div class="box"><h3>Confirm</h3><p>A belief about what you’re capable of. <i>“I stay calm when a decision gets challenged.”</i></p></div>
+        <div class="box"><h3>Condemn</h3><p>The negativity or roadblock that would stop you. <i>“Old doubts don’t get a vote on today.”</i></p></div>
+      </div>
+    </div>
+    <div class="side"><div class="phone"><img src="shots/glovebox.jpg"></div><p class="cap">The Glove Box</p></div>
+  </div>
+  <div class="foot"><span>Both Hands on the Wheel</span><span>13</span></div>
+</section>
+
+<!-- 14. Help me with this, feedback, journal, library -->
+<section class="page">
+  <div class="plainband"></div>
+  <div class="body" style="padding-top:0.5in">
+    <div class="col">
+      <p style="font-size:8.4pt;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)">Tools</p>
+      <h2 style="font-size:24pt;margin:4px 0 0.12in">More help, when you want it</h2>
+      <h2>Help me with this</h2>
+      <p>Optional AI help, from the round button on every screen. It works from what you’ve written, if you allow it.</p>
+      <ul>
+        <li><b>Think it through:</b> examine a decision, a pattern or an obstacle, and design a small experiment for this week.</li>
+        <li><b>Practice a hard conversation:</b> rehearse with a realistic counterpart, then get feedback on what landed.</li>
+        <li><b>Prepare for coaching:</b> get ready for your next session with your human coach.</li>
+      </ul>
+      <p>It offers words and questions, and you decide. It can’t see your private journal, and you can turn it off in Settings.</p>
+      <h2>My feedback</h2>
+      <p>Your own summary of a 360, an EQ-i debrief or other feedback, with a file if you want (your own notes, never the full report). Tag the rules it speaks to, and Where I am shows it beside your answers. Anything you’re working on from it can become your next development opportunity or a routine.</p>
+      <h2>Private journal</h2>
+      <p>Only you see it. It’s never shared, with a coach or anyone else.</p>
+      <h2>Library</h2>
+      <p>The FORGE framework guide, each rule in full, for when you want to go deeper.</p>
+    </div>
+    <div class="side"><div class="phone"><img src="shots/companion.jpg"></div><div class="phone"><img src="shots/feedback.jpg"></div></div>
+  </div>
+  <div class="foot"><span>Both Hands on the Wheel</span><span>14</span></div>
+</section>
+
+<!-- 15. Coaching and privacy -->
+<section class="page">
+  <div class="plainband"></div>
+  <div class="body" style="padding-top:0.5in">
+    <div class="col">
+      <p style="font-size:8.4pt;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)">You decide</p>
+      <h2 style="font-size:24pt;margin:4px 0 0.12in">Coaching and privacy</h2>
+      <p class="lede">Everything starts private. Being assigned a coach shares nothing until you turn it on.</p>
+      <h2>My coach</h2>
+      <p>If you work with a coach, My coach shows your upcoming sessions and agendas, a place for your prep notes, exercises your coach sets, and what you agreed to. You can mark an agreement done.</p>
+      <h2>What your coach can see</h2>
+      <p>Each part has its own switch: My statement and FORGE statements, Where I am, your daily check-ins, your system, your feedback, habits you’re stopping, and your weekly look backs. Turn on only what you want them to see.</p>
+      <h2>Never shared</h2>
+      <ul>
+        <li>Your private journal</li>
+        <li>Your conversations in Help me with this</li>
+        <li>Individual records, with your organization or a program sponsor</li>
+      </ul>
+      <h2>Your history</h2>
+      <p>Everything you’ve recorded stays with you, and you can export your history at any time.</p>
+    </div>
+    <div class="side"><div class="phone"><img src="shots/sharing.jpg"></div><div class="phone"><img src="shots/coaching.jpg"></div></div>
+  </div>
+  <div class="foot"><span>Both Hands on the Wheel</span><span>15</span></div>
+</section>
+
+<!-- 16. At a glance -->
+<section class="page cover">
+  
+  <div style="position:absolute;left:0.8in;right:0.8in;top:0.9in">
+    <p class="mf" style="text-align:center">At a glance</p>
+    <h1 style="text-align:center;font-size:32pt;margin:0.14in 0 0.4in">How the plan runs</h1>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.22in">
+      <div class="box" style="background:#26395C;color:#F4EFE7"><h3 style="color:#E0922A">Once</h3><p style="color:#D6DEE9">Set up in one sitting: Who I am, Where I am, your development opportunity, your system. About thirty minutes.</p></div>
+      <div class="box" style="background:#26395C;color:#F4EFE7"><h3 style="color:#E0922A">Every day</h3><p style="color:#D6DEE9">Open Today. Did you do it? Did you show up as who you are? Answer your routines, and reach anyone who’s due.</p></div>
+      <div class="box" style="background:#26395C;color:#F4EFE7"><h3 style="color:#E0922A">Every week</h3><p style="color:#D6DEE9">Open My week. Look back on what you recorded, plan the next week, and update the person who knows your plan.</p></div>
+      <div class="box" style="background:#26395C;color:#F4EFE7"><h3 style="color:#E0922A">Every thirty days</h3><p style="color:#D6DEE9">Take Where I am again, see how each rule moved, and choose what comes next.</p></div>
+      <div class="box" style="background:#26395C;color:#F4EFE7"><h3 style="color:#E0922A">Before a moment that matters</h3><p style="color:#D6DEE9">Set the Tone, or pull a line from the Glove Box.</p></div>
+      <div class="box" style="background:#26395C;color:#F4EFE7"><h3 style="color:#E0922A">Anytime</h3><p style="color:#D6DEE9">My plan for the whole picture. Help me with this when you want to think something through.</p></div>
+    </div>
+    <p style="text-align:center;font-family:Alegreya,serif;font-style:italic;font-size:17pt;color:#C9D3E0;margin-top:0.6in">Who you are, and the structure around you.<br>That’s both hands on the wheel.</p>
+  </div>
+  <p class="bottom">Mosley Foundry · Both Hands on the Wheel</p>
+</section>
+
+</body></html>

@@ -720,7 +720,9 @@ export async function redeemAccessCode(fd: FormData) {
   const since = new Date(Date.now() - 15 * 60 * 1000);
   if ((await db.loginAttempt.count({ where: { email: key, ok: false, at: { gte: since } } })) >= 5) redirect(`${back}?code=wait#renewal`);
   const row = code ? await db.accessCode.findUnique({ where: { code } }) : null;
-  const problem = codeProblem(row);
+  const { RENEWAL_OPEN } = await import("@/lib/edition");
+  // While The Road to Renewal is hidden, its codes don't open it.
+  const problem = row && row.edition === "RENEWAL" && !RENEWAL_OPEN ? "off" : codeProblem(row);
   if (problem || !row) {
     await db.loginAttempt.create({ data: { email: key, ok: false } });
     redirect(`${back}?code=${problem ?? "unknown"}#renewal`);
@@ -744,6 +746,9 @@ export async function redeemAccessCode(fd: FormData) {
 export async function chooseBook(fd: FormData) {
   const u = await requireUser("PARTICIPANT");
   const { book, back } = parse(z.object({ book: z.enum(["BOTH_HANDS", "RENEWAL"]), back: z.enum(["onboarding", "settings"]).default("onboarding") }), fd);
+  // While The Road to Renewal is hidden, nobody can move into it. Moving out of it still works.
+  const { RENEWAL_OPEN } = await import("@/lib/edition");
+  if (book === "RENEWAL" && !RENEWAL_OPEN && u.edition !== "RENEWAL") redirect(back === "settings" ? "/settings" : "/onboarding");
   if (u.edition !== book) {
     await db.user.update({ where: { id: u.id }, data: { edition: book } });
     await audit(u, "edition.choose", u.id, book);

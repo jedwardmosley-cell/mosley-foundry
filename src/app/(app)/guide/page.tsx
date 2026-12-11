@@ -4,6 +4,7 @@ import { canCoach } from "@/lib/roles";
 import { CLIENT_GUIDE, COACH_GUIDE, ADMIN_GUIDE, type GuideSection } from "@/content/guide";
 import { PageHeader } from "@/components/ui";
 import { OpenOnHash } from "@/components/OpenOnHash";
+import { WELCOME_FILES } from "@/content/welcome";
 
 export const metadata = { title: "Guide" };
 
@@ -43,6 +44,10 @@ export default async function GuidePage() {
       <PageHeader eyebrow="How to use the app" title="Guide">
         Short steps for each part of the app. Tap a section to open it.
       </PageHeader>
+      <div className="mb-6 flex flex-wrap gap-3">
+        <Link href="/welcome" className="btn-quiet">Watch the welcome video</Link>
+        <a href={WELCOME_FILES.guide} target="_blank" rel="noopener" className="btn-quiet">The complete guide (PDF)</a>
+      </div>
       <OpenOnHash />
 
       {u.role === "PARTICIPANT" && <Sections prefix="client" sections={CLIENT_GUIDE} />}

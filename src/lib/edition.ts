@@ -2,6 +2,13 @@
  * Editions: the same app built on a different book. Both Hands on the Wheel is the default.
  * The Road to Renewal opens with an access code. Everything works the same; the name, the look and the book change.
  */
+
+/**
+ * The Road to Renewal is hidden for now, at the author's request: no one is offered it when they start, Settings
+ * shows no book switch, and codes and the book choice can't open it. Anyone already in it keeps it, and can switch
+ * to Both Hands in Settings. Set this to true to offer it again; nothing else needs to change.
+ */
+export const RENEWAL_OPEN = false;
 export const EDITIONS = {
   BOTH_HANDS: { key: "BOTH_HANDS", name: "Both Hands on the Wheel", tagline: "Mosley Foundry", className: "" },
   RENEWAL: { key: "RENEWAL", name: "The Road to Renewal", tagline: "Faith, Discipline, and the Journey to Lasting Change", className: "edition-renewal" },
