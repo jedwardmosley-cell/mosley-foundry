@@ -11,6 +11,7 @@ import { randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { audit } from "@/lib/access";
 import { emailAvailable, sendEmail, appUrl } from "@/lib/email";
+import { approvedEmail } from "@/content/welcome";
 import { isDemoAddress, DEMO_ADDRESS_NOTE } from "@/lib/demo";
 
 const admin = () => requireUser("ADMIN");
@@ -148,13 +149,8 @@ export async function approveUser(fd: FormData) {
   await db.user.update({ where: { id: u.id }, data: { status: "ACTIVE", orgId: u.orgId ?? a.orgId, approvedAt: new Date(), approvedBy: a.name } });
   await audit(a, "admin.approve_signup", u.id);
   if (emailAvailable()) {
-    const link = `${appUrl()}/login`;
-    await sendEmail({
-      to: u.email,
-      subject: "Your account is ready",
-      text: `Hi ${u.name.split(" ")[0]},\n\nYour account on Both Hands on the Wheel is approved. Sign in here: ${link}`,
-      html: `<p>Hi ${u.name.split(" ")[0].replace(/</g, "&lt;")},</p><p>Your account on Both Hands on the Wheel is approved.</p><p><a href="${link}">Sign in</a></p>`,
-    }).catch(() => false);
+    // The welcome email: short, because the app's first screen does the explaining with the welcome video.
+    await sendEmail({ to: u.email, ...approvedEmail(u.name.split(" ")[0], appUrl()) }).catch(() => false);
   }
   revalidatePath("/admin/people");
 }

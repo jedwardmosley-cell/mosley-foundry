@@ -69,6 +69,11 @@ Plain names lead. The book's chapter name is a small subtitle. Names live in `sr
   There is no limit per kind of person. The app does not use the word "council".
   The Center Console is a part of the car in the book. It is never a name for the people.
   It is the book name under Set the Tone.
+- **The Road to Renewal is hidden for now.** `RENEWAL_OPEN` in `src/lib/edition.ts` is false: new people aren't
+  offered it, Settings shows no book switch, and codes can't open it. Anyone already in it keeps it. Don't mention it
+  in anything client-facing (walkthrough, guide, emails) until the author reopens it.
+- **First sign-in** opens with the welcome video (`/onboarding`), then the program choice and Getting started.
+  The video and the complete guide also live at `/welcome`, under More and on the Guide page. Wording: `src/content/welcome.ts`.
 - **Terms the author may still change:** "development opportunity" and the page name "My plan".
   The author is weighing "development plan" against coaching-market language.
 
@@ -88,5 +93,8 @@ Plain names lead. The book's chapter name is a small subtitle. Names live in `sr
   `npm run build`, start the app, `npm run db:reset`, then `BASE_URL=http://localhost:3000 npm run test:e2e`.
   It walks 42 checks and its selectors use on-screen wording, so wording changes usually need test updates.
 - Work on a branch and open a pull request against `main`. Squash merge, only on "Merge".
+- **The complete guide** (`public/both-hands-guide.pdf`) is built from `docs/guide/guide.html` with
+  `npx tsx scripts/build-guide.ts`. When what a person sees changes, update the guide's words (and screenshots in
+  `docs/guide/shots` if a screen changed) and rebuild it in the same pull request.
 - `docs/app-walkthrough.md` describes the app for NotebookLM and new users. When a change alters what a
   person sees (names, steps, questions), update it in the same pull request.

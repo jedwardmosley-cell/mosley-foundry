@@ -4,6 +4,10 @@ import { PageHeader } from "@/components/ui";
 
 // Each place in the app, with a few words on what it's for. One line each, so the list reads at a glance.
 const GROUPS: [string, [string, string, string][]][] = [
+  ["Start here", [
+    ["/welcome", "Welcome video", "How it all fits, in ninety seconds"],
+    ["/both-hands-guide.pdf", "The complete guide", "Every part, with pictures (PDF)"],
+  ]],
   ["My plan", [
     ["/plan", "My plan", "Everything on one page"],
     ["/identity", "Who I am", "Your seat, five FORGE statements, My statement"],
@@ -46,10 +50,18 @@ export default async function MorePage() {
           <ul className="card !p-0 overflow-hidden divide-y divide-line">
             {links.map(([href, label, hint]) => (
               <li key={href}>
-                <Link href={href} className="block px-5 py-3 hover:bg-paper sm:flex sm:items-baseline sm:justify-between sm:gap-3">
-                  <span className="block font-medium sm:shrink-0">{label}</span>
-                  {hint && <span className="block text-[13px] text-ink-mute sm:truncate sm:text-right">{hint}</span>}
-                </Link>
+                {href.endsWith(".pdf") ? (
+                  // A file opens in its own tab; the app's link would try to load it as a page.
+                  <a href={href} target="_blank" rel="noopener" className="block px-5 py-3 hover:bg-paper sm:flex sm:items-baseline sm:justify-between sm:gap-3">
+                    <span className="block font-medium sm:shrink-0">{label}</span>
+                    {hint && <span className="block text-[13px] text-ink-mute sm:truncate sm:text-right">{hint}</span>}
+                  </a>
+                ) : (
+                  <Link href={href} className="block px-5 py-3 hover:bg-paper sm:flex sm:items-baseline sm:justify-between sm:gap-3">
+                    <span className="block font-medium sm:shrink-0">{label}</span>
+                    {hint && <span className="block text-[13px] text-ink-mute sm:truncate sm:text-right">{hint}</span>}
+                  </Link>
+                )}
               </li>
             ))}
           </ul>

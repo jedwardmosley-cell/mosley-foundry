@@ -191,7 +191,7 @@ export const COACH_GUIDE: GuideSection[] = [
     id: "see",
     title: "What you can and cannot see",
     steps: [
-      "A new client shows 0 of 8 areas shared. Ask them to open Sharing and turn on what they want you to see.",
+      "A new client shows 0 areas shared. Ask them to open Sharing and turn on what they want you to see.",
       "Each area has its own switch: goals, Where I am, practice, reflections, My system, people, what I'm working on from my feedback, My feedback, Who I am, and My 30-day plan.",
       "You see a written reflection only when the client marks that entry as shared.",
       "You cannot see a client's private journal or their AI conversations.",

@@ -1,3 +1,4 @@
+import { RENEWAL_OPEN } from "@/lib/edition";
 import { requireUser } from "@/lib/auth";
 import { BookSwitch } from "@/components/BookChoice";
 import { db } from "@/lib/db";
@@ -110,9 +111,12 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
               <form action={setCalendarLink}><input type="hidden" name="mode" value="ON" /><Submit>Put it on my calendar</Submit></form>
             )}
           </Row>
-          <Row title="My book" now={u.edition === "RENEWAL" ? "The Road to Renewal" : "Both Hands on the Wheel"} open={!!sp.book} id="book-row">
-            <BookSwitch edition={u.edition} saved={!!sp.book} />
-          </Row>
+          {/* While The Road to Renewal is hidden, only someone already in it sees the switch, to move to Both Hands. */}
+          {(RENEWAL_OPEN || u.edition === "RENEWAL") && (
+            <Row title="My book" now={u.edition === "RENEWAL" ? "The Road to Renewal" : "Both Hands on the Wheel"} open={!!sp.book} id="book-row">
+              <BookSwitch edition={u.edition} saved={!!sp.book} />
+            </Row>
+          )}
           <Row title="AI conversations" now="Delete them all now">
             <form action={deleteAllConversations}><button className="btn-quiet !text-alert">Delete all AI conversations now</button></form>
           </Row>

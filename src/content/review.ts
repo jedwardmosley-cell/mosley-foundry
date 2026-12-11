@@ -3,6 +3,7 @@
  * Clients never see Draft marks. The author sees them here, on the admin Content review page.
  * To approve a set, change its status constant in the file named under "Lives in" to "approved".
  */
+import { WELCOME_STATUS, WELCOME_COPY, approvedEmail } from "./welcome";
 import { IDENTITY_EXAMPLES_STATUS, EXAMPLE_PEOPLE, IDENTITY_TESTS } from "./identityExamples";
 import { WHO_I_AM_STATUS, ROLE_PICKS, KIND_NOTE, WHO_TITLE, WHO_INTRO, WHO_HEADINGS, WHO_NOT_DONE, FORGE_OPENING } from "./whoIAm";
 import { FORGE_LINES_STATUS, FORGE_LINES, PRACTICE_STARTERS, PRACTICE_STARTERS_STATUS } from "./forgeLines";
@@ -31,6 +32,14 @@ const anyDraft = (r: Record<string, OptionList>) => Object.values(r).some((v) =>
 
 export function reviewSets(): ReviewSet[] {
   return [
+    {
+      key: "welcome", title: "Welcome screen, welcome video page and the approval email", where: "First screen after sign-in, More, Guide, and the email when a sign-up is approved", file: "src/content/welcome.ts", draft: WELCOME_STATUS === "draft",
+      groups: [
+        { label: "First screen", items: [WELCOME_COPY.title("Dana"), WELCOME_COPY.intro, WELCOME_COPY.guideLine] },
+        { label: "Welcome video page", items: [WELCOME_COPY.pageTitle, WELCOME_COPY.pageIntro] },
+        { label: "Approval email", items: (() => { const e = approvedEmail("Dana", "https://app.example"); return [e.subject, ...e.text.split("\n").filter(Boolean)]; })() },
+      ],
+    },
     {
       key: "distance", title: "Where I am: the questions", where: "Where I am", file: "src/lib/distance.ts", draft: false,
       groups: [

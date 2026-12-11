@@ -139,11 +139,13 @@ const submitAndWait = async (page: Page, selector: string) => {
     await ac.close();
     await login(page, email, "e2e-password-123");
     await page.goto(`${BASE}/onboarding`);
-    // first the book: both are offered, Renewal with its code box
-    await page.locator("#both-hands h2", { hasText: "Both Hands on the Wheel" }).waitFor();
-    await page.locator("#renewal h2", { hasText: "The Road to Renewal" }).waitFor();
+    // the first screen: the welcome video and the complete guide, then the program. The Road to Renewal is hidden for now.
+    await page.locator("h1", { hasText: "Welcome," }).waitFor();
+    assert.equal(await page.locator('video source[src="/welcome/both-hands-welcome.mp4"]').count(), 1, "the welcome video is on the first screen");
+    assert.equal(await page.locator('a[href="/both-hands-guide.pdf"]').count(), 1, "with the complete guide");
+    assert.equal(await page.locator("text=The Road to Renewal").count(), 0, "Renewal isn't offered");
+    for (const f of ["/welcome/both-hands-welcome.mp4", "/both-hands-guide.pdf", "/welcome/both-hands-welcome-poster.jpg"]) assert.equal((await fetch(`${BASE}${f}`, { method: "HEAD" })).status, 200, f);
     await page.screenshot({ path: `${shots}/01-onboarding.png`, fullPage: true });
-    await Promise.all([page.waitForURL(/book=both/), page.click('#both-hands button:has-text("Start with this book")')]);
     // a new client goes straight into the guided first session; this run takes the full pages instead
     await Promise.all([page.waitForURL("**/start"), page.locator('form:has(input[value="PERSONAL"]) button').click()]);
     await page.waitForSelector("text=Which seat are you in?");
@@ -745,6 +747,8 @@ const submitAndWait = async (page: Page, selector: string) => {
     await g.locator("label", { hasText: "Role transition" }).click();
     await Promise.all([g.waitForURL("**/start?step=1&part=2"), g.click('button:has-text("Save and continue")')]);
     // part 2: the five sides carry the role, and the examples match it (the newly promoted manager first)
+    // each FORGE letter is folded by default; open F to see its question
+    await g.locator("details#f > summary").click();
     await g.waitForSelector("text=As a manager, who is the person I'm driving toward?");
     // examples stay folded under Examples, closest person first (the newly promoted manager); tapping one fills the box
     assert.equal(await g.locator("text=For example").count(), 0, "no example line under the questions");
@@ -917,8 +921,8 @@ const submitAndWait = async (page: Page, selector: string) => {
     assert.equal(p.onboardedAt, null);
     assert.equal(p.destination, "");
     assert.ok(await db.auditEvent.findFirst({ where: { actorId: guided.id, action: "participant.start_over" } }), "logged");
-    // the login still works, and the client goes back through the guided session, choosing the book again first
-    await Promise.all([g.waitForURL(/book=both/), g.click('#both-hands button:has-text("Start with this book")')]);
+    // the login still works, and the client goes back through the guided session, starting from the welcome screen
+    await g.locator("h1", { hasText: "Welcome," }).waitFor();
     await Promise.all([g.waitForURL("**/start"), g.locator('form:has(input[value="PERSONAL"]) button').click()]);
     await g.waitForSelector("text=Which seat are you in?");
     await gc.close();
@@ -1324,7 +1328,7 @@ const submitAndWait = async (page: Page, selector: string) => {
     await row.locator('button:has-text("Assign")').waitFor({ state: "detached" });
     await page.goto(`${BASE}/coach`);
     await page.waitForSelector("text=Lena Ortiz");
-    await page.waitForSelector("text=0 of 10 areas shared");
+    await page.waitForSelector("text=0 of 11 areas shared");
     const denied = await page.goto(`${BASE}/coach/${dana.id}`);
     assert.equal(denied?.status(), 404, "admin-coach cannot open someone they do not coach");
     const j = await page.goto(`${BASE}/journal`);
@@ -1540,7 +1544,7 @@ const submitAndWait = async (page: Page, selector: string) => {
     await cc.close();
   });
 
-  await check("12d. The Road to Renewal: a new client chooses it with no code, and can switch books in Settings", async () => {
+  await check("12d. The Road to Renewal is hidden: not offered, no book switch, codes and the book choice can't open it", async () => {
     const pw = hashPassword("renewal-password-1");
     const who = await db.user.create({ data: { email: `e2e-renew-${Date.now()}@example.test`, name: "Renew A (E2E)", role: "PARTICIPANT", passwordHash: pw, profile: { create: {} } } });
     const pc = await browser.newContext();
@@ -1548,18 +1552,21 @@ const submitAndWait = async (page: Page, selector: string) => {
     try {
       await login(pp, who.email, "renewal-password-1");
       await pp.goto(`${BASE}/onboarding`);
-      assert.equal(await pp.locator('input[name="code"]').count(), 0, "no code box");
-      await Promise.all([pp.waitForURL(/book=renewal/), pp.click('#renewal button:has-text("Start with this book")')]);
-      assert.equal((await db.user.findUniqueOrThrow({ where: { id: who.id } })).edition, "RENEWAL");
-      await pp.locator("text=You're in The Road to Renewal").first().waitFor();
-      assert.match(await pp.title(), /The Road to Renewal/);
-      assert.ok(await pp.locator(".edition-renewal").count(), "the Renewal colors are on");
-      // switching books in Settings keeps everything; only the book changes
+      await pp.locator("h1", { hasText: "Welcome," }).waitFor();
+      assert.equal(await pp.locator("#renewal").count(), 0, "no Renewal card");
+      // even a link that names Renewal doesn't move them into it
+      await pp.goto(`${BASE}/onboarding?book=renewal`);
+      assert.equal((await db.user.findUniqueOrThrow({ where: { id: who.id } })).edition, "BOTH_HANDS");
+      await pp.goto(`${BASE}/settings`);
+      assert.equal(await pp.locator("text=My book").count(), 0, "no book switch in Settings");
+      // someone already in Renewal keeps it, and can move to Both Hands in Settings
+      await db.user.update({ where: { id: who.id }, data: { edition: "RENEWAL" } });
+      await pp.goto(`${BASE}/dashboard`);
       await pp.goto(`${BASE}/settings#book`);
+      assert.match(await pp.title(), /The Road to Renewal/);
       await Promise.all([pp.waitForURL(/book=1/), pp.click('#book #both-hands button:has-text("Switch to this book")')]);
       assert.equal((await db.user.findUniqueOrThrow({ where: { id: who.id } })).edition, "BOTH_HANDS");
       assert.match(await pp.title(), /Both Hands on the Wheel/);
-      await pp.locator("#book #both-hands >> text=Your book").waitFor();
     } finally {
       await pc.close();
       await db.user.delete({ where: { id: who.id } });
