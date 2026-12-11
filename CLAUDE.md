@@ -88,3 +88,5 @@ Plain names lead. The book's chapter name is a small subtitle. Names live in `sr
   `npm run build`, start the app, `npm run db:reset`, then `BASE_URL=http://localhost:3000 npm run test:e2e`.
   It walks 42 checks and its selectors use on-screen wording, so wording changes usually need test updates.
 - Work on a branch and open a pull request against `main`. Squash merge, only on "Merge".
+- `docs/app-walkthrough.md` describes the app for NotebookLM and new users. When a change alters what a
+  person sees (names, steps, questions), update it in the same pull request.
