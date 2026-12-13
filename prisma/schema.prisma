@@ -85,6 +85,7 @@ model User {
   cohortBriefs                  CohortBrief[]        @relation("CohortBriefCoach")
   auditEvents                   AuditEvent[]         @relation("AuditActor")
   feedback                      Feedback[]
+  chapterPath                   ChapterPath?
 }
 
 model Session {
@@ -788,4 +789,16 @@ model SeatExample {
   key       String   @id // "<edition>|<level>|<seat, lowercased>"
   json      String // { who, claim, statement, lines: { destination, lineO, why, lineG, lineE } }
   createdAt DateTime @default(now())
+}
+
+/// Chapter by chapter: chapters 1 to 8 of the book, one a week, after the first 30 days (or when a cohort starts it).
+model ChapterPath {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status    String   @default("ACTIVE") // enum: ACTIVE | LATER (said "Not now") | STOPPED | DONE
+  startedOn String   @default("") // YYYY-MM-DD, a Monday: the day chapter 1 opens. Chapter n opens n-1 weeks later.
+  notes     String   @default("{}") // JSON: { "1": { "note": "...", "at": "ISO date" } } how each chapter's Road Test went, in the client's words
+  cohortId  String? // set when a cohort started it for the group
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

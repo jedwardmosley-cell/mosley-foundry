@@ -1,3 +1,5 @@
+import { CHAPTER_WORDS, CHAPTER_PLAN } from "@/content/chapters";
+import { parseNotes } from "@/lib/chapters";
 import "server-only";
 import { stoppingWords } from "@/content/stopping";
 import { positionWord } from "@/lib/distance";
@@ -72,5 +74,12 @@ export async function developmentSummary(userId: string, name: string) {
     for (const w of d.weekly) L.push(`- Week of ${fmt(w.weekOf)}: built: ${w.built || "-"}; avoided: ${w.avoided || "-"}; next: ${w.nextWeek || "-"}`);
   }
   L.push("", "_Private journal entries and AI conversations are not included in this export._");
+  // Chapter by chapter: how each Road Test went, in their words.
+  const chapters = await db.chapterPath.findUnique({ where: { userId } });
+  const notes = chapters ? parseNotes(chapters.notes) : {};
+  if (Object.keys(notes).length) {
+    L.push("", `## ${CHAPTER_WORDS.name}`);
+    for (const c of CHAPTER_PLAN) if (notes[String(c.n)]?.note) L.push(`- **${c.n}. ${c.title}:** ${notes[String(c.n)].note}`);
+  }
   return L.join("\n");
 }

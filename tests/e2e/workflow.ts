@@ -1328,7 +1328,7 @@ const submitAndWait = async (page: Page, selector: string) => {
     await row.locator('button:has-text("Assign")').waitFor({ state: "detached" });
     await page.goto(`${BASE}/coach`);
     await page.waitForSelector("text=Lena Ortiz");
-    await page.waitForSelector("text=0 of 11 areas shared");
+    await page.waitForSelector("text=0 of 12 areas shared");
     const denied = await page.goto(`${BASE}/coach/${dana.id}`);
     assert.equal(denied?.status(), 404, "admin-coach cannot open someone they do not coach");
     const j = await page.goto(`${BASE}/journal`);
@@ -1613,6 +1613,64 @@ const submitAndWait = async (page: Page, selector: string) => {
     } finally {
       await db.user.update({ where: { id: dana.id }, data: { edition: "BOTH_HANDS" } });
       await c.close();
+    }
+  });
+
+  await check("12g. Chapter by chapter: offered after day 30, one chapter a week, looked back on in My week, shared only by choice", async () => {
+    const dana = await db.user.findUniqueOrThrow({ where: { email: "dana@demo.bothhands.app" } });
+    const cycles = await db.developmentCycle.findMany({ where: { userId: dana.id }, select: { id: true, startDate: true } });
+    const c = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const p: Page = await c.newPage();
+    try {
+      await db.chapterPath.deleteMany({ where: { userId: dana.id } });
+      await login(p, dana.email);
+      await p.goto(`${BASE}/chapters`);
+      if (await p.locator("text=The book's chapters aren't on this server yet").count()) return; // the book isn't installed here
+      // inside the first 30 days, Today doesn't offer it
+      await db.developmentCycle.updateMany({ where: { userId: dana.id }, data: { startDate: new Date(Date.now() - 5 * 864e5), status: "ACTIVE" } });
+      await p.goto(`${BASE}/dashboard`);
+      assert.equal(await p.locator('section[aria-label="Chapter by chapter"]').count(), 0, "not in the first 30 days");
+      // after day 30 it is offered, needs the book, and starts on a Monday
+      await db.developmentCycle.updateMany({ where: { userId: dana.id }, data: { startDate: new Date(Date.now() - 35 * 864e5) } });
+      await p.goto(`${BASE}/dashboard`);
+      const offer = p.locator('section[aria-label="Chapter by chapter"]');
+      await offer.locator("text=Your next eight weeks: the whole book, one chapter a week.").waitFor();
+      assert.ok(await offer.locator("text=You need your copy of the book.").count());
+      await Promise.all([p.waitForURL(/\/chapters/), offer.locator('button:has-text("Start")').click()]);
+      // chapter 1 opens this week (moved to this Monday so the test runs any day); the rest wait their turn
+      const mon = new Date(); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
+      const ymd = `${mon.getFullYear()}-${String(mon.getMonth() + 1).padStart(2, "0")}-${String(mon.getDate()).padStart(2, "0")}`;
+      await db.chapterPath.update({ where: { userId: dana.id }, data: { startedOn: ymd } });
+      await p.goto(`${BASE}/chapters`);
+      await p.locator("text=Week 1 of 8").first().waitFor();
+      await p.locator("#chapter-1 p.section-label", { hasText: /^This week's Road Test$/ }).waitFor();
+      await p.locator("#chapter-1 >> text=Where it lives in the app").first().waitFor();
+      assert.equal(await p.locator("#chapter-2 >> text=Opens later").count(), 1);
+      assert.equal(await p.locator("#chapter-6 a:has-text('Where it lives')").count(), 0);
+      // Today shows this week's chapter
+      await p.goto(`${BASE}/dashboard`);
+      await p.locator('section[aria-label="Chapter by chapter"] >> text=Week 1 of 8').waitFor();
+      // My week asks how the Road Test went, and the answer moves them on when chapter 2's week comes
+      await p.goto(`${BASE}/reflect`);
+      await p.fill('textarea[name="chapter_note"]', "I owned the late report in standup.");
+      await Promise.all([p.waitForURL(/saved=1/), p.click('button:has-text("Save this week")')]);
+      const path = await db.chapterPath.findUniqueOrThrow({ where: { userId: dana.id } });
+      assert.equal(JSON.parse(path.notes)["1"].note, "I owned the late report in standup.");
+      await p.goto(`${BASE}/chapters`);
+      await p.locator("text=Chapter 2 opens").first().waitFor();
+      assert.equal(await p.locator("#chapter-1 >> text=Looked back").count(), 1);
+      // a chapter that hasn't opened can't be looked back on
+      assert.equal(await p.locator('#chapter-2 textarea[name="note"]').count(), 0);
+      // a coach sees it only through its own sharing area
+      await p.goto(`${BASE}/sharing`);
+      await p.locator("text=Chapter by chapter: the chapter I'm on and how each Road Test went").waitFor();
+      // it is in the downloadable summary
+      const md = await (await p.request.get(`${BASE}/export`)).text();
+      assert.ok(md.includes("## Chapter by chapter") && md.includes("I owned the late report in standup."));
+    } finally {
+      await c.close();
+      await db.chapterPath.deleteMany({ where: { userId: dana.id } });
+      for (const x of cycles) await db.developmentCycle.update({ where: { id: x.id }, data: { startDate: x.startDate } });
     }
   });
 

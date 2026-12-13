@@ -1,3 +1,7 @@
+import { CHAPTER_WORDS } from "@/content/chapters";
+import { nextMonday } from "@/lib/chapters";
+import { fmt } from "@/lib/dates";
+import { startCohortChapters } from "@/app/actions/chapters";
 import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
 import { requireUser } from "@/lib/auth";
@@ -30,6 +34,9 @@ export default async function CohortAdmin({ params }: { params: Promise<{ id: st
   if (a.alsoCoach && !facilitators.some((f) => f.userId === a.id)) facilitators.push({ userId: a.id, user: { name: `${a.name} (me)` } });
   const participants = cohort.members.filter((m) => m.role === "PARTICIPANT");
   const assignments = await db.coachAssignment.findMany({ where: { participantId: { in: participants.map((p) => p.userId) }, active: true }, include: { coach: { select: { name: true } } } });
+  const chapterRows = await db.chapterPath.findMany({ where: { cohortId: cohort.id, status: { in: ["ACTIVE", "DONE"] } }, select: { startedOn: true } });
+  const chaptersSet = chapterRows.length;
+  const chaptersFrom = chapterRows[0]?.startedOn ?? "";
   const flashRaw = (await cookies()).get("enroll_flash")?.value;
   const flash = flashRaw ? (JSON.parse(flashRaw) as { email: string; temp: string }) : null;
 
@@ -43,6 +50,17 @@ export default async function CohortAdmin({ params }: { params: Promise<{ id: st
           <p className="text-xs text-ink-mute mt-1">Shown once. Share it privately; ask them to change it.</p>
         </Card>
       )}
+
+      <Card className="mb-5">
+        <h2 className="h3">{CHAPTER_WORDS.name}</h2>
+        <p className="mt-1 text-[15px] text-ink-soft">Chapters 1 to 8 of the book, one a week, for the whole group. Each person needs the book. Their look backs stay theirs; a coach sees them only if the person shares them.</p>
+        {chaptersSet > 0 && <p className="mt-2 text-sm">{chaptersSet} of {participants.length} people have it running{chaptersFrom ? `, chapter 1 from ${fmt(chaptersFrom, { weekday: "long", month: "short", day: "numeric" })}` : ""}.</p>}
+        <form action={startCohortChapters} className="mt-3 flex flex-wrap items-end gap-3">
+          <input type="hidden" name="cohortId" value={cohort.id} />
+          <label className="block"><span className="label">Chapter 1 opens the week of</span><input type="date" name="startsOn" defaultValue={nextMonday()} className="input" required /></label>
+          <Submit className="btn-quiet">{chaptersSet ? "Restart for this group" : "Start for this group"}</Submit>
+        </form>
+      </Card>
 
       <Card>
         <h2 className="h3">Schedule</h2>

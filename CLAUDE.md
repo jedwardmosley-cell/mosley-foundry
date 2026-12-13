@@ -69,6 +69,12 @@ Plain names lead. The book's chapter name is a small subtitle. Names live in `sr
   There is no limit per kind of person. The app does not use the word "council".
   The Center Console is a part of the car in the book. It is never a name for the people.
   It is the book name under Set the Tone.
+- **Chapter by chapter** (`/chapters`) is the rest of the book after FORGE (chapters 9 and 10): book chapters 1 to 8,
+  one a week, in order, starting on a Monday. Today offers it only after day 30 (a cycle completed or past day 30), or a
+  cohort admin starts it for the group. Never right after setup. The book is required. My week asks how the Road Test
+  went; the next chapter waits until the last one is looked back on. Chapters with no real home in the app get none
+  (Vehicle Type). Coaches see it only through its own share. The six manager sessions stay an add-on.
+  Themes, homes and words: `src/content/chapters.ts`.
 - **The Road to Renewal is hidden for now.** `RENEWAL_OPEN` in `src/lib/edition.ts` is false: new people aren't
   offered it, Settings shows no book switch, and codes can't open it. Anyone already in it keeps it. Don't mention it
   in anything client-facing (walkthrough, guide, emails) until the author reopens it.
@@ -80,7 +86,8 @@ Plain names lead. The book's chapter name is a small subtitle. Names live in `sr
 ## Open items
 
 - Drafts waiting for the author in Content review: the four questions, the week names, ideas by seat,
-  the rewritten FORGE examples, the reworded O and G questions, the "said upfront" box, the AI prompt.
+  the rewritten FORGE examples, the reworded O and G questions, the "said upfront" box, the AI prompt,
+  Chapter by chapter (the themes, the homes and the on-screen words).
 - Not set up yet: outgoing email, two-step sign-in, a database backup check, the Renewal Amazon link,
   a pilot start date. The author planned to make the repository private.
 
