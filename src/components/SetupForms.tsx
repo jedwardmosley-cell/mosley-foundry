@@ -32,6 +32,7 @@ export function ContentForm() {
       <label className="block"><span className="label">entrepreneur.json (FORGE Worksheet for Entrepreneurs)</span><input name="entrepreneur" type="file" accept="application/json,.json" className="block text-sm" /></label>
       <label className="block"><span className="label">pack-renewal.json (The Road to Renewal)</span><input name="renewal" type="file" accept="application/json,.json" className="block text-sm" /></label>
       <label className="block"><span className="label">forge-source.md (FORGE teaching cards)</span><input name="forge" type="file" accept="text/markdown,.md" className="block text-sm" /></label>
+      <label className="block"><span className="label">chapter-text.json (Chapter by chapter, unlocked in the app)</span><input name="chapters" type="file" accept="application/json,.json" className="block text-sm" /></label>
       <Msg s={s} />
       <button className="btn-primary" disabled={pending}>{pending ? "Uploading..." : "Install content"}</button>
     </form>

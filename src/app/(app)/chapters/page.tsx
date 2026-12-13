@@ -8,20 +8,34 @@ import { CHAPTER_PLAN, CHAPTER_WORDS } from "@/content/chapters";
 import { bookFor } from "@/content/book";
 import { bookChapters, chapterState, nextMonday } from "@/lib/chapters";
 import { fmt, ymd } from "@/lib/dates";
-import { startChapters, stopChapters, saveChapterNote } from "@/app/actions/chapters";
+import { startChapters, stopChapters, saveChapterNote, unlockChapters } from "@/app/actions/chapters";
+import { hasChapterAccess } from "@/lib/chapterAccess";
 
 export const metadata = { title: CHAPTER_WORDS.name };
 
 const when = (d: string) => (d === ymd() ? "today" : fmt(d, { weekday: "long", month: "long", day: "numeric" }));
 
-export default async function ChaptersPage({ searchParams }: { searchParams: Promise<{ started?: string; looked?: string }> }) {
-  const { started, looked } = await searchParams;
+export default async function ChaptersPage({ searchParams }: { searchParams: Promise<{ started?: string; looked?: string; pay?: string; unlocked?: string }> }) {
+  const { started, looked, pay, unlocked } = await searchParams;
   const u = await requireUser("PARTICIPANT");
   const { pack } = await getContent();
   const chapters = u.edition === "RENEWAL" ? [] : bookChapters(pack.chapters);
   const path = await db.chapterPath.findUnique({ where: { userId: u.id } });
   const book = bookFor(u.edition);
-  const header = <PageHeader eyebrow="The book" title={CHAPTER_WORDS.name}>{CHAPTER_WORDS.intro}</PageHeader>;
+  const paid = await hasChapterAccess(u.id);
+  const payNote = pay === "cancelled" ? CHAPTER_WORDS.payCancelled : pay === "off" ? CHAPTER_WORDS.payOff : pay === "pending" ? CHAPTER_WORDS.payPending : unlocked && paid ? CHAPTER_WORDS.unlocked : "";
+  const header = (
+    <>
+      <PageHeader eyebrow="The book" title={CHAPTER_WORDS.name}>{CHAPTER_WORDS.intro}</PageHeader>
+      {payNote && <p role="status" className="notice mb-4">{payNote}</p>}
+    </>
+  );
+  const unlockCard = !paid && (
+    <Card className="mt-6">
+      <p className="text-[15px] text-ink-soft">{CHAPTER_WORDS.unlockLine}</p>
+      <form action={unlockChapters} className="mt-3"><Submit>{CHAPTER_WORDS.unlock}</Submit></form>
+    </Card>
+  );
 
   if (!chapters.length) return <>{header}<p className="notice">{CHAPTER_WORDS.missing}</p></>;
 
@@ -40,8 +54,14 @@ export default async function ChaptersPage({ searchParams }: { searchParams: Pro
           </ol>
           <form action={startChapters} className="mt-5 flex flex-wrap items-center gap-4">
             <Submit>{path?.status === "STOPPED" ? CHAPTER_WORDS.restart : monday === ymd() ? CHAPTER_WORDS.startToday : CHAPTER_WORDS.startMonday}</Submit>
-            {book.url && <a href={book.url} target="_blank" rel="noopener noreferrer" className="text-[15px] btn-link">{CHAPTER_WORDS.getBook}</a>}
+            {book.url && !paid && <a href={book.url} target="_blank" rel="noopener noreferrer" className="text-[15px] btn-link">{CHAPTER_WORDS.getBook}</a>}
           </form>
+          {!paid && (
+            <form action={unlockChapters} className="mt-4 border-t border-line pt-4">
+              <p className="mb-3 text-[15px] text-ink-soft">{CHAPTER_WORDS.unlockLine}</p>
+              <Submit>{CHAPTER_WORDS.unlock}</Submit>
+            </form>
+          )}
         </Card>
       </>
     );
@@ -81,6 +101,24 @@ export default async function ChaptersPage({ searchParams }: { searchParams: Pro
                 <p className="mt-3 text-[15px] text-ink-soft">{CHAPTER_WORDS.opensOn(plan.n, when(ymd(new Date(new Date(`${path.startedOn}T12:00:00`).getTime() + 7 * (plan.n - 1) * 864e5))))}</p>
               ) : (
                 <div className="mt-4 space-y-4 text-[15px] leading-relaxed">
+                  {paid && !!c.opening?.length && (
+                    <section>
+                      <p className="section-label">{CHAPTER_WORDS.opening}</p>
+                      <div className="mt-1.5 space-y-2">{c.opening.map((p) => <p key={p}>{p}</p>)}</div>
+                    </section>
+                  )}
+                  {paid && c.lessonText?.map((l) => (
+                    <section key={l.title}>
+                      <h3 className="font-book text-[18px] leading-snug text-heading">{l.title}</h3>
+                      <div className="mt-1.5 space-y-2">{l.paragraphs.map((p) => <p key={p}>{p}</p>)}</div>
+                    </section>
+                  ))}
+                  {paid && c.refuel.length > 0 && (
+                    <section>
+                      <p className="section-label">{CHAPTER_WORDS.refuel}</p>
+                      <div className="mt-1.5 space-y-2">{c.refuel.map((p) => <p key={p}>{p}</p>)}</div>
+                    </section>
+                  )}
                   {c.reflect.length > 0 && (
                     <section>
                       <p className="section-label">{CHAPTER_WORDS.reflect}</p>
@@ -113,6 +151,8 @@ export default async function ChaptersPage({ searchParams }: { searchParams: Pro
           );
         })}
       </div>
+
+      {unlockCard}
 
       {path.status === "ACTIVE" && (
         <form action={stopChapters} className="mt-8">

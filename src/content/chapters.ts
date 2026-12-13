@@ -26,11 +26,14 @@ export const CHAPTER_PLAN: { n: number; title: string; theme: string; home: { hr
   { n: 8, title: "The Mirrors", theme: "Reflection and learning", home: { href: "/reflect", name: "My week" } },
 ];
 
+/** The one-time price to unlock the chapters in the app, for people without the book. The author set $12.99. */
+export const CHAPTER_PRICE = { cents: 1299, label: "$12.99", product: "Both Hands on the Wheel: Chapter by chapter" };
+
 export const CHAPTER_WORDS = {
   name: "Chapter by chapter",
   intro: "The whole book, one chapter a week for eight weeks. Read the chapter, sit with its questions, and try its Road Test. On the weekend, My week asks how it went.",
   offerTitle: "Your next eight weeks: the whole book, one chapter a week.",
-  offerLine: "Read a chapter each week, sit with its questions, and try its Road Test. You need your copy of the book.",
+  offerLine: "Read a chapter each week, sit with its questions, and try its Road Test. Use your copy of the book, or unlock the chapters here in the app.",
   startMonday: "Start Monday",
   startToday: "Start today",
   later: "Not now",
@@ -54,5 +57,13 @@ export const CHAPTER_WORDS = {
   stopped: "Chapter by chapter is stopped. Your look backs are kept.",
   restart: "Pick up again Monday",
   missing: "The book's chapters aren't on this server yet, so Chapter by chapter can't open.",
+  unlock: "Unlock in the app, $12.99",
+  unlockLine: "No book with you? Unlock the chapters here for $12.99, paid once. Each week's chapter opens in the app: the opening, the four lessons, Refuel, the questions and the Road Test.",
+  unlocked: "Unlocked. Each week's chapter opens here in the app.",
+  payPending: "Stripe hasn't confirmed the payment yet. Give it a minute and open this page again.",
+  payCancelled: "No payment was made.",
+  payOff: "Unlocking in the app isn't set up yet.",
+  opening: "The opening",
+  refuel: "Refuel",
   cohortStarted: "Your group started Chapter by chapter together.",
 };

@@ -4,7 +4,7 @@
  * To approve a set, change its status constant in the file named under "Lives in" to "approved".
  */
 import { WELCOME_STATUS, WELCOME_COPY, approvedEmail } from "./welcome";
-import { CHAPTERS_STATUS, CHAPTER_PLAN, CHAPTER_WORDS } from "./chapters";
+import { CHAPTERS_STATUS, CHAPTER_PLAN, CHAPTER_PRICE, CHAPTER_WORDS } from "./chapters";
 import { IDENTITY_EXAMPLES_STATUS, EXAMPLE_PEOPLE, IDENTITY_TESTS } from "./identityExamples";
 import { WHO_I_AM_STATUS, ROLE_PICKS, KIND_NOTE, WHO_TITLE, WHO_INTRO, WHO_HEADINGS, WHO_NOT_DONE, FORGE_OPENING } from "./whoIAm";
 import { FORGE_LINES_STATUS, FORGE_LINES, PRACTICE_STARTERS, PRACTICE_STARTERS_STATUS } from "./forgeLines";
@@ -45,6 +45,7 @@ export function reviewSets(): ReviewSet[] {
       key: "chapters", title: "Chapter by chapter: chapters 1 to 8, one a week", where: "Today after day 30, the Chapter by chapter page, My week, a cohort's page, the coach's view", file: "src/content/chapters.ts", draft: CHAPTERS_STATUS === "draft",
       groups: [
         { label: "The eight chapters, their themes and where each lives in the app", items: CHAPTER_PLAN.map((c) => `${c.n}. ${c.title}: ${c.theme}. ${c.home ? `Lives in ${c.home.name}.` : "No place in the app."}`) },
+        { label: "Unlock in the app, for people without the book (Stripe, paid once)", items: [`${CHAPTER_PRICE.label}, one time. Opens each chapter's opening, its four lessons and Refuel, with the questions and the Road Test. The Ed and Jay story stays in the book.`] },
         { label: "Words on screen", items: Object.values(CHAPTER_WORDS).map((w) => (typeof w === "function" ? (w as (...a: unknown[]) => string)(3, "Monday, December 21") : w)) },
       ],
     },

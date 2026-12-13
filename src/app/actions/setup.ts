@@ -44,6 +44,10 @@ function looksLikePack(x: unknown): boolean {
   const p = x as { kind?: string; pillars?: unknown[]; chapters?: unknown[] };
   return p?.kind === "licensed" && Array.isArray(p.pillars) && p.pillars.length === 5 && Array.isArray(p.chapters);
 }
+function looksLikeChapterText(x: unknown): boolean {
+  const p = x as { kind?: string; chapters?: { number?: unknown; opening?: unknown; lessons?: unknown }[] };
+  return p?.kind === "chapter-text" && Array.isArray(p.chapters) && p.chapters.length > 0 && p.chapters.every((c) => typeof c.number === "number" && Array.isArray(c.opening) && Array.isArray(c.lessons));
+}
 function looksLikeEntrepreneur(x: unknown): boolean {
   const p = x as { pillars?: Record<string, unknown>; owner?: unknown };
   return !!p?.pillars && ["F", "O", "R", "G", "E"].every((k) => k in p.pillars!) && !!p.owner;
@@ -54,13 +58,13 @@ export async function uploadContent(_: SetupState, fd: FormData): Promise<SetupS
   if (!tokenOk(fd.get("token"))) return { error: "Setup token is missing or wrong." };
   const done: string[] = [];
   const looksLikeRenewal = (x: unknown) => looksLikePack(x) && (x as { edition?: string }).edition === "RENEWAL";
-  for (const [field, key, check] of [["pack", "pack", looksLikePack], ["entrepreneur", "entrepreneur", looksLikeEntrepreneur], ["renewal", "pack-renewal", looksLikeRenewal]] as const) {
+  for (const [field, key, check] of [["pack", "pack", looksLikePack], ["entrepreneur", "entrepreneur", looksLikeEntrepreneur], ["renewal", "pack-renewal", looksLikeRenewal], ["chapters", "chapter-text", looksLikeChapterText]] as const) {
     const f = fd.get(field);
     if (!(f instanceof File) || f.size === 0) continue;
     if (f.size > 2_000_000) return { error: `${f.name} is too large.` };
     let json: unknown;
     try { json = JSON.parse(await f.text()); } catch { return { error: `${f.name} is not valid JSON.` }; }
-    if (!check(json)) return { error: `${f.name} does not look like the ${key === "pack" ? "pack.json" : key === "pack-renewal" ? "pack-renewal.json" : "entrepreneur.json"} file.` };
+    if (!check(json)) return { error: `${f.name} does not look like the ${key === "pack" ? "pack.json" : key === "pack-renewal" ? "pack-renewal.json" : key === "chapter-text" ? "chapter-text.json" : "entrepreneur.json"} file.` };
     await db.contentPack.upsert({ where: { key }, create: { key, json: JSON.stringify(json) }, update: { json: JSON.stringify(json) } });
     done.push(f.name);
   }

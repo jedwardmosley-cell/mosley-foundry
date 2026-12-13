@@ -9,6 +9,7 @@ import { CHAPTER_COUNT } from "@/content/chapters";
 import { chapterState, nextMonday, restartFrom } from "@/lib/chapters";
 import { keepChapterNote } from "@/lib/chapterNotes";
 import { mondayOf } from "@/lib/dates";
+import { hasChapterAccess, openCheckout, paymentsOn } from "@/lib/chapterAccess";
 
 const participant = () => requireUser("PARTICIPANT");
 const back = (fd: FormData) => (fd.get("back") === "/dashboard" ? "/dashboard" : "/chapters");
@@ -23,6 +24,14 @@ export async function startChapters(fd: FormData) {
   await db.chapterPath.upsert({ where: { userId: u.id }, create: { userId: u.id, startedOn }, update: { status: "ACTIVE", startedOn } });
   refresh();
   redirect("/chapters?started=1");
+}
+
+/** No book: pay once, through Stripe, to open the chapters in the app. Someone who has already paid goes straight to the chapters. */
+export async function unlockChapters() {
+  const u = await participant();
+  if (await hasChapterAccess(u.id)) redirect("/chapters");
+  if (!paymentsOn()) redirect("/chapters?pay=off");
+  redirect(await openCheckout(u));
 }
 
 /** "Not now": Today stops offering it. It stays a tap away under More. */

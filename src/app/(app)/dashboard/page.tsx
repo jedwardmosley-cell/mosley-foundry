@@ -29,7 +29,7 @@ import { scheduleOf, timeToText } from "@/lib/schedule";
 import { CHAPTER_WORDS, CHAPTER_PLAN } from "@/content/chapters";
 import { bookChapters, chapterState, chaptersDue, nextMonday } from "@/lib/chapters";
 import { bookFor } from "@/content/book";
-import { startChapters, laterChapters } from "@/app/actions/chapters";
+import { startChapters, laterChapters, unlockChapters } from "@/app/actions/chapters";
 
 export const metadata = { title: "Today" };
 
@@ -226,6 +226,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             <p className="mt-1.5 text-[15px] text-ink-soft">{CHAPTER_WORDS.offerLine}</p>
             <div className="mt-4 flex flex-wrap items-center gap-4">
               <form action={startChapters}><Submit>{nextMonday() === ymd() ? CHAPTER_WORDS.startToday : CHAPTER_WORDS.startMonday}</Submit></form>
+              <form action={unlockChapters}><button className="btn-quiet">{CHAPTER_WORDS.unlock}</button></form>
               <form action={laterChapters}><input type="hidden" name="back" value="/dashboard" /><button className="text-[15px] btn-link">{CHAPTER_WORDS.later}</button></form>
               {bookFor(u.edition).url && <a href={bookFor(u.edition).url} target="_blank" rel="noopener noreferrer" className="text-[15px] btn-link">{CHAPTER_WORDS.getBook}</a>}
             </div>

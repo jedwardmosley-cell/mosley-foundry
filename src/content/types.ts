@@ -23,6 +23,10 @@ export type Chapter = {
   refuel: string[];
   reflect: string[];
   roadTest: string[];
+  /** Chapter by chapter, unlocked in the app: the chapter's opening principle and its lessons in full.
+   *  Loaded from chapter-text (installed at /setup), never committed. The Ed and Jay story is left out. */
+  opening?: string[];
+  lessonText?: { title: string; paragraphs: string[] }[];
   /** The Road to Renewal: the chapter's closing verse and prayer. */
   faithCheckIn?: { verse: string; reference: string; prayer: string[] };
   /** The Road to Renewal, chapter 9: the Ten Pathways of Promise and their Detours of Destruction. */
@@ -85,3 +89,6 @@ export type EntrepreneurPack = {
     exercise: string[];
   };
 };
+
+/** chapter-text.json: the parts of book chapters 1 to 8 that Chapter by chapter opens in the app for people who unlock it. */
+export type ChapterText = { kind: "chapter-text"; chapters: { number: number; opening: string[]; lessons: { title: string; paragraphs: string[] }[] }[] };
