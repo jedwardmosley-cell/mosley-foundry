@@ -21,6 +21,8 @@ import { Fold } from "@/components/Fold";
 import Link from "next/link";
 import { findClosedDoors, tally } from "@/lib/tone";
 import { mirrorsFromBook } from "@/lib/mirrors";
+import { CHAPTER_WORDS } from "@/content/chapters";
+import { bookChapters, chapterState } from "@/lib/chapters";
 
 export const metadata = { title: "My week" };
 
@@ -48,6 +50,10 @@ export default async function ReflectPage({ searchParams }: { searchParams: Prom
   const partner = cycle?.partnerId ? await db.relationship.findFirst({ where: { id: cycle.partnerId, ownerId: u.id, active: true } }) : null;
   const sent = new Set((JSON.parse(cycle?.sharedLog || "[]") as { kind: string }[]).map((x) => x.kind));
   const askSend = !!(lookWeek && thisWeek && partner && !thisWeek.skipSend && !sent.has(`week${lookWeek}`));
+  // Chapter by chapter: this week's chapter, when its Road Test hasn't been looked back on yet.
+  const chapterPath = u.edition === "RENEWAL" ? null : await db.chapterPath.findUnique({ where: { userId: u.id } });
+  const chapterNo = chapterPath?.status === "ACTIVE" ? chapterState(chapterPath).current : null;
+  const chapter = chapterNo ? bookChapters(pack.chapters)[chapterNo - 1] ?? null : null;
   const seg = (name: string, choices: Record<string, string>, value?: string | boolean) => (
     <div className="seg grid-cols-3">
       {Object.entries(choices).map(([v, l]) => (
@@ -244,6 +250,15 @@ export default async function ReflectPage({ searchParams }: { searchParams: Prom
                 ))}
               </div>
             </fieldset>
+          )}
+          {chapter && chapterNo && (
+            <div>
+              <input type="hidden" name="chapter_n" value={chapterNo} />
+              <Field label={CHAPTER_WORDS.lookBack} hint={`${CHAPTER_WORDS.name}, ${CHAPTER_WORDS.week(chapterNo).toLowerCase()}: ${chapter.title}. ${CHAPTER_WORDS.lookBackHint}`}>
+                <textarea name="chapter_note" className="textarea !min-h-[80px]" maxLength={4000} />
+              </Field>
+              <Link href={`/chapters#chapter-${chapterNo}`} className="mt-1 inline-block text-[14px] btn-link">See the chapter&apos;s questions and Road Test</Link>
+            </div>
           )}
           <Field label="What does next week need?" hint="One line. It shows on Today all next week, and here when you look back."><input name="nextWeek" defaultValue={current?.nextWeek} className="input" maxLength={4000} /></Field>
           <details open={!!(current?.built || current?.avoided)}>

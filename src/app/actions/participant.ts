@@ -19,6 +19,7 @@ import { freeSlot } from "@/lib/focus";
 import type { PillarKey } from "@/content/types";
 import { SHARE_SCOPES, audit } from "@/lib/access";
 import { CHECKIN_TAGS } from "@/content/options";
+import { keepChapterNote } from "@/lib/chapterNotes";
 
 const participant = () => requireUser("PARTICIPANT");
 /** True when the form was sent from the guided first session, which takes the client on to the next step. */
@@ -402,6 +403,10 @@ export async function saveWeekly(fd: FormData) {
     update: record,
   });
   await saveLookAgain(u.id, fd);
+  // Chapter by chapter: how this week's Road Test went, when it was asked.
+  const chapterN = Number(fd.get("chapter_n"));
+  if (chapterN) await keepChapterNote(u.id, chapterN, String(fd.get("chapter_note") ?? "").slice(0, 4000));
+  revalidatePath("/chapters");
   revalidatePath("/reflect");
   revalidatePath("/dashboard");
   // Back to the top of My week, where a notice says it went through.
@@ -679,6 +684,7 @@ export async function startOver(_prev: StartOverState, fd: FormData): Promise<St
     db.developmentCycle.deleteMany({ where: { userId } }),
     db.season.deleteMany({ where: { userId } }),
     db.weeklyReflection.deleteMany({ where: { userId } }),
+    db.chapterPath.deleteMany({ where: { userId } }),
     db.journalEntry.deleteMany({ where: { userId } }),
     db.toneEntry.deleteMany({ where: { userId } }),
     db.toneLine.deleteMany({ where: { userId } }),

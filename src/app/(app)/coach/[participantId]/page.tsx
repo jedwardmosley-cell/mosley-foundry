@@ -3,6 +3,8 @@ import { positionWord } from "@/lib/distance";
 import { withArticle } from "@/content/whoIAm";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
+import { CHAPTER_WORDS, CHAPTER_PLAN } from "@/content/chapters";
+import { chapterState } from "@/lib/chapters";
 import { getCoachView, getCoachWork, ForbiddenError, SHARE_SCOPES, type ShareScope } from "@/lib/access";
 import { attentionFlags } from "@/lib/coachSummary";
 import { assignExercise, scheduleSession, saveSessionNotes, recordEqiInterpretation, prepareSessionBrief, draftSessionWrapUp, saveSessionWrapUp, discardSessionWrapUp, planCoachActions, updateExercise, deleteExercise, updateSession, deleteSession } from "@/app/actions/coach";
@@ -350,6 +352,23 @@ export default async function CoachParticipant({ params, searchParams }: { param
             </div>
           </>
         ) : <div className="mt-3"><NotShared scope="PRACTICE" /></div>}
+      </Card>
+
+      <Card className="mt-5">
+        <p className="eyebrow">{CHAPTER_WORDS.name}</p>
+        {s.has("CHAPTERS") ? (
+          v.chapters && v.chapters.status !== "LATER" ? (() => {
+            const st = chapterState(v.chapters);
+            return (
+              <div className="mt-3 space-y-3 text-[15px]">
+                <p className="font-medium">{v.chapters.status === "STOPPED" ? "Stopped." : st.allDone ? CHAPTER_WORDS.allDone : st.current ? `${CHAPTER_WORDS.week(st.current)}: ${CHAPTER_PLAN[st.current - 1].title}.` : st.nextOpensOn ? CHAPTER_WORDS.opensOn(st.next!, fmt(st.nextOpensOn)) : ""}</p>
+                {CHAPTER_PLAN.filter((c) => st.notes[String(c.n)]?.note).map((c) => (
+                  <div key={c.n}><p className="text-[13px] text-ink-mute">{c.n}. {c.title}</p><p>{st.notes[String(c.n)].note}</p></div>
+                ))}
+              </div>
+            );
+          })() : <p className="mt-2 text-sm text-ink-mute">Not started.</p>
+        ) : <div className="mt-3"><NotShared scope="CHAPTERS" /></div>}
       </Card>
 
       <div className="grid gap-5 md:grid-cols-2 mt-5">

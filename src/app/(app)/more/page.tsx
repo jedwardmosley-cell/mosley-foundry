@@ -15,6 +15,7 @@ const GROUPS: [string, [string, string, string][]][] = [
     ["/focus", "My development opportunity", "What you're working on for 30 days"],
     ["/road", "My system", "Routines, planning time, people"],
     ["/reflect", "My week", "Look back, then plan the next one"],
+    ["/chapters", "Chapter by chapter", "The book, one chapter a week"],
     ["/season", "My season", "Three rounds of 30 days"],
   ]],
   ["Tools", [

@@ -12,7 +12,7 @@ import { requireUser } from "@/lib/auth";
 import { loadParticipant } from "@/lib/participant";
 import { getContent } from "@/content";
 import { cycleWeeks, cyclePosition } from "@/lib/cycle";
-import { fmt, daysBetween, mondayOf } from "@/lib/dates";
+import { fmt, daysBetween, mondayOf, ymd } from "@/lib/dates";
 import { fmtIn, SESSION_TIME } from "@/lib/zone";
 import { db } from "@/lib/db";
 import { todayHeadline } from "@/lib/todayHeadline";
@@ -26,6 +26,10 @@ import { Icon, type IconName } from "@/components/Icon";
 import { SystemMap } from "@/components/SystemMap";
 import { systemMapNodes } from "@/lib/systemMap";
 import { scheduleOf, timeToText } from "@/lib/schedule";
+import { CHAPTER_WORDS, CHAPTER_PLAN } from "@/content/chapters";
+import { bookChapters, chapterState, chaptersDue, nextMonday } from "@/lib/chapters";
+import { bookFor } from "@/content/book";
+import { startChapters, laterChapters } from "@/app/actions/chapters";
 
 export const metadata = { title: "Today" };
 
@@ -117,6 +121,11 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         return [f.id, <CenterLine key={f.id} compact start={c.startDate} day={f.day} cycleId={f.id} rows={d.checkIns} justSaved={!!checked} label={focusTitle(c)} />];
       })) : undefined} />
   );
+  // Chapter by chapter: offered once the first 30 days are behind them, then this week's chapter. Needs the book installed.
+  const bookCh = u.edition === "RENEWAL" ? [] : bookChapters(pack.chapters);
+  const chapterPath = bookCh.length && !kickoffStep ? await db.chapterPath.findUnique({ where: { userId: u.id } }) : null;
+  const chapterOffer = !!(bookCh.length && !kickoffStep && !chapterPath && chaptersDue(await db.developmentCycle.findMany({ where: { userId: u.id }, select: { startDate: true, status: true } })));
+  const chapterNow = chapterPath && chapterPath.status === "ACTIVE" ? chapterState(chapterPath) : null;
   const inCycle = !!(d.cycle && week && pos);
   // The tile under the top area always has something in it: the setup steps, the check-in, day 30, or a way back in.
   const hasMain = !!kickoff || !inCycle || inProgress.length > 0 || finishedFocuses.length > 0;
@@ -206,6 +215,38 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <ul className="mt-2.5 grid grid-cols-2 gap-3 sm:grid-cols-3">
             {agenda.map((x) => <TodayTile {...x} key={x.key} />)}
           </ul>
+        </section>
+      )}
+
+      {chapterOffer && (
+        <section className="mt-8" aria-label={CHAPTER_WORDS.name}>
+          <p className="px-1 font-book text-[22px] leading-tight text-heading">{CHAPTER_WORDS.name}</p>
+          <div className="card mt-2.5">
+            <p className="font-book text-[20px] leading-snug text-heading">{CHAPTER_WORDS.offerTitle}</p>
+            <p className="mt-1.5 text-[15px] text-ink-soft">{CHAPTER_WORDS.offerLine}</p>
+            <div className="mt-4 flex flex-wrap items-center gap-4">
+              <form action={startChapters}><Submit>{nextMonday() === ymd() ? CHAPTER_WORDS.startToday : CHAPTER_WORDS.startMonday}</Submit></form>
+              <form action={laterChapters}><input type="hidden" name="back" value="/dashboard" /><button className="text-[15px] btn-link">{CHAPTER_WORDS.later}</button></form>
+              {bookFor(u.edition).url && <a href={bookFor(u.edition).url} target="_blank" rel="noopener noreferrer" className="text-[15px] btn-link">{CHAPTER_WORDS.getBook}</a>}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {chapterNow && (chapterNow.current || chapterNow.nextOpensOn) && (
+        <section className="mt-8" aria-label={CHAPTER_WORDS.name}>
+          <p className="flex items-baseline justify-between px-1"><span className="font-book text-[22px] leading-tight text-heading">{CHAPTER_WORDS.name}</span><Link href="/chapters" className="text-sm btn-link">Open</Link></p>
+          <Link href={chapterNow.current ? `/chapters#chapter-${chapterNow.current}` : "/chapters"} className="card group mt-2.5 block">
+            {chapterNow.current ? (
+              <>
+                <p className="text-[13px] text-ink-mute">{CHAPTER_WORDS.week(chapterNow.current)}</p>
+                <p className="font-book text-[20px] leading-snug text-heading group-hover:text-link">{bookCh[chapterNow.current - 1].title}</p>
+                <p className="mt-0.5 text-[15px] text-ink-soft">{CHAPTER_PLAN[chapterNow.current - 1].theme}. {CHAPTER_WORDS.waiting}</p>
+              </>
+            ) : (
+              <p className="font-book text-[20px] leading-snug text-heading group-hover:text-link">{CHAPTER_WORDS.opensOn(chapterNow.next!, fmt(chapterNow.nextOpensOn!, { weekday: "long", month: "short", day: "numeric" }))}</p>
+            )}
+          </Link>
         </section>
       )}
 

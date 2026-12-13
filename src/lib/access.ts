@@ -30,6 +30,7 @@ export const SHARE_SCOPES = {
   FEEDBACK: "My feedback: the 360 and EQ-i summaries I choose to share, one at a time",
   PLAN: "My 30-day plan: the moment, the feeling, what I usually do, what I'll do instead, and what makes it hard",
   FASTING: STOPPING_COMMON.share,
+  CHAPTERS: "Chapter by chapter: the chapter I'm on and how each Road Test went",
 } as const;
 export type ShareScope = keyof typeof SHARE_SCOPES;
 
@@ -157,7 +158,10 @@ export async function getCoachView(coach: CurrentUser, participantId: string) {
   const fastRecord = { running: fasts.filter((f) => !isFinished(f, ymd())), week: fastWeek(fasts, fastLogs, monday, ymd()) };
 
   await audit(coach, "coach.view", participantId, [...scopes].join(","));
-  return { participant, scopes: [...scopes], profile, goals, assessment, cycle, practice, weekly, commitments, routineRecord, fastRecord, relationships, eqi, identity, plan, feedback };
+  // Chapter by chapter: where they are in the book and their look backs, only with the CHAPTERS scope.
+  const chapters = has("CHAPTERS") ? await db.chapterPath.findUnique({ where: { userId: participantId }, select: { status: true, startedOn: true, notes: true } }) : null;
+
+  return { participant, scopes: [...scopes], profile, goals, assessment, cycle, practice, weekly, commitments, routineRecord, fastRecord, relationships, eqi, identity, plan, feedback, chapters };
 }
 
 /** Coach-side data the coach created: sessions and assigned exercises. Participant responses honor responseShared. */
