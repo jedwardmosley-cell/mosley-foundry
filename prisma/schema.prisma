@@ -86,6 +86,7 @@ model User {
   auditEvents                   AuditEvent[]         @relation("AuditActor")
   feedback                      Feedback[]
   chapterPath                   ChapterPath?
+  chapterAccess                 ChapterAccess?
 }
 
 model Session {
@@ -792,6 +793,18 @@ model SeatExample {
 }
 
 /// Chapter by chapter: chapters 1 to 8 of the book, one a week, after the first 30 days (or when a cohort starts it).
+// Chapter by chapter, unlocked in the app with a one-time payment (for people without the book).
+// paidAt is set once Stripe confirms the checkout. Never deleted when someone starts over.
+model ChapterAccess {
+  userId    String    @id
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessionId String    @default("") // the Stripe Checkout Session most recently opened
+  amount    Int       @default(0) // cents, as Stripe charged it
+  paidAt    DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
 model ChapterPath {
   userId    String   @id
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)

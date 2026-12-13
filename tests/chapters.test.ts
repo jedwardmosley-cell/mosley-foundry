@@ -65,3 +65,19 @@ test("the plan covers the eight chapters in the book's order, and the words foll
     assert.ok(!/\b(steady|drift|rhythm|navigate|resonate|holds?|held|actually|honestly|genuinely|nobody|everybody|streak|points|badge|score)\b/i.test(t), `style: ${t}`);
   }
 });
+
+test("a checkout unlocks the chapters only when paid, and only for the person who opened it", async () => {
+  const { paidSession } = await import("../src/lib/chapterPay");
+  const s = { id: "cs_1", payment_status: "paid", client_reference_id: "u1", amount_total: 1299, metadata: { what: "chapters" } };
+  assert.deepEqual(paidSession(s, "u1"), { amount: 1299 });
+  assert.equal(paidSession({ ...s, payment_status: "unpaid" }, "u1"), null, "not paid yet");
+  assert.equal(paidSession(s, "u2"), null, "someone else's checkout");
+  assert.equal(paidSession({ ...s, metadata: { what: "other" } }, "u1"), null, "a different purchase");
+});
+
+test("the price is $12.99, once, and the words say so", async () => {
+  const { CHAPTER_PRICE, CHAPTER_WORDS } = await import("../src/content/chapters");
+  assert.equal(CHAPTER_PRICE.cents, 1299);
+  assert.ok(CHAPTER_WORDS.unlock.includes(CHAPTER_PRICE.label) && CHAPTER_WORDS.unlockLine.includes(CHAPTER_PRICE.label));
+  assert.match(CHAPTER_WORDS.unlockLine, /once/);
+});

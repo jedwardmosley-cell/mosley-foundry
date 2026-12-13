@@ -86,7 +86,7 @@ At day 30 you take Where I am again and see how each rule moved. Then you choose
 
 ## After day 30: Chapter by chapter
 
-Once the first thirty days are done, Today offers the rest of the book, one chapter a week for eight weeks, starting on a Monday. A group can also start it together. It never starts right after setup, and you need your copy of the book.
+Once the first thirty days are done, Today offers the rest of the book, one chapter a week for eight weeks, starting on a Monday. A group can also start it together. It never starts right after setup. Read along in your copy of the book, or, without the book, unlock the chapters in the app for $12.99, paid once. Unlocked, each week's chapter opens with its opening, its four lessons and Refuel, alongside the questions and the Road Test.
 
 Each week opens one chapter: its questions to sit with and its Road Test. Where a chapter has a home in the app, it links there (The Driver's Seat to Who I am, The Windshield to My development opportunity, The Mirrors to My week, and so on). On the weekend, My week asks how the Road Test went. The next chapter waits until you've looked back on this one, so a missed week never leaves you behind. You can say Not now, stop, or pick up again on a Monday. Your coach sees your look backs only if you share Chapter by chapter with them.
 

@@ -74,6 +74,9 @@ Plain names lead. The book's chapter name is a small subtitle. Names live in `sr
   cohort admin starts it for the group. Never right after setup. The book is required. My week asks how the Road Test
   went; the next chapter waits until the last one is looked back on. Chapters with no real home in the app get none
   (Vehicle Type). Coaches see it only through its own share. The six manager sessions stay an add-on.
+  Without the book, it unlocks in the app for $12.99, once (Stripe Checkout, `ChapterAccess`). Unlocked chapters show the
+  opening, the four lessons and Refuel; the Ed and Jay story never shows. That text is `chapter-text.json`, built by
+  `scripts/build-chapter-text.py` and uploaded at /setup. Never committed.
   Themes, homes and words: `src/content/chapters.ts`.
 - **The Road to Renewal is hidden for now.** `RENEWAL_OPEN` in `src/lib/edition.ts` is false: new people aren't
   offered it, Settings shows no book switch, and codes can't open it. Anyone already in it keeps it. Don't mention it
@@ -88,6 +91,7 @@ Plain names lead. The book's chapter name is a small subtitle. Names live in `sr
 - Drafts waiting for the author in Content review: the four questions, the week names, ideas by seat,
   the rewritten FORGE examples, the reworded O and G questions, the "said upfront" box, the AI prompt,
   Chapter by chapter (the themes, the homes and the on-screen words).
+- Stripe is a test sandbox: claim it into the author's Stripe account and switch to live keys before real payments.
 - Not set up yet: outgoing email, two-step sign-in, a database backup check, the Renewal Amazon link,
   a pilot start date. The author planned to make the repository private.
 

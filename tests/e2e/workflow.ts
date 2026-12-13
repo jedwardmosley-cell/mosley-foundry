@@ -1635,7 +1635,13 @@ const submitAndWait = async (page: Page, selector: string) => {
       await p.goto(`${BASE}/dashboard`);
       const offer = p.locator('section[aria-label="Chapter by chapter"]');
       await offer.locator("text=Your next eight weeks: the whole book, one chapter a week.").waitFor();
-      assert.ok(await offer.locator("text=You need your copy of the book.").count());
+      assert.ok(await offer.locator("text=Use your copy of the book, or unlock the chapters here in the app.").count());
+      // no book: a one-time unlock for $12.99 (Stripe isn't on the test server, so it says it isn't set up)
+      if (!process.env.STRIPE_SECRET_KEY) {
+        await Promise.all([p.waitForURL(/pay=off/), offer.locator('button:has-text("Unlock in the app, $12.99")').click()]);
+        await p.locator("text=Unlocking in the app isn't set up yet.").waitFor();
+        await p.goto(`${BASE}/dashboard`);
+      }
       await Promise.all([p.waitForURL(/\/chapters/), offer.locator('button:has-text("Start")').click()]);
       // chapter 1 opens this week (moved to this Monday so the test runs any day); the rest wait their turn
       const mon = new Date(); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
@@ -1661,6 +1667,12 @@ const submitAndWait = async (page: Page, selector: string) => {
       assert.equal(await p.locator("#chapter-1 >> text=Looked back").count(), 1);
       // a chapter that hasn't opened can't be looked back on
       assert.equal(await p.locator('#chapter-2 textarea[name="note"]').count(), 0);
+      // without the unlock, the chapter's opening and lessons stay in the book; once paid, they open here
+      assert.equal(await p.locator("#chapter-1 >> text=The opening").count(), 0);
+      await db.chapterAccess.create({ data: { userId: dana.id, sessionId: "cs_e2e", amount: 1299, paidAt: new Date() } });
+      await p.goto(`${BASE}/chapters`);
+      assert.equal(await p.locator('button:has-text("Unlock in the app")').count(), 0, "no unlock offer once paid");
+      if (await p.locator("#chapter-1 >> text=The opening").count()) assert.ok(!/\b(Jay|Ed)\b/.test(await p.locator("#chapter-1").innerText()), "the Ed and Jay story stays out");
       // a coach sees it only through its own sharing area
       await p.goto(`${BASE}/sharing`);
       await p.locator("text=Chapter by chapter: the chapter I'm on and how each Road Test went").waitFor();
@@ -1670,6 +1682,7 @@ const submitAndWait = async (page: Page, selector: string) => {
     } finally {
       await c.close();
       await db.chapterPath.deleteMany({ where: { userId: dana.id } });
+      await db.chapterAccess.deleteMany({ where: { userId: dana.id } });
       for (const x of cycles) await db.developmentCycle.update({ where: { id: x.id }, data: { startDate: x.startDate } });
     }
   });

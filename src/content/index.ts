@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 import { publicPack } from "./public-pack";
 import { cleanPack, cleanEntrepreneur } from "./clean";
 import { getForgeSource } from "./forgeSource";
-import type { ContentPack, EntrepreneurPack, PillarKey } from "./types";
+import type { ChapterText, ContentPack, EntrepreneurPack, PillarKey } from "./types";
 
 type Loaded = { pack: ContentPack; entrepreneur: EntrepreneurPack | null };
 // Keyed by the database rows' update times, so an upload at /setup is picked up on the next request
@@ -60,7 +60,16 @@ export async function getContent(edition?: string): Promise<Loaded> {
   const pack = renewal ?? readFile<ContentPack>("pack.json") ?? (await readDb<ContentPack>("pack"));
   const entrepreneur = readFile<EntrepreneurPack>("entrepreneur.json") ?? (await readDb<EntrepreneurPack>("entrepreneur"));
   // Ed's name and Ed's mentor are cleaned out of the book's text as it loads (the author's request).
-  const cleaned = cleanPack(pack ?? publicPack);
+  const base = { ...(pack ?? publicPack) };
+  // Chapter by chapter's unlocked text: the opening and the four lessons of chapters 1 to 8, when installed.
+  const text = ed === "RENEWAL" ? null : (readFile<ChapterText>("chapter-text.json") ?? (await readDb<ChapterText>("chapter-text")));
+  if (text?.chapters?.length) {
+    base.chapters = base.chapters.map((c) => {
+      const t = text.chapters.find((x) => x.number === c.number);
+      return t ? { ...c, opening: t.opening, lessonText: t.lessons } : c;
+    });
+  }
+  const cleaned = cleanPack(base);
   // The book's stories, rewritten to stand on their own, replace Ed's Lessons and Jay's Journey when installed.
   const ex = (await getForgeSource())?.exercises ?? [];
   const lessons = ex.find((g) => /lessons/i.test(g.group))?.items;
