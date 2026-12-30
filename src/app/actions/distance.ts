@@ -1,4 +1,5 @@
 "use server";
+import { requireMember } from "@/lib/membershipServer";
 import { z } from "zod";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
@@ -11,7 +12,7 @@ import { RULE_ORDER, PROOF_QUESTION, EVIDENCE_NOTE_FALLBACK, evidenceHeuristic }
 import { aiAllowedFor, writeReport } from "@/lib/distanceReport";
 import { evidenceCheckAI } from "@/lib/ai";
 
-const participant = () => requireUser("PARTICIPANT");
+const participant = () => requireMember(); // saving needs the trial or a membership
 const base = (runId: string) => `/assessment/check/${runId}`;
 const fromStart = (fd: FormData) => fd.get("from") === "start";
 const q = (fd: FormData) => (fromStart(fd) ? "&from=start" : "");

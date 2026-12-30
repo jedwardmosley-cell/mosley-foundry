@@ -15,6 +15,7 @@ import { OpenOnHash } from "@/components/OpenOnHash";
 import { DeleteAccountForm } from "@/components/DeleteAccountForm";
 import Link from "next/link";
 import { LEGAL_LINKS } from "@/content/legal";
+import { accessOf } from "@/lib/membershipServer";
 
 export const metadata = { title: "Settings" };
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -28,6 +29,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   const time12 = (t: string) => { const [h, m] = t.split(":").map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
   const dayLabel = ({ "1,2,3,4,5": "weekdays", "0,1,2,3,4,5,6": "every day", "1,3,5": "Mon, Wed, Fri", "0": "Sundays" } as Record<string, string>)[[...days].sort().join(",")] ?? [...days].map((d) => DAYS[Number(d)]).join(", ");
   const by = ({ EMAIL: "by email", CALENDAR: "as a calendar alert", BOTH: "by email and calendar" } as Record<string, string>)[p.reminderBy] ?? "";
+  const access = await accessOf(u);
+  const memberNow = ({ TRIAL: "Free 30 days", MEMBER: "Member", SPONSORED: "Covered by your coach or program", LOCKED: "Free 30 days are over", OPEN: "" } as const)[access.state];
   const summary = {
     reminder: p.remindersOn ? `On, ${time12(p.reminderTime)}, ${dayLabel}, ${by}` : "Off",
     weekly: p.weeklyOn ? `On, ${WEEKLY_SLOTS[p.weeklySlot as keyof typeof WEEKLY_SLOTS]?.label ?? ""}` : "Off",
@@ -118,6 +121,11 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           {(RENEWAL_OPEN || u.edition === "RENEWAL") && (
             <Row title="My book" now={u.edition === "RENEWAL" ? "The Road to Renewal" : "Both Hands on the Wheel"} open={!!sp.book} id="book-row">
               <BookSwitch edition={u.edition} saved={!!sp.book} />
+            </Row>
+          )}
+          {access.state !== "OPEN" && (
+            <Row title="Membership" now={memberNow}>
+              <Link href="/membership" className="btn-quiet">Open Membership</Link>
             </Row>
           )}
           <Row title="AI conversations" now="Delete them all now">

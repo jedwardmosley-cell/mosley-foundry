@@ -1,4 +1,5 @@
 "use server";
+import { requireMember } from "@/lib/membershipServer";
 import { FORGE_LINES, withPrefix } from "@/content/forgeLines";
 import { z } from "zod";
 import { parseDays } from "@/lib/schedule";
@@ -21,7 +22,8 @@ import { SHARE_SCOPES, audit } from "@/lib/access";
 import { CHECKIN_TAGS } from "@/content/options";
 import { keepChapterNote } from "@/lib/chapterNotes";
 
-const participant = () => requireUser("PARTICIPANT");
+const participant = () => requireMember(); // saving needs the trial or a membership
+const anyParticipant = () => requireUser("PARTICIPANT"); // open to everyone, even view-only
 /** True when the form was sent from the guided first session, which takes the client on to the next step. */
 const fromStart = (fd: FormData) => fd.get("next") === "/start";
 
@@ -184,7 +186,7 @@ export async function endFast(fd: FormData) {
 
 /** Deletes it and its answers for good. Only from the Finished list, where the client chose to. */
 export async function deleteFast(fd: FormData) {
-  const u = await participant();
+  const u = await anyParticipant();
   const { id } = parse(z.object({ id: z.string() }), fd);
   await db.fast.deleteMany({ where: { id, userId: u.id } });
   revalidatePath("/road");
@@ -479,7 +481,7 @@ export async function addJournal(fd: FormData) {
 }
 
 export async function deleteJournal(fd: FormData) {
-  const u = await participant();
+  const u = await anyParticipant();
   const { id } = parse(z.object({ id: z.string() }), fd);
   await db.journalEntry.deleteMany({ where: { id, userId: u.id } });
   revalidatePath("/journal");
@@ -488,7 +490,7 @@ export async function deleteJournal(fd: FormData) {
 // ---------- Sharing ----------
 
 export async function setShare(fd: FormData) {
-  const u = await participant();
+  const u = await anyParticipant();
   const d = parse(z.object({ coachId: z.string(), scope: z.enum(Object.keys(SHARE_SCOPES) as [string, ...string[]]), on: bool }), fd);
   const assigned = await db.coachAssignment.findUnique({ where: { coachId_participantId: { coachId: d.coachId, participantId: u.id } } });
   if (!assigned?.active) throw new Error("You can only share with your assigned coach.");
@@ -505,7 +507,7 @@ export async function setShare(fd: FormData) {
 }
 
 export async function toggleEntryShared(fd: FormData) {
-  const u = await participant();
+  const u = await anyParticipant();
   const d = parse(z.object({ kind: z.enum(["checkin", "weekly", "exercise"]), id: z.string(), shared: bool }), fd);
   if (d.kind === "checkin") await db.dailyCheckIn.updateMany({ where: { id: d.id, userId: u.id }, data: { shared: d.shared } });
   if (d.kind === "weekly") await db.weeklyReflection.updateMany({ where: { id: d.id, userId: u.id }, data: { shared: d.shared } });
@@ -518,7 +520,7 @@ export async function toggleEntryShared(fd: FormData) {
 // ---------- Settings ----------
 
 export async function saveSettings(fd: FormData) {
-  const u = await participant();
+  const u = await anyParticipant();
   const d = parse(z.object({
     remindersOn: bool,
     reminderTime: z.string().regex(/^\d{2}:\d{2}$/),
@@ -543,7 +545,7 @@ export async function saveSettings(fd: FormData) {
 
 /** Turns on the private calendar link, or gives it a new address so the old one stops working. */
 export async function setCalendarLink(fd: FormData) {
-  const u = await participant();
+  const u = await anyParticipant();
   const { mode } = parse(z.object({ mode: z.enum(["ON", "RESET", "OFF"]) }), fd);
   await db.profile.update({ where: { userId: u.id }, data: { calendarToken: mode === "OFF" ? null : randomBytes(24).toString("base64url") } });
   revalidatePath("/settings");
@@ -620,7 +622,7 @@ export async function approveEqiInterpretation(fd: FormData) {
 }
 
 export async function deleteEqi(fd: FormData) {
-  const u = await participant();
+  const u = await anyParticipant();
   const { id } = parse(z.object({ id: z.string() }), fd);
   await db.eqiPriority.deleteMany({ where: { id, userId: u.id } });
   revalidatePath("/feedback", "layout");
@@ -676,7 +678,7 @@ export type StartOverState = { error?: string } | undefined;
  * Only the client can do this, and only to their own account.
  */
 export async function startOver(_prev: StartOverState, fd: FormData): Promise<StartOverState> {
-  const u = await participant();
+  const u = await anyParticipant();
   if (String(fd.get("confirm") ?? "").trim().toLowerCase() !== "start over") return { error: 'Type "start over" to confirm.' };
   const userId = u.id;
   await db.$transaction([
@@ -772,7 +774,7 @@ export type DeleteAccountState = { error?: string } | undefined;
  * The audit log goes too, since its entries belong to the account, so the deletion is written to the server log by email.
  */
 export async function deleteMyAccount(_prev: DeleteAccountState, fd: FormData): Promise<DeleteAccountState> {
-  const u = await participant();
+  const u = await anyParticipant();
   const { DELETE_ACCOUNT } = await import("@/content/legal");
   if (u.isDemo) return { error: DELETE_ACCOUNT.demo };
   if (String(fd.get("confirm") ?? "").trim().toLowerCase() !== u.email.toLowerCase()) return { error: DELETE_ACCOUNT.mismatch };

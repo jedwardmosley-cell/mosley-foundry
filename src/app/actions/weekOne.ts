@@ -1,4 +1,5 @@
 "use server";
+import { requireMember } from "@/lib/membershipServer";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -20,7 +21,7 @@ async function activeCycle(userId: string) {
 
 /** Saves one week 1 answer. The first thing written is kept as the first guess. */
 export async function saveSetupStep(fd: FormData) {
-  const u = await requireUser("PARTICIPANT");
+  const u = await requireMember();
   const d = parse(z.object({ field: z.enum(FIELDS), value: z.string().trim().max(1500), next: z.string() }), fd);
   const c = await activeCycle(u.id);
   const first = JSON.parse(c.firstGuess || "{}") as Record<string, string>;
@@ -31,7 +32,7 @@ export async function saveSetupStep(fd: FormData) {
 
 /** Saves the plan in the client's wording. The new response becomes the practice the coach can see with Practice sharing. */
 export async function savePlan(fd: FormData) {
-  const u = await requireUser("PARTICIPANT");
+  const u = await requireMember();
   const d = parse(z.object({ plan: z.string().trim().min(1, "Write your plan").max(1500) }), fd);
   const c = await activeCycle(u.id);
   await db.developmentCycle.update({ where: { id: c.id }, data: { plan: d.plan, focus: c.newResponse.slice(0, 500) || c.focus } });
@@ -41,7 +42,7 @@ export async function savePlan(fd: FormData) {
 
 /** Adds someone to My people from the "Who knows your plan?" step. */
 export async function addFindsOutPerson(fd: FormData) {
-  const u = await requireUser("PARTICIPANT");
+  const u = await requireMember();
   const d = parse(z.object({ name: z.string().trim().min(1, "Enter a name").max(120), role: z.enum(FINDS_OUT_ROLES) }), fd);
   const cadenceDays = d.role === "MENTOR" ? 30 : 14;
   await db.relationship.create({ data: { ownerId: u.id, name: d.name, role: d.role, cadenceDays, nextCheckIn: addDays(new Date(), cadenceDays) } });
@@ -62,7 +63,7 @@ const shareSchema = z.object({
  * text or email), so the app records the tap. Sending the plan completes week 1 setup.
  */
 export async function markShared(input: z.input<typeof shareSchema>): Promise<{ ok: true } | { error: string }> {
-  const u = await requireUser("PARTICIPANT");
+  const u = await requireMember();
   const d = shareSchema.safeParse(input);
   if (!d.success) return { error: "Something was missing." };
   // Sending a plan finishes the focus being set up; later messages go with the newest 30 days.

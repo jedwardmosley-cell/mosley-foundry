@@ -82,6 +82,15 @@ Plain names lead. The book's chapter name is a small subtitle. Names live in `sr
   Their words live in `src/content/legal.ts` and must match what the code does: if a feature starts sending something new to
   the AI, a coach or a provider, update that file in the same pull request. Clients delete their own account from Settings
   (Delete my account, email typed to confirm; demo accounts can't).
+- **Membership:** the first 30-day development opportunity is free with no card; then $9.99 a month or $79 a year
+  (Stripe subscription, `Membership`), including Chapter by chapter. The trial ends 30 days after the first opportunity
+  starts (or after sign-up if none), capped at 60 days. After it, the app is read-only: saving actions call
+  `requireMember()` (`src/lib/membershipServer.ts`); settings, sharing, deleting and downloads stay open. Coaching clients,
+  cohort members, demo accounts and people an admin marks sponsored never pay. One line at the top in the last five days,
+  one email three days before and one at the end, nothing more. It starts on `MEMBERSHIP_STARTS_ON` (YYYY-MM-DD, a server
+  setting); unset means off and nothing shows. Accounts older than that date get 30 days from it. Rules: `src/lib/membership.ts`.
+  Words and prices: `src/content/membership.ts`. New saving actions must use `requireMember()`.
+  The complete guide gets a membership page when the start date is set.
 - **The Road to Renewal is hidden for now.** `RENEWAL_OPEN` in `src/lib/edition.ts` is false: new people aren't
   offered it, Settings shows no book switch, and codes can't open it. Anyone already in it keeps it. Don't mention it
   in anything client-facing (walkthrough, guide, emails) until the author reopens it.
@@ -97,6 +106,7 @@ Plain names lead. The book's chapter name is a small subtitle. Names live in `sr
   the rewritten FORGE examples, the reworded O and G questions, the "said upfront" box, the AI prompt,
   Chapter by chapter (the themes, the homes and the on-screen words).
 - Stripe is a test sandbox: claim it into the author's Stripe account and switch to live keys before real payments.
+  For membership also: switch on Stripe's customer page (for card changes), then set `MEMBERSHIP_STARTS_ON` on Vercel.
 - Not set up yet: outgoing email, two-step sign-in, a database backup check, the Renewal Amazon link,
   a pilot start date. The author planned to make the repository private.
 

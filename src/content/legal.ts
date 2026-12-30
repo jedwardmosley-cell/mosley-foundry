@@ -25,13 +25,14 @@ export const PRIVACY: LegalSection[] = [
       "What you write and choose in the app: your FORGE statements and My statement, your answers in Where I am, your development opportunity, My system, the people you add, check-ins, weekly look backs, Set the Tone, the Glove Box, your journal, notes on chapters, and any feedback report you upload.",
       "Your settings, such as reminders, your time zone and your calendar link.",
       "A short record of sign-in attempts (the email address used, the time, and whether it worked), so the app can slow down anyone guessing passwords.",
-      "If you unlock Chapter by chapter, a record that you paid, how much and when. Stripe takes your card details. They never reach the app, and we never see them.",
+      "If you become a member or unlock Chapter by chapter, a record of your plan, what you paid and when, and the references Stripe gives us to find your payments. Stripe takes your card details. They never reach the app, and we never see them.",
     ],
   },
   {
     heading: "Why the app keeps it",
     paragraphs: [
       "To run the app for you: to show your plan back to you, keep track of your 30 days, and send the reminders you switch on.",
+      "To run your membership: to know when your free 30 days end, to send one email shortly before and one when they have ended, and to know whether your membership is paid.",
       "To run the AI features when you use them (see below).",
       "We don't sell your information, we don't show ads, and the app has no tracking or advertising cookies. It uses one cookie to keep you signed in.",
     ],
@@ -67,6 +68,7 @@ export const PRIVACY: LegalSection[] = [
     paragraphs: [
       "Download a copy: History & export has your development summary.",
       "Erase your entries and keep your account: Start over, at the bottom of Settings.",
+      "Cancel your membership on the Membership page, any time.",
       "Delete your account and everything in it: Delete my account, at the bottom of Settings. It's gone from the app right away. Copies in the database provider's backups are replaced on their own over a short time.",
       "Ask us anything, or ask for a copy or a correction, through the contact below.",
     ],
@@ -130,7 +132,13 @@ export const TERMS: LegalSection[] = [
   {
     heading: "Payments",
     paragraphs: [
-      "Chapter by chapter costs $12.99, once, if you unlock it in the app. Stripe takes the payment. There's no subscription and nothing renews.",
+      "Your first 30-day development opportunity is free, and no card is needed to start. It ends 30 days after that first opportunity starts (or 30 days after you sign up, if you haven't started one), and never more than 60 days after you sign up.",
+      "To keep going after that, a membership costs $9.99 a month or $79 a year. It renews automatically at that price, each month or each year, until you cancel. Stripe takes the payment.",
+      "You can cancel any time on the Membership page. You keep everything until the end of the time you paid for, and nothing renews after that.",
+      "If your free 30 days end without a membership, the app becomes read-only. Nothing you wrote is deleted, and you can still download it or delete your account.",
+      "If your coach or your program covers your membership, the app never asks you to pay.",
+      "A membership includes Chapter by chapter. Without a membership, Chapter by chapter can be unlocked once for $12.99, and that never renews.",
+      "If we change the price, we'll tell you before it applies to you, and you can cancel before then.",
       "If you want a refund, write to us within 30 days of paying.",
     ],
   },

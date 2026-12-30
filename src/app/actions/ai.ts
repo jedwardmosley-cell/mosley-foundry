@@ -1,4 +1,5 @@
 "use server";
+import { requireMember } from "@/lib/membershipServer";
 import { z } from "zod";
 import Anthropic from "@anthropic-ai/sdk";
 import { revalidatePath } from "next/cache";
@@ -12,7 +13,7 @@ import { aiAvailable, generateReply, draftField, coachIdentityLine, setupHelp, t
 export type ChatState = { error?: string } | undefined;
 
 export async function startConversation(fd: FormData) {
-  const u = await requireUser("PARTICIPANT");
+  const u = await requireMember();
   const { mode } = parse(z.object({ mode: z.enum(["COACH", "PRACTICE", "SESSION_PREP"]) }), fd);
   const profile = await db.profile.findUnique({ where: { userId: u.id } });
   if (profile && !profile.aiEnabled) redirect("/settings");
@@ -24,7 +25,7 @@ export async function startConversation(fd: FormData) {
 }
 
 export async function sendMessage(_: ChatState, fd: FormData): Promise<ChatState> {
-  const u = await requireUser("PARTICIPANT");
+  const u = await requireMember();
   const { id, content } = parse(z.object({ id: z.string(), content: z.string().trim().min(1).max(6000) }), fd);
   const convo = await db.aiConversation.findFirst({ where: { id, userId: u.id }, include: { messages: { orderBy: { createdAt: "asc" } } } });
   if (!convo) return { error: "Conversation not found." };
@@ -68,7 +69,7 @@ export type DraftKind = "destination" | "lineO" | "why" | "lineG" | "lineE" | "f
 
 /** "Help me with this" (drafts): returns draft text for the participant to edit. Saves nothing. */
 export async function draftWithAI(kind: DraftKind): Promise<{ text: string } | { error: string }> {
-  const u = await requireUser("PARTICIPANT");
+  const u = await requireMember();
   if (!["destination", "lineO", "why", "lineG", "lineE", "forgeStatement"].includes(kind)) return { error: "Unknown field." };
   if (!aiAvailable()) return { error: "Help me with this is not turned on for this site yet." };
   const profile = await db.profile.findUnique({ where: { userId: u.id } });
@@ -87,7 +88,7 @@ const LINE_FIELDS = ["destination", "lineO", "why", "lineG", "lineE"] as const;
 
 /** The identity coach for one FORGE statement. Saves nothing. */
 export async function coachLine(field: string, written: string): Promise<CoachReply | { error: string }> {
-  const u = await requireUser("PARTICIPANT");
+  const u = await requireMember();
   if (!(LINE_FIELDS as readonly string[]).includes(field)) return { error: "Unknown field." };
   if (!aiAvailable()) return { error: "Help me with this is not turned on for this site yet." };
   const profile = await db.profile.findUnique({ where: { userId: u.id } });
@@ -106,7 +107,7 @@ const SETUP_FIELDS = ["situation", "feeling", "oldResponse", "newResponse", "gap
 
 /** Help finding words on a week 1 setup screen. Returns options to choose from. Saves nothing. */
 export async function setupWords(field: string, written: string): Promise<{ options: string[] } | { error: string }> {
-  const u = await requireUser("PARTICIPANT");
+  const u = await requireMember();
   if (!(SETUP_FIELDS as readonly string[]).includes(field)) return { error: "Unknown field." };
   if (!aiAvailable()) return { error: "Help me with this is not turned on for this site yet." };
   const profile = await db.profile.findUnique({ where: { userId: u.id } });
