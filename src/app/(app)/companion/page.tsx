@@ -26,6 +26,7 @@ export default async function CompanionHome() {
     <>
       <PageHeader eyebrow="Backs up your human coach" title="Help me with this">
         Grounded in Both Hands on the Wheel and your own recorded goals. It cites where its program content comes from, keeps what you recorded separate from its suggestions, and points you back to the people in your corner. It cannot see your private journal. It is not a therapist.
+        {" "}It uses AI from Anthropic, which may not train on what you send. <Link href="/privacy" className="btn-link">Privacy policy</Link>
       </PageHeader>
       {/* Set the Tone, one tap from the round + button: the moment self-talk turns, this is where it gets read. */}
       <section className="card mb-5">

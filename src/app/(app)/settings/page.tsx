@@ -12,6 +12,9 @@ import { PageHeader, Card, Field } from "@/components/ui";
 import { Submit } from "@/components/Submit";
 import { StartOverForm } from "@/components/StartOverForm";
 import { OpenOnHash } from "@/components/OpenOnHash";
+import { DeleteAccountForm } from "@/components/DeleteAccountForm";
+import Link from "next/link";
+import { LEGAL_LINKS } from "@/content/legal";
 
 export const metadata = { title: "Settings" };
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -125,6 +128,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
 
       <OpenOnHash hash="book" target="book-row" />
       <div className="mt-5"><StartOverForm /></div>
+      <div className="mt-5"><DeleteAccountForm /></div>
+      <p className="mt-6 text-center text-sm"><Link href="/privacy" className="btn-link">{LEGAL_LINKS.privacy}</Link><span className="mx-2 text-ink-mute">·</span><Link href="/terms" className="btn-link">{LEGAL_LINKS.terms}</Link></p>
     </>
   );
 }

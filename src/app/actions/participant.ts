@@ -762,3 +762,24 @@ export async function chooseBook(fd: FormData) {
   revalidatePath("/", "layout");
   redirect(back === "settings" ? "/settings?book=1#book" : `/onboarding?book=${book === "RENEWAL" ? "renewal" : "both"}`);
 }
+
+export type DeleteAccountState = { error?: string } | undefined;
+
+/**
+ * Delete my account: the client deletes their own account and everything in it, for good.
+ * They type their email address to confirm. The demo accounts can't be deleted.
+ * Everything that belongs to the account goes with it (the same cascade an administrator's delete uses).
+ * The audit log goes too, since its entries belong to the account, so the deletion is written to the server log by email.
+ */
+export async function deleteMyAccount(_prev: DeleteAccountState, fd: FormData): Promise<DeleteAccountState> {
+  const u = await participant();
+  const { DELETE_ACCOUNT } = await import("@/content/legal");
+  if (u.isDemo) return { error: DELETE_ACCOUNT.demo };
+  if (String(fd.get("confirm") ?? "").trim().toLowerCase() !== u.email.toLowerCase()) return { error: DELETE_ACCOUNT.mismatch };
+  const { destroySession } = await import("@/lib/auth");
+  await destroySession();
+  await db.session.deleteMany({ where: { userId: u.id } });
+  await db.user.delete({ where: { id: u.id } });
+  console.info(`participant.delete_own_account ${u.email}`);
+  redirect("/login?deleted=1");
+}

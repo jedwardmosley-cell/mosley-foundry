@@ -78,6 +78,10 @@ Plain names lead. The book's chapter name is a small subtitle. Names live in `sr
   opening, the four lessons and Refuel; the Ed and Jay story never shows. That text is `chapter-text.json`, built by
   `scripts/build-chapter-text.py` and uploaded at /setup. Never committed.
   Themes, homes and words: `src/content/chapters.ts`.
+- **Privacy policy and terms** (`/privacy`, `/terms`) are public pages, linked from sign-in, sign-up, More and Settings.
+  Their words live in `src/content/legal.ts` and must match what the code does: if a feature starts sending something new to
+  the AI, a coach or a provider, update that file in the same pull request. Clients delete their own account from Settings
+  (Delete my account, email typed to confirm; demo accounts can't).
 - **The Road to Renewal is hidden for now.** `RENEWAL_OPEN` in `src/lib/edition.ts` is false: new people aren't
   offered it, Settings shows no book switch, and codes can't open it. Anyone already in it keeps it. Don't mention it
   in anything client-facing (walkthrough, guide, emails) until the author reopens it.
@@ -88,7 +92,8 @@ Plain names lead. The book's chapter name is a small subtitle. Names live in `sr
 
 ## Open items
 
-- Drafts waiting for the author in Content review: the four questions, the week names, ideas by seat,
+- Drafts waiting for the author in Content review: the privacy policy and terms (a lawyer should read both; the author still
+  needs to choose a contact email address, the refund window and the governing state), the four questions, the week names, ideas by seat,
   the rewritten FORGE examples, the reworded O and G questions, the "said upfront" box, the AI prompt,
   Chapter by chapter (the themes, the homes and the on-screen words).
 - Stripe is a test sandbox: claim it into the author's Stripe account and switch to live keys before real payments.

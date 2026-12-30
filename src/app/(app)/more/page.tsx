@@ -36,6 +36,8 @@ const GROUPS: [string, [string, string, string][]][] = [
     ["/history", "History & export", "Your development over time"],
     ["/settings", "Settings", "Reminders, calendar, your book"],
     ["/account/password", "Change password", ""],
+    ["/privacy", "Privacy policy", "What the app keeps and who sees it"],
+    ["/terms", "Terms", "The terms for using the app"],
   ]],
 ];
 

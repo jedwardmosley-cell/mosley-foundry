@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { BrandMark } from "@/components/BrandMark";
+import { LEGAL_LINKS } from "@/content/legal";
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col">
@@ -19,6 +21,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
               <p className="mt-2 muted">Lead yourself. Develop others. Build a life by design.</p>
             </div>
             {children}
+            <p className="mt-10 text-center text-xs"><Link href="/privacy" className="text-ink-mute hover:text-ink">{LEGAL_LINKS.privacy}</Link><span className="mx-2 text-ink-mute">·</span><Link href="/terms" className="text-ink-mute hover:text-ink">{LEGAL_LINKS.terms}</Link></p>
           </div>
         </section>
       </div>

@@ -142,6 +142,12 @@ Your own summary of a 360, an EQ-i debrief or other feedback, in your words, wit
 
 Everything starts private. If you work with a coach, each part of the plan has its own sharing switch, and you decide what they see. Your journal and AI conversations are never shared. A coach sees sessions, exercises and what you agreed to, and can help you prepare for each session. AI help can be turned off in Settings.
 
+The AI features (Help me with this, help writing FORGE statements, Set the Tone, the Where I am report, the draft message to the person you ask for an honest view, and a coach's prep notes) use AI from Anthropic. What they need is sent to Anthropic to write the answer, and under Anthropic's business terms it may not be used to train its models. The private journal and Habits I'm stopping are never sent to the AI.
+
+Your account is yours to keep or remove. History & export downloads your development summary. At the bottom of Settings, Start over erases your entries and keeps your account, and Delete my account removes the account and everything in it, after you type your email address to confirm.
+
+The Privacy policy (`/privacy`) and the Terms (`/terms`) are public pages, linked from the sign-in and sign-up pages, More and Settings. Creating an account means agreeing to them.
+
 ## Words the app uses, and words it avoids
 
 - Say **FORGE statements**. Never call them "lines."

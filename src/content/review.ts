@@ -20,6 +20,7 @@ import { SEGMENTS, NIRS_WEEKS, DAY30_DECISIONS, SEASON_DECISIONS } from "./progr
 import { todayHeadline } from "@/lib/todayHeadline";
 import { FEEDBACK_STATUS, FEEDBACK_SOURCES, FEEDBACK_COPY } from "./feedback";
 import { POSITIONS, PROOF_QUESTION, EVIDENCE_NOTE_FALLBACK, PARTNER_WORDS, partnerQuestion, partnerMessageWritten } from "@/lib/distance";
+import { LEGAL_STATUS, PRIVACY_INTRO, PRIVACY, TERMS_INTRO, TERMS, LEGAL_LINKS, DELETE_ACCOUNT } from "./legal";
 import { WEEK_ONE_STATUS, SETUP_STEPS, PLAN_STEPS, OPPORTUNITY_IS, WEEK_QUESTIONS_PLAN, WHO_FINDS_OUT, WEEK_QUESTIONS, AI_FEELING_NOTE, buildPlan, shareMessage, menteeMessage, weekMessage, dayThirtyMessage } from "./weekOne";
 
 export type ReviewGroup = { label: string; items: string[] };
@@ -175,6 +176,15 @@ export function reviewSets(): ReviewSet[] {
     {
       key: "segments", title: "Leading Others segment practices", where: "Pathway segments", file: "src/content/program.ts", draft: SEGMENTS.some((s) => s.practice.status === "draft"),
       groups: SEGMENTS.map((s) => ({ label: `Segment ${s.key}: ${s.title}`, items: [s.practice.text] })),
+    },
+    {
+      key: "legal", title: "Privacy policy, terms and Delete my account", where: "/privacy and /terms (public), sign-up, sign-in pages, More, Settings, Help me with this", file: "src/content/legal.ts", draft: LEGAL_STATUS === "draft",
+      groups: [
+        { label: "Privacy policy", items: [PRIVACY_INTRO, ...PRIVACY.map((x) => `${x.heading}: ${x.paragraphs.join(" ")}`)] },
+        { label: "Terms", items: [TERMS_INTRO, ...TERMS.map((x) => `${x.heading}: ${x.paragraphs.join(" ")}`)] },
+        { label: "Under Create account", items: [`${LEGAL_LINKS.agree} ${LEGAL_LINKS.terms} ${LEGAL_LINKS.and} ${LEGAL_LINKS.privacy}.`, `${LEGAL_LINKS.contact} mosleyfoundry.com.`] },
+        { label: "Delete my account", items: Object.values(DELETE_ACCOUNT) },
+      ],
     },
     {
       key: "guide", title: "Client guide", where: "Guide", file: "src/content/guide.ts", draft: GUIDE_STATUS === "draft",
