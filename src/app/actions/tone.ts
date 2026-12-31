@@ -1,4 +1,5 @@
 "use server";
+import { requireMember } from "@/lib/membershipServer";
 import Anthropic from "@anthropic-ai/sdk";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -11,7 +12,8 @@ import { addDays } from "@/lib/dates";
 import { findClosedDoors, soundsLikeDistress, bookQuestions } from "@/lib/tone";
 import { getContent } from "@/content";
 
-const participant = () => requireUser("PARTICIPANT");
+const participant = () => requireMember(); // saving needs the trial or a membership
+const anyParticipant = () => requireUser("PARTICIPANT"); // open to everyone, even view-only
 
 /** Help me with this is available for this client. */
 async function aiOn(userId: string) {
@@ -117,7 +119,7 @@ export async function keepToneLine(fd: FormData) {
 }
 
 export async function removeToneLine(fd: FormData) {
-  const u = await participant();
+  const u = await anyParticipant();
   const { id } = parse(z.object({ id: z.string() }), fd);
   await db.toneLine.deleteMany({ where: { id, userId: u.id } });
   revalidatePath("/tone");
@@ -125,7 +127,7 @@ export async function removeToneLine(fd: FormData) {
 }
 
 export async function deleteToneEntry(fd: FormData) {
-  const u = await participant();
+  const u = await anyParticipant();
   const { id } = parse(z.object({ id: z.string() }), fd);
   await db.toneEntry.deleteMany({ where: { id, userId: u.id } });
   revalidatePath("/tone");

@@ -1,4 +1,5 @@
 "use server";
+import { requireMember } from "@/lib/membershipServer";
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { redirect } from "next/navigation";
@@ -33,7 +34,7 @@ async function myPartner(userId: string, partnerId: string) {
  * will get, and the page the link opens, before it goes. One message per person, up to three people.
  */
 export async function askPartner(fd: FormData) {
-  const u = await requireUser("PARTICIPANT");
+  const u = await requireMember();
   const d = parse(z.object({ runId: z.string(), relId: z.string() }), fd);
   const run = await myFinishedRun(u.id, d.runId);
   if (run.partners.length >= MAX_PARTNERS || run.partners.some((p) => p.relId === d.relId)) redirect(done(run.id, fd));
@@ -62,7 +63,7 @@ export async function cancelPartner(fd: FormData) {
  * now says it's waiting on that partner. The link has to still be in the message.
  */
 export async function markPartnerSent(input: { partnerId: string; message: string }): Promise<{ ok: true } | { error: string }> {
-  const u = await requireUser("PARTICIPANT");
+  const u = await requireMember();
   const d = z.object({ partnerId: z.string(), message: z.string().trim().min(1).max(1000) }).safeParse(input);
   if (!d.success) return { error: "Write a message first." };
   const p = await myPartner(u.id, d.data.partnerId);

@@ -87,6 +87,7 @@ model User {
   feedback                      Feedback[]
   chapterPath                   ChapterPath?
   chapterAccess                 ChapterAccess?
+  membership                    Membership?
 }
 
 model Session {
@@ -814,4 +815,25 @@ model ChapterPath {
   cohortId  String? // set when a cohort started it for the group
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+// A client's membership: the paid subscription that continues the app after the free first 30 days.
+// The free trial itself is worked out from dates (see src/lib/membership.ts), so a client with no row is simply on the trial.
+model Membership {
+  userId               String    @id
+  user                 User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan                 String    @default("") // MONTHLY | YEARLY
+  status               String    @default("") // Stripe's subscription status, as last seen: active, past_due, canceled...
+  stripeCustomerId     String    @default("")
+  stripeSubscriptionId String    @default("")
+  checkoutSessionId    String    @default("")
+  paidThrough          DateTime? // the end of the time paid for
+  cancelAtPeriodEnd    Boolean   @default(false)
+  checkedAt            DateTime? // when the app last asked Stripe
+  sponsored            Boolean   @default(false) // an administrator's switch: someone else pays, so the app never asks
+  sponsoredBy          String    @default("")
+  endingEmailAt        DateTime? // the "your 30 days end soon" email
+  endedEmailAt         DateTime? // the "your 30 days have ended" email
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
 }

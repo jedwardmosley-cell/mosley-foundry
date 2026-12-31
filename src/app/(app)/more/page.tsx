@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { PageHeader } from "@/components/ui";
+import { membershipStartsOn } from "@/lib/membership";
 
 // Each place in the app, with a few words on what it's for. One line each, so the list reads at a glance.
 const GROUPS: [string, [string, string, string][]][] = [
@@ -36,15 +37,21 @@ const GROUPS: [string, [string, string, string][]][] = [
     ["/history", "History & export", "Your development over time"],
     ["/settings", "Settings", "Reminders, calendar, your book"],
     ["/account/password", "Change password", ""],
+    ["/privacy", "Privacy policy", "What the app keeps and who sees it"],
+    ["/terms", "Terms", "The terms for using the app"],
   ]],
 ];
 
 export default async function MorePage() {
-  await requireUser("PARTICIPANT");
+  const u = await requireUser("PARTICIPANT");
+  // Membership shows once it has started, and not for accounts that never pay in the app.
+  const groups = membershipStartsOn() && !u.isDemo
+    ? GROUPS.map(([t, l]) => [t, t === "Mine" ? [["/membership", "Membership", "Your free 30 days, or your membership"], ...l] : l] as typeof GROUPS[number])
+    : GROUPS;
   return (
     <>
       <PageHeader title="More" />
-      {GROUPS.map(([title, links]) => (
+      {groups.map(([title, links]) => (
         <section key={title} className="mb-5">
           {/* The first group opens with a row of the same name ("My plan"), so its heading is for screen readers only. */}
           <h2 className={links[0][1] === title ? "sr-only" : "eyebrow mb-1.5"}>{title}</h2>

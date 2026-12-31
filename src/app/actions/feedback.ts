@@ -1,4 +1,5 @@
 "use server";
+import { requireMember } from "@/lib/membershipServer";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -28,7 +29,7 @@ function revalidate(id?: string) {
  * and an optional file of their own notes. The client confirms it is their summary, not the report.
  */
 export async function saveFeedback(_: FeedbackState, fd: FormData): Promise<FeedbackState> {
-  const u = await requireUser("PARTICIPANT");
+  const u = await requireMember();
   const parsed = schema.safeParse(Object.fromEntries(fd));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const d = parsed.data;
@@ -81,7 +82,7 @@ export async function setFeedbackShare(fd: FormData) {
 
 /** Lets the AI companion read this entry's summary (never the file), or stops it. */
 export async function setFeedbackAi(fd: FormData) {
-  const u = await requireUser("PARTICIPANT");
+  const u = await requireMember();
   const id = String(fd.get("id") ?? "");
   const n = await db.feedback.updateMany({ where: { id, userId: u.id }, data: { allowAi: fd.get("on") === "true" } });
   if (!n.count) throw new Error("Not found");

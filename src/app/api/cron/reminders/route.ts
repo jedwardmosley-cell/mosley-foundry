@@ -4,6 +4,10 @@ import { appUrl, emailAvailable, sendEmail } from "@/lib/email";
 import { reminderDue, reminderEmail, weeklyDue, weeklyEmail } from "@/lib/reminders";
 import { weeklyDigestFor } from "@/lib/weekly";
 import { cyclePosition } from "@/lib/cycle";
+import { accessOf } from "@/lib/membershipServer";
+import { daysLeft, membershipStartsOn } from "@/lib/membership";
+import { fmtIn } from "@/lib/zone";
+import { TRIAL_EMAILS } from "@/content/membership";
 
 export const dynamic = "force-dynamic";
 
@@ -62,7 +66,39 @@ async function run(req: Request) {
     const digest = await weeklyDigestFor(p.userId, p.user.name, p.timezone, p.weeklySlot, appUrl(), now);
     if (await sendEmail({ to: p.user.email, ...weeklyEmail(digest) })) weeklySent++;
   }
-  return Response.json({ checked: profiles.length, sent, weeklyChecked: weekly.length, weeklySent });
+  const trialSent = await trialEmails(now);
+  return Response.json({ checked: profiles.length, sent, weeklyChecked: weekly.length, weeklySent, trialSent });
+}
+
+/**
+ * The two emails about the free 30 days: one three days before they end, one when they have ended. Each goes once,
+ * and the second only within a week of the end, so nobody hears about a trial that ended long ago.
+ */
+async function trialEmails(now: Date) {
+  const startsOn = membershipStartsOn();
+  if (!startsOn || now < startsOn) return 0;
+  const people = await db.user.findMany({
+    where: { role: "PARTICIPANT", isDemo: false, alsoCoach: false, status: "ACTIVE", NOT: { membership: { OR: [{ sponsored: true }, { endedEmailAt: { not: null } }] } } },
+    select: { id: true, name: true, email: true, isDemo: true, role: true, alsoCoach: true, profile: { select: { timezone: true } }, membership: { select: { endingEmailAt: true } } },
+  });
+  let sent = 0;
+  for (const u of people) {
+    const a = await accessOf(u);
+    if (!a.trialEndsAt) continue;
+    const name = u.name.split(" ")[0];
+    if (a.state === "TRIAL" && daysLeft(a.trialEndsAt, now) <= 3 && !u.membership?.endingEmailAt) {
+      const ends = fmtIn(new Date(a.trialEndsAt.getTime() - 1), u.profile?.timezone, { weekday: "long", month: "long", day: "numeric" });
+      await db.membership.upsert({ where: { userId: u.id }, create: { userId: u.id, endingEmailAt: now }, update: { endingEmailAt: now } });
+      if (await sendEmail({ to: u.email, ...TRIAL_EMAILS.ending(name, ends, appUrl()) })) sent++;
+    }
+    if (a.state === "LOCKED" && now.getTime() - a.trialEndsAt.getTime() < 7 * 864e5) {
+      // Claim it first, so two runs at once can't both send.
+      await db.membership.upsert({ where: { userId: u.id }, create: { userId: u.id }, update: {} });
+      const claimed = await db.membership.updateMany({ where: { userId: u.id, endedEmailAt: null }, data: { endedEmailAt: now } });
+      if (claimed.count && (await sendEmail({ to: u.email, ...TRIAL_EMAILS.ended(name, appUrl()) }))) sent++;
+    }
+  }
+  return sent;
 }
 
 export const GET = run;

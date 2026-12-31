@@ -9,6 +9,8 @@ import { FORGE_LINES } from "../src/content/forgeLines";
 import * as headline from "../src/lib/todayHeadline";
 import * as examples from "../src/content/identityExamples";
 import { FORGE_OPENING } from "../src/content/whoIAm";
+import * as legal from "../src/content/legal";
+import { MEMBERSHIP_WORDS, PLANS, TRIAL_EMAILS } from "../src/content/membership";
 
 const BANNED = /\b(steady|steadi\w*|drift\w*|rhythm\w*|navigat\w*|resonat\w*|lean into|under pressure|accumulat\w*|compound\w*|holds?|held|actually|honestly|genuinely|nobody|everybody)\b/i;
 
@@ -34,6 +36,14 @@ test("quick-pick options and the guide follow the house style", () => {
   walk(tone);
   walk(FORGE_LINES);
   walk(FORGE_OPENING);
+  walk(legal);
+  walk(PLANS);
+  walk(MEMBERSHIP_WORDS);
+  for (const f of [MEMBERSHIP_WORDS.trial, MEMBERSHIP_WORDS.trialSoon, MEMBERSHIP_WORDS.bannerSoon]) walk(f("January 30"));
+  walk(MEMBERSHIP_WORDS.member("monthly", "May 1"));
+  walk(MEMBERSHIP_WORDS.memberEnding("May 1"));
+  walk(TRIAL_EMAILS.ending("Dana", "Saturday", "https://x").text);
+  walk(TRIAL_EMAILS.ended("Dana", "https://x").text);
   walk(headline.MOOD_LABEL);
   for (const o of [{ cycle: false, finished: false, day: 0 }, { cycle: true, finished: true, day: 30 }, { cycle: true, finished: false, day: 12 }]) walk(headline.todayHeadline(o));
   // The author's identity examples get the same banned-word and "X, not Y" checks.

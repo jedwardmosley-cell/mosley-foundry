@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { appUrl } from "@/lib/email";
 import { CHAPTER_PRICE } from "@/content/chapters";
 import { paidSession, type CheckoutLike } from "@/lib/chapterPay";
+import { isPayingMember } from "@/lib/membershipServer";
 
 /** Payments run when the Stripe integration has put its key on the server. */
 export const paymentsOn = () => !!process.env.STRIPE_SECRET_KEY;
@@ -25,11 +26,13 @@ export async function openCheckout(u: { id: string; email: string }): Promise<st
 }
 
 /**
- * Whether this person has unlocked Chapter by chapter. A checkout not yet confirmed is checked with Stripe
+ * Whether this person has unlocked Chapter by chapter, or has it with a paid membership. A checkout not yet confirmed is checked with Stripe
  * (only for a day, the life of a checkout), and recorded once Stripe says it is paid.
  */
 export async function hasChapterAccess(userId: string): Promise<boolean> {
   const a = await db.chapterAccess.findUnique({ where: { userId } });
+  // A paid membership includes Chapter by chapter, so members never see the one-time unlock.
+  if (!a?.paidAt && (await isPayingMember(userId))) return true;
   if (!a) return false;
   if (a.paidAt) return true;
   if (!a.sessionId || !paymentsOn() || Date.now() - a.updatedAt.getTime() > 864e5) return false;

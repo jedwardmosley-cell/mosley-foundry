@@ -142,6 +142,22 @@ Your own summary of a 360, an EQ-i debrief or other feedback, in your words, wit
 
 Everything starts private. If you work with a coach, each part of the plan has its own sharing switch, and you decide what they see. Your journal and AI conversations are never shared. A coach sees sessions, exercises and what you agreed to, and can help you prepare for each session. AI help can be turned off in Settings.
 
+The AI features (Help me with this, help writing FORGE statements, Set the Tone, the Where I am report, the draft message to the person you ask for an honest view, and a coach's prep notes) use AI from Anthropic. What they need is sent to Anthropic to write the answer, and under Anthropic's business terms it may not be used to train its models. The private journal and Habits I'm stopping are never sent to the AI.
+
+Your account is yours to keep or remove. History & export downloads your development summary. At the bottom of Settings, Start over erases your entries and keeps your account, and Delete my account removes the account and everything in it, after you type your email address to confirm.
+
+## Membership
+
+The first 30-day development opportunity is free, and no card is needed to start. The free time ends 30 days after that first opportunity starts (or 30 days after sign-up if none has started), and never more than 60 days after sign-up. After that, a membership keeps the app going: $9.99 a month or $79 a year, through Stripe, renewing until cancelled. It includes Chapter by chapter.
+
+Five days before the free time ends, one quiet line at the top of each page says when. One email goes three days before and one when it has ended, and no more. If it ends without a membership, the app becomes read-only: everything is still there to read and download, and nothing new can be saved. Settings, sharing, deleting and downloads stay open.
+
+The Membership page (under More and in Settings) shows where you are, the two plans, and for members a way to cancel or update the card. Cancelling keeps everything until the end of the time paid for. Coaching clients, cohort members and anyone an administrator marks as sponsored never pay in the app.
+
+Membership starts on a date the administrator sets. Until then, nobody is asked to pay and none of this shows. People already in the app on that date get 30 days from it.
+
+The Privacy policy (`/privacy`) and the Terms (`/terms`) are public pages, linked from the sign-in and sign-up pages, More and Settings. Creating an account means agreeing to them.
+
 ## Words the app uses, and words it avoids
 
 - Say **FORGE statements**. Never call them "lines."

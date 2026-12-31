@@ -20,6 +20,8 @@ import { SEGMENTS, NIRS_WEEKS, DAY30_DECISIONS, SEASON_DECISIONS } from "./progr
 import { todayHeadline } from "@/lib/todayHeadline";
 import { FEEDBACK_STATUS, FEEDBACK_SOURCES, FEEDBACK_COPY } from "./feedback";
 import { POSITIONS, PROOF_QUESTION, EVIDENCE_NOTE_FALLBACK, PARTNER_WORDS, partnerQuestion, partnerMessageWritten } from "@/lib/distance";
+import { MEMBERSHIP_STATUS, MEMBERSHIP_WORDS, PLANS, TRIAL_EMAILS } from "./membership";
+import { LEGAL_STATUS, PRIVACY_INTRO, PRIVACY, TERMS_INTRO, TERMS, LEGAL_LINKS, DELETE_ACCOUNT } from "./legal";
 import { WEEK_ONE_STATUS, SETUP_STEPS, PLAN_STEPS, OPPORTUNITY_IS, WEEK_QUESTIONS_PLAN, WHO_FINDS_OUT, WEEK_QUESTIONS, AI_FEELING_NOTE, buildPlan, shareMessage, menteeMessage, weekMessage, dayThirtyMessage } from "./weekOne";
 
 export type ReviewGroup = { label: string; items: string[] };
@@ -175,6 +177,26 @@ export function reviewSets(): ReviewSet[] {
     {
       key: "segments", title: "Leading Others segment practices", where: "Pathway segments", file: "src/content/program.ts", draft: SEGMENTS.some((s) => s.practice.status === "draft"),
       groups: SEGMENTS.map((s) => ({ label: `Segment ${s.key}: ${s.title}`, items: [s.practice.text] })),
+    },
+    {
+      key: "membership", title: "Membership and the free 30 days", where: "Membership page, the line at the top of every page near the end, Settings, More, and two emails", file: "src/content/membership.ts", draft: MEMBERSHIP_STATUS === "draft",
+      groups: [
+        { label: "Prices", items: Object.values(PLANS).map((p) => `${p.label}: ${p.price} ${p.every}. ${p.renews}`) },
+        { label: "Membership page", items: [MEMBERSHIP_WORDS.intro, ...MEMBERSHIP_WORDS.includes, MEMBERSHIP_WORDS.yearlyNote, MEMBERSHIP_WORDS.cancelNote, MEMBERSHIP_WORDS.checkoutNote] },
+        { label: "Where you are", items: [MEMBERSHIP_WORDS.trial("January 30, 2027"), MEMBERSHIP_WORDS.trialSoon("January 30, 2027"), MEMBERSHIP_WORDS.locked, MEMBERSHIP_WORDS.lockedAction, MEMBERSHIP_WORDS.member("monthly", "February 28, 2027"), MEMBERSHIP_WORDS.memberEnding("February 28, 2027"), MEMBERSHIP_WORDS.pastDue, MEMBERSHIP_WORDS.sponsored] },
+        { label: "Top of every page, near the end and after", items: [MEMBERSHIP_WORDS.bannerSoon("January 30"), MEMBERSHIP_WORDS.lockedShort] },
+        { label: "Notices", items: [MEMBERSHIP_WORDS.welcome, MEMBERSHIP_WORDS.cancelled, MEMBERSHIP_WORDS.resumed, MEMBERSHIP_WORDS.paying, MEMBERSHIP_WORDS.checkoutCancelled, MEMBERSHIP_WORDS.cardOff] },
+        { label: "Emails", items: [TRIAL_EMAILS.ending("Dana", "Saturday, January 30", "https://example.app"), TRIAL_EMAILS.ended("Dana", "https://example.app")].map((e) => `${e.subject}: ${e.text}`) },
+      ],
+    },
+    {
+      key: "legal", title: "Privacy policy, terms and Delete my account", where: "/privacy and /terms (public), sign-up, sign-in pages, More, Settings, Help me with this", file: "src/content/legal.ts", draft: LEGAL_STATUS === "draft",
+      groups: [
+        { label: "Privacy policy", items: [PRIVACY_INTRO, ...PRIVACY.map((x) => `${x.heading}: ${x.paragraphs.join(" ")}`)] },
+        { label: "Terms", items: [TERMS_INTRO, ...TERMS.map((x) => `${x.heading}: ${x.paragraphs.join(" ")}`)] },
+        { label: "Under Create account", items: [`${LEGAL_LINKS.agree} ${LEGAL_LINKS.terms} ${LEGAL_LINKS.and} ${LEGAL_LINKS.privacy}.`, `${LEGAL_LINKS.contact} mosleyfoundry.com.`] },
+        { label: "Delete my account", items: Object.values(DELETE_ACCOUNT) },
+      ],
     },
     {
       key: "guide", title: "Client guide", where: "Guide", file: "src/content/guide.ts", draft: GUIDE_STATUS === "draft",

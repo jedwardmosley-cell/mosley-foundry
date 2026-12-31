@@ -3,6 +3,8 @@ import { db } from "@/lib/db";
 import { approveUser, declineUser, setUserActive, deleteAccount } from "@/app/actions/admin";
 import { fmt } from "@/lib/dates";
 import { PageHeader, Card, Empty } from "@/components/ui";
+import { setSponsored } from "@/app/actions/membership";
+import { membershipStartsOn } from "@/lib/membership";
 
 export const metadata = { title: "People" };
 
@@ -22,10 +24,12 @@ export default async function People({ searchParams }: { searchParams: Promise<{
     db.user.findMany({
       where: { status: { not: "PENDING" }, isDemo: a.isDemo, OR: [{ orgId: org }, { orgId: null, status: "DECLINED" }] },
       orderBy: [{ role: "asc" }, { name: "asc" }],
-      select: { id: true, name: true, email: true, role: true, status: true, isDemo: true, approvedBy: true, coaching: { where: { active: true }, select: { coach: { select: { name: true } } } } },
+      select: { id: true, name: true, email: true, role: true, status: true, isDemo: true, approvedBy: true, coaching: { where: { active: true }, select: { coach: { select: { name: true } } } }, membership: { select: { sponsored: true, status: true, plan: true } }, _count: { select: { cohortMemberships: true } } },
     }),
   ]);
   const plain = (n: string) => n.split(" (")[0];
+  // Membership, once it has started: who pays through the app, and a switch for people someone else pays for.
+  const paying = !!membershipStartsOn();
 
   return (
     <>
@@ -91,6 +95,7 @@ export default async function People({ searchParams }: { searchParams: Promise<{
                   )}
                 </div>
               </div>
+              {paying && u.role === "PARTICIPANT" && !u.isDemo && <Membership u={u} covered={coaches.length > 0 || u._count.cohortMemberships > 0} />}
               {!self && u.role !== "ADMIN" && <DeleteAccount id={u.id} email={u.email} />}
               </div>
             );
@@ -102,6 +107,24 @@ export default async function People({ searchParams }: { searchParams: Promise<{
 }
 
 /** Delete for good, behind a fold, confirmed by typing the person's email. */
+/** One line per client: how their membership is paid, and the sponsored switch. */
+function Membership({ u, covered }: { u: { id: string; membership: { sponsored: boolean; status: string; plan: string } | null }; covered: boolean }) {
+  const m = u.membership;
+  const how = m?.sponsored ? "Membership: sponsored, no charge in the app"
+    : covered ? "Membership: has a coach or a cohort, no charge in the app"
+    : m?.status && m.status !== "canceled" ? `Membership: pays ${m.plan === "YEARLY" ? "yearly" : "monthly"} (${m.status.replace("_", " ")})`
+    : "Membership: free 30 days, then pays in the app";
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-ink-soft">
+      <span>{how}</span>
+      <form action={setSponsored}>
+        <input type="hidden" name="userId" value={u.id} /><input type="hidden" name="on" value={m?.sponsored ? "0" : "1"} />
+        <button className="btn-link">{m?.sponsored ? "Stop sponsoring" : "Mark as sponsored"}</button>
+      </form>
+    </div>
+  );
+}
+
 function DeleteAccount({ id, email }: { id: string; email: string }) {
   return (
     <details className="mt-2">

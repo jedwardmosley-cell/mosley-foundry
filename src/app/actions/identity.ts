@@ -1,4 +1,5 @@
 "use server";
+import { requireMember } from "@/lib/membershipServer";
 import { ensureOwnExamples } from "@/lib/seatExamples";
 import { toClaim } from "@/lib/claim";
 import { z } from "zod";
@@ -28,7 +29,7 @@ const schema = z.object({
  * participant's choice. When the statement or level changes, the earlier version is kept in history.
  */
 export async function saveIdentity(fd: FormData) {
-  const u = await requireUser("PARTICIPANT");
+  const u = await requireMember();
   const { claim, ...rest } = parse(schema, fd);
   // Chips post several values; join them with anything typed in the "other" box.
   const join = (picks: FormDataEntryValue[], other: string) => [...picks.map(String), ...other.split(",")].map((x) => x.trim()).filter(Boolean).join(", ");
@@ -72,7 +73,7 @@ export async function removeIdentity() {
  * The participant can change or remove it like any other commitment.
  */
 export async function addIdentityPractice(fd: FormData) {
-  const u = await requireUser("PARTICIPANT");
+  const u = await requireMember();
   const { index } = parse(z.object({ index: z.coerce.number().int().min(0).max(10) }), fd);
   const id = await db.identityProfile.findUnique({ where: { userId: u.id } });
   if (!id) redirect("/identity");
@@ -94,7 +95,7 @@ export async function addIdentityPractice(fd: FormData) {
 
 /** The participant's controls for tone, AI use and coach sharing of the performance identity. */
 export async function saveIdentityControls(fd: FormData) {
-  const u = await requireUser("PARTICIPANT");
+  const u = await requireMember();
   const d = parse(z.object({
     tone: z.enum(["AUTO", "SUPPORTIVE", "DIRECT", "DEMANDING"]),
     aiUse: z.preprocess((v) => v === "on", z.boolean()),
@@ -117,7 +118,7 @@ const NEXT_OK = ["/start?step=1&part=2", "/start?step=1&part=3", "/start?step=2"
  * so Today, the coach view and the AI all show the same single statement.
  */
 export async function saveWhoIAm(fd: FormData) {
-  const u = await requireUser("PARTICIPANT");
+  const u = await requireMember();
   const has = (k: string) => fd.has(k);
   const str = (k: string, max: number) => String(fd.get(k) ?? "").trim().slice(0, max);
   const level = str("level", 10);
@@ -175,7 +176,7 @@ export async function saveWhoIAm(fd: FormData) {
 
 /** The behavior that would show it. It lives at the top of My system, since behavior is Discipline by Design. */
 export async function saveBehavior(fd: FormData) {
-  const u = await requireUser("PARTICIPANT");
+  const u = await requireMember();
   const behavior = String(fd.get("behavior") ?? "").trim().slice(0, 1500);
   const n = await db.identityProfile.updateMany({ where: { userId: u.id }, data: { behavior } });
   if (!n.count) redirect("/identity");

@@ -1,4 +1,5 @@
 "use server";
+import { requireMember } from "@/lib/membershipServer";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -11,7 +12,8 @@ import { keepChapterNote } from "@/lib/chapterNotes";
 import { mondayOf } from "@/lib/dates";
 import { hasChapterAccess, openCheckout, paymentsOn } from "@/lib/chapterAccess";
 
-const participant = () => requireUser("PARTICIPANT");
+const participant = () => requireMember(); // saving needs the trial or a membership
+const anyParticipant = () => requireUser("PARTICIPANT"); // open to everyone, even view-only
 const back = (fd: FormData) => (fd.get("back") === "/dashboard" ? "/dashboard" : "/chapters");
 const refresh = () => { revalidatePath("/chapters"); revalidatePath("/dashboard"); revalidatePath("/reflect"); };
 
@@ -36,14 +38,14 @@ export async function unlockChapters() {
 
 /** "Not now": Today stops offering it. It stays a tap away under More. */
 export async function laterChapters(fd: FormData) {
-  const u = await participant();
+  const u = await anyParticipant();
   await db.chapterPath.upsert({ where: { userId: u.id }, create: { userId: u.id, status: "LATER" }, update: { status: "LATER" } });
   refresh();
   redirect(back(fd));
 }
 
 export async function stopChapters() {
-  const u = await participant();
+  const u = await anyParticipant();
   await db.chapterPath.updateMany({ where: { userId: u.id }, data: { status: "STOPPED" } });
   refresh();
   redirect("/chapters");
